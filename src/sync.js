@@ -158,7 +158,7 @@ const RoomSync = (() => {
   }
 
   function roomPrefix() {
-    return 'tgfeast26/' + (roomCode || 'DEMO').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return 'pclone26/' + (roomCode || 'DEMO').toUpperCase().replace(/[^A-Z0-9]/g, '');
   }
 
   async function flushOutbox() {
