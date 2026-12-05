@@ -951,6 +951,7 @@ const Games = (() => {
         document.getElementById('clone-cancel').onclick = () => { cleanup(); gradingStatus = ''; phase = 'lobby'; broadcastPhoneState(); render(); };
         document.getElementById('clone-grade-now').onclick = beginCollectAndGrade;
         document.getElementById('clone-pass-enter').onclick = () => {
+          if (!players.length) { App.openQRModal(); return; }
           const pid = document.getElementById('clone-local-player').value;
           passIdx = Math.max(0, players.findIndex(p => p.id === pid));
           phase = 'pass_input';

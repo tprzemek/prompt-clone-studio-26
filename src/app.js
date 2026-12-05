@@ -30,20 +30,22 @@ const App = (() => {
   let lastHostBroadcast = { game: null, phase: 'hub', payload: {} };
   let customShareBase = '';
 
+  // Legacy starter names shipped in earlier builds — purged from saved rosters so real parties start clean.
+  const LEGACY_DEMO = { p_1: 'maya', p_2: 'leo', p_3: 'mom', p_4: 'dad' };
+
   function loadPlayers() {
     try {
       const raw = localStorage.getItem(STORAGE_PLAYERS);
       if (raw) {
         const arr = JSON.parse(raw);
-        if (Array.isArray(arr) && arr.length) return arr;
+        if (Array.isArray(arr)) {
+          return arr.filter(p => p && p.name && !(
+            !p.remote && LEGACY_DEMO[p.id] && LEGACY_DEMO[p.id] === String(p.name).toLowerCase() && !(p.score > 0)
+          ));
+        }
       }
     } catch (_) {}
-    return [
-      { id: 'p_1', name: 'Maya', ageGroup: 'kid', avatar: '🦊', score: 0, remote: false },
-      { id: 'p_2', name: 'Leo', ageGroup: 'kid', avatar: '🐸', score: 0, remote: false },
-      { id: 'p_3', name: 'Mom', ageGroup: 'adult', avatar: '🦉', score: 0, remote: false },
-      { id: 'p_4', name: 'Dad', ageGroup: 'adult', avatar: '🐻', score: 0, remote: false },
-    ];
+    return []; // Empty roster: guests appear automatically as they scan the QR code
   }
 
   function savePlayers() {
@@ -57,13 +59,10 @@ const App = (() => {
     if (!clean) return null;
     // 1. Exact ID match always wins (same device re-announcing)
     let existing = id ? players.find(p => p.id === id) : null;
-    // 2. If a remote phone claims an existing LOCAL (non-remote) default slot by name, bind it cleanly;
-    //    never overwrite another remote phone player's ID if two guests happen to share a name!
+    // 2. Same name (case-insensitive) = same guest re-joining (e.g. reopened the link / new tab / site update).
+    //    Rebind to the newest device ID and keep their score instead of creating a duplicate.
     if (!existing) {
-      const sameName = players.find(p => p.name.toLowerCase() === clean.toLowerCase());
-      if (sameName && (!remote || !sameName.remote)) {
-        existing = sameName;
-      }
+      existing = players.find(p => p.name.toLowerCase() === clean.toLowerCase()) || null;
     }
     if (existing) {
       if (id && remote) existing.id = id;
@@ -75,16 +74,9 @@ const App = (() => {
       updateTopbar();
       return existing;
     }
-    // Disambiguate display name if another remote player already has this exact name
-    let displayName = clean;
-    if (players.some(p => p.name.toLowerCase() === displayName.toLowerCase())) {
-      let n = 2;
-      while (players.some(p => p.name.toLowerCase() === `${clean} (${n})`.toLowerCase())) n++;
-      displayName = `${clean} (${n})`;
-    }
     const p = {
       id: id || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
-      name: displayName,
+      name: clean,
       ageGroup,
       avatar: avatar || GAME_DATA.avatars[players.length % GAME_DATA.avatars.length],
       score: 0,
@@ -97,10 +89,16 @@ const App = (() => {
   }
 
   function removePlayer(id) {
-    if (players.length <= 1) return;
     players = players.filter(p => p.id !== id);
     savePlayers();
     updateTopbar();
+  }
+
+  function clearRoster() {
+    players = [];
+    savePlayers();
+    updateTopbar();
+    broadcastHostState(lastHostBroadcast.game, lastHostBroadcast.phase, lastHostBroadcast.payload);
   }
 
   function addScore(playerId, delta) {
@@ -261,6 +259,11 @@ const App = (() => {
   }
 
   function openGame(key, opts = {}) {
+    if (key && key !== 'promptClone' && Games[key] && players.length === 0) {
+      // Bonus mini-games are turn-based and need at least one player in the roster
+      openQRModal();
+      return;
+    }
     if (currentGame && currentGame.cleanup) currentGame.cleanup();
     currentGameKey = key;
     if (!key) {
@@ -635,9 +638,11 @@ const App = (() => {
             <h3>🎉 Players in Room (${players.length}${remoteCount ? ` · ${remoteCount} on 📱` : ''})</h3>
             <div class="row">
               ${sorted[0]?.score > 0 ? `<button class="btn btn-sm" id="hub-reset-scores" style="color:var(--cranberry);border-color:var(--cranberry);">🔒 Reset Scores</button>` : `<span class="xs muted">Guests appear here automatically as they scan the QR!</span>`}
+              ${players.length ? `<button class="btn btn-sm" id="hub-new-party" title="Remove all players and start a fresh party">🧹 New Party</button>` : ''}
             </div>
           </div>
           <div class="roster-bar">
+            ${players.length ? '' : `<span class="xs muted">No players yet — tap <strong>📱 Show QR Code</strong> so guests can join from their phones.</span>`}
             ${players.map(p => `
               <span class="player-chip">
                 <span>${p.avatar}</span>
@@ -645,7 +650,7 @@ const App = (() => {
                 <span class="xs muted">(${p.ageGroup === 'kid' ? 'Kid' : p.ageGroup === 'teen' ? 'Teen' : 'Adult'})</span>
                 ${p.remote ? '<span title="Connected via phone">📱</span>' : ''}
                 ${p.score > 0 ? `<span class="pts">${p.score}</span>` : ''}
-                ${players.length > 1 ? `<button class="rm" data-rm="${p.id}" title="Remove">×</button>` : ''}
+                <button class="rm" data-rm="${p.id}" title="Remove">×</button>
               </span>
             `).join('')}
           </div>
@@ -713,6 +718,14 @@ const App = (() => {
     if (r1) r1.onclick = doHubReset;
     const r2 = document.getElementById('hub-reset-scores-2');
     if (r2) r2.onclick = doHubReset;
+    const np = document.getElementById('hub-new-party');
+    if (np) np.onclick = () => {
+      requireAdminPin('Remove ALL players and start a fresh party', () => {
+        clearRoster();
+        SoundFX.pop();
+        renderHub();
+      });
+    };
 
     root.querySelectorAll('[data-rm]').forEach(btn => {
       btn.onclick = () => { removePlayer(btn.dataset.rm); renderHub(); };
@@ -762,7 +775,7 @@ const App = (() => {
             <h3>⚙️ 3-Step Setup (Zero App Downloads)</h3>
             <ol class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
               <li><strong>Choose 1 Host Screen:</strong> Open this page on an iPad, laptop, TV, or your own phone where everyone can glance at the prompts &amp; images.</li>
-              <li><strong>Remove demo names or keep/edit them:</strong> Tap <strong>×</strong> next to any starter player name you don't need, or add players right in the roster box.</li>
+              <li><strong>Roster starts empty:</strong> Guests appear automatically when they scan the QR. Add pass-and-play names in the roster box, tap <strong>×</strong> to remove someone, or <strong>🧹 New Party</strong> to clear everyone.</li>
               <li><strong>Optional AI Boost (⚙️ icon):</strong> Everything works <strong>100% free out of the box</strong>. Want photorealistic regenerated AI art in <em>Prompt Clone!</em> &amp; <em>Prompt Panic!</em>? Tap <strong>⚙️</strong> and check <strong>Enable Live Photorealistic AI Images</strong>.</li>
             </ol>
           </div>
@@ -921,6 +934,10 @@ const App = (() => {
     const renderSim = () => {
       const pid = document.getElementById('sim-player').value;
       const box = document.getElementById('sim-controls');
+      if (!pid) {
+        box.innerHTML = `<p class="small muted" style="margin:0;">No players yet — scan the QR with a phone or add a pass-and-play name in the roster first.</p>`;
+        return;
+      }
       const { game, phase } = lastHostBroadcast;
       if (game === 'promptClone' && phase === 'writing') {
         box.innerHTML = `
@@ -1341,8 +1358,10 @@ const App = (() => {
     const ME_KEY = `tg26_me_${roomCode}`;
     let me = null;
     try {
-      const saved = sessionStorage.getItem(ME_KEY);
+      // localStorage survives closing the tab, re-scanning the QR and site updates (sessionStorage did not → duplicate joins)
+      const saved = localStorage.getItem(ME_KEY) || sessionStorage.getItem(ME_KEY);
       if (saved) me = JSON.parse(saved);
+      if (me && !(me.id && me.name)) me = null;
     } catch (_) {}
     let hostState = { game: null, phase: 'hub', payload: {}, leaderboard: [] };
     let submittedKey = '';
@@ -1868,7 +1887,8 @@ const App = (() => {
             <form class="card stack" id="join-form">
               <div class="stack-sm">
                 <label class="small"><strong>Your Name</strong></label>
-                <input class="input" id="j-name" placeholder="e.g. Sarah, Alex..." required maxlength="18" />
+                <input class="input" id="j-name" placeholder="e.g. Sarah, Alex..." required maxlength="18" value="${esc((() => { try { return localStorage.getItem('pc26_last_guest_name') || ''; } catch (_) { return ''; } })())}" />
+                <span class="xs muted">Sharing a first name with another guest? Add your last initial (e.g. "Alex B").</span>
               </div>
               <div class="stack-sm">
                 <label class="small"><strong>Age Group</strong></label>
@@ -1906,7 +1926,10 @@ const App = (() => {
             ageGroup: document.getElementById('j-age').value,
             avatar: chosenAvatar,
           };
-          try { sessionStorage.setItem(ME_KEY, JSON.stringify(me)); } catch (_) {}
+          try {
+            localStorage.setItem(ME_KEY, JSON.stringify(me));
+            localStorage.setItem('pc26_last_guest_name', me.name);
+          } catch (_) {}
           lastViewKey = '';
           SoundFX.ding();
           RoomSync.send({ type: 'JOIN', playerId: me.id, name: me.name, ageGroup: me.ageGroup, avatar: me.avatar });
@@ -2278,7 +2301,10 @@ const App = (() => {
       if (syncBtn) syncBtn.onclick = () => {
         SoundFX.pop();
         RoomSync.pollNow(true);
-        setTimeout(() => RoomSync.send({ type: 'SYNC_REQ', playerId: me?.id || '' }), 450);
+        setTimeout(() => {
+          if (me) RoomSync.send({ type: 'JOIN', playerId: me.id, name: me.name, ageGroup: me.ageGroup, avatar: me.avatar });
+          RoomSync.send({ type: 'SYNC_REQ', playerId: me?.id || '' });
+        }, 450);
       };
 
       const pShareRecap = document.getElementById('p-share-recap');

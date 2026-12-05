@@ -104,8 +104,8 @@ async function main() {
 
   let host;
   const guests = [];
-  // Includes two players with the EXACT same name ("Alex") to verify zero ID collisions!
-  const names = ['Alice', 'Bob', 'Clara', 'Diego', 'Emma', 'Frank', 'Grace', 'Henry', 'Alex', 'Alex'];
+  // Same name = same guest re-joining (merged), so real distinct guests use distinct names
+  const names = ['Alice', 'Bob', 'Clara', 'Diego', 'Emma', 'Frank', 'Grace', 'Henry', 'Alex', 'Alex B'];
 
   try {
     host = await openTab('Host', BASE_URL);
@@ -126,7 +126,24 @@ async function main() {
       await g.waitFor(`document.body.innerText.includes("You're Connected!")`);
     }));
     await host.waitFor(`document.body.innerText.includes('10 on 📱')`);
-    assert(true, 'All 10 guest phones joined Host simultaneously (including duplicate name "Alex" -> "Alex (2)")!');
+    assert(true, 'All 10 guest phones joined Host simultaneously!');
+    const noDemoNames = await host.eval(`!['Maya','Leo','Mom','Dad'].some(n => Array.from(document.querySelectorAll('.player-chip')).some(c => c.innerText.includes(n)))`);
+    assert(noDemoNames, 'Host roster contains NO fictional starter names (Maya/Leo/Mom/Dad)');
+
+    // Regression: guest reloads the page -> identity persists (no join form, no duplicate)
+    await guests[1].eval(`location.reload()`);
+    await sleep(1200);
+    await guests[1].waitFor(`document.readyState === 'complete' && !document.getElementById('join-form') && document.body.innerText.includes('Bob')`);
+    // Regression: guest re-opens link with wiped storage (new tab / different browser / site update) and re-enters same name
+    await guests[0].eval(`(() => { localStorage.clear(); sessionStorage.clear(); location.reload(); })()`);
+    await sleep(1200);
+    await guests[0].waitFor(`!!document.getElementById('join-form')`);
+    await guests[0].type('#j-name', 'Alice');
+    await guests[0].click('#join-form button[type="submit"]');
+    await guests[0].waitFor(`document.body.innerText.includes("You're Connected!")`);
+    await sleep(1500);
+    const rosterOk = await host.eval(`(() => { const t = document.body.innerText; const chips = Array.from(document.querySelectorAll('.player-chip')).filter(c => /\\bAlice\\b/.test(c.innerText)).length; return t.includes('10 on 📱') && !t.includes('Alice (2)') && chips === 1; })()`);
+    assert(rosterOk, 'Reloaded + storage-wiped re-joining guests did NOT create duplicates (still exactly 10, one "Alice")');
 
     // Start Prompt Clone!
     await host.click('[data-open="promptClone"]');
@@ -149,8 +166,8 @@ async function main() {
     await host.waitFor(`document.body.innerText.includes('Prompt Clone Results!')`, 20000);
     const hostCount = await host.eval(`document.querySelectorAll('.clone-card').length`);
     assert(hostCount === 10, `Host graded and rendered ALL 10/10 participants (got: ${hostCount})`);
-    const hasBothAlex = await host.eval(`document.body.innerText.includes('Alex (2)') && document.body.innerText.includes('Auto-saved')`);
-    assert(hasBothAlex, 'Host included BOTH "Alex" and "Alex (2)" AND all 4 auto-saved unlocked prompts!');
+    const hasBothAlex = await host.eval(`document.body.innerText.includes('Alex B') && document.body.innerText.includes('Auto-saved')`);
+    assert(hasBothAlex, 'Host included BOTH "Alex" and "Alex B" AND all 4 auto-saved unlocked prompts!');
 
     // Verify ALL 10 guest phones display ALL 10 ranked cards with loaded images!
     await Promise.all(guests.map(async (g, i) => {
