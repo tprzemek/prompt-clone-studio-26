@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17603F"/>
+      <stop offset="1" stop-color="#082416"/>
+    </linearGradient>
+    <linearGradient id="tree" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7BF0A6"/>
+      <stop offset="1" stop-color="#1FAA5C"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE9A3"/>
+      <stop offset="1" stop-color="#E0B12E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.18" r="0.5">
+      <stop offset="0" stop-color="#FFE9A3" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFE9A3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- tile -->
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#tile)"/>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#glow)"/>
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="none" stroke="#E0B12E" stroke-width="2"/>
+  <!-- tree (three tiers) -->
+  <path d="M32 13 L45 30 H39 L49 43 H41 L51 54 H13 L23 43 H15 L25 30 H19 Z" fill="url(#tree)" stroke="#E9FFF1" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- trunk -->
+  <rect x="28.5" y="54" width="7" height="5" rx="1.2" fill="#8B5A2B"/>
+  <!-- ornaments -->
+  <circle cx="27" cy="36" r="2.6" fill="#FF3B4E"/>
+  <circle cx="37.5" cy="40" r="2.6" fill="#FFD447"/>
+  <circle cx="24" cy="49" r="2.6" fill="#FFD447"/>
+  <circle cx="40" cy="50" r="2.6" fill="#FF3B4E"/>
+  <circle cx="32" cy="26" r="2.2" fill="#FF3B4E"/>
+  <!-- star -->
+  <path d="M32 3.8 L34.6 9.3 L40.5 9.9 L36 13.8 L37.3 19.6 L32 16.6 L26.7 19.6 L28 13.8 L23.5 9.9 L29.4 9.3 Z" fill="url(#gold)" stroke="#8A6400" stroke-width="0.8" stroke-linejoin="round"/>
+  <!-- AI sparkle -->
+  <path d="M52 8 Q52.8 12.2 57 13 Q52.8 13.8 52 18 Q51.2 13.8 47 13 Q51.2 12.2 52 8 Z" fill="#FFFFFF" opacity="0.92"/>
+</svg>

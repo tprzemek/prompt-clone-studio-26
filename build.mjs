@@ -27,6 +27,14 @@ const html = `<!DOCTYPE html>
   <meta property="og:description" content="Jackbox meets AI Art! Everyone scans the QR code, reverse-prompts the same studio picture, and competes for the closest AI match. Play free at promptclone.party!" />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0F3D29" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="alternate icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="apple-mobile-web-app-title" content="PromptClone" />
+  <meta property="og:image" content="https://promptclone.party/assets/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
   <style>
 ${css}
   </style>
@@ -53,6 +61,27 @@ if (fs.existsSync(srcAssets)) {
     if (/\.(jpe?g|png|webp|svg|ico)$/i.test(f)) {
       fs.copyFileSync(path.join(srcAssets, f), path.join(workerAssets, f));
     }
+  }
+}
+
+// Root-level icon files browsers request automatically (/favicon.ico) + home-screen manifest
+const manifest = JSON.stringify({
+  name: 'PromptClone — AI Reverse-Prompt Party Game',
+  short_name: 'PromptClone',
+  start_url: '/',
+  display: 'standalone',
+  background_color: '#0F3D29',
+  theme_color: '#0F3D29',
+  icons: [
+    { src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/assets/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+  ],
+}, null, 2);
+for (const dir of [__dirname, workerPub]) {
+  fs.writeFileSync(path.join(dir, 'site.webmanifest'), manifest, 'utf8');
+  if (fs.existsSync(path.join(srcAssets, 'favicon.ico'))) {
+    fs.copyFileSync(path.join(srcAssets, 'favicon.ico'), path.join(dir, 'favicon.ico'));
   }
 }
 
