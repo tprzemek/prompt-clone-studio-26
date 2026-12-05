@@ -217,17 +217,24 @@ async function callGeminiVisionGrade(apiKey, body) {
     ? `\nOFFICIAL GROUND-TRUTH VISUAL REFERENCE KEY FOR IMAGE 1:\n- Subject (30 pts): ${rubric.subject}\n- Setting (20 pts): ${rubric.setting}\n- Props (20 pts): ${rubric.props}\n- Style (15 pts): ${rubric.style}\n- Palette & Layout (15 pts): ${rubric.palette}\n`
     : `\nReference description of Image 1: "${refPrompt || ''}"\n`;
 
-  const models = [
-    'gemini-2.5-flash',
-    'gemini-2.5-flash-lite',
-    'gemini-3-flash-preview',
-    'gemini-3.1-flash-lite-preview',
-    'gemini-2.0-flash',
+  // gemini-3-flash-preview is verified live on the production key; low thinking keeps latency party-friendly.
+  // If the thinkingConfig is rejected, the same model is retried without it before falling back.
+  const attempts = [
+    { model: 'gemini-3-flash-preview', thinkingConfig: { thinkingLevel: 'low' } },
+    { model: 'gemini-3-flash-preview' },
+    { model: 'gemini-2.5-flash', thinkingConfig: { thinkingBudget: 0 } },
+    { model: 'gemini-2.5-flash-lite' },
+    { model: 'gemini-3.1-flash-lite-preview' },
+    { model: 'gemini-2.0-flash' },
   ];
   let lastErr = 'No Vision model responded';
+  const skipped = [];
 
-  for (const model of models) {
+  for (const { model, thinkingConfig } of attempts) {
+    if (lastErr && lastErr !== 'No Vision model responded') skipped.push(lastErr);
     try {
+      const generationConfig = { responseMimeType: 'application/json', temperature: 0.3 };
+      if (thinkingConfig) generationConfig.thinkingConfig = thinkingConfig;
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
@@ -252,7 +259,7 @@ Return ONLY valid JSON:
                 { inlineData: imgB },
               ],
             }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.3 },
+            generationConfig,
           }),
         }
       );
@@ -295,6 +302,7 @@ Return ONLY valid JSON:
           { label: `Palette ${cmp}/15`, hit: cmp >= 11, partial: cmp >= 6 && cmp < 11 },
         ],
         comment: j.comment || '',
+        skipped: skipped.map(s => String(s).slice(0, 160)),
       };
     } catch (e) {
       lastErr = `${model}: ${e.message || 'parse error'}`;
