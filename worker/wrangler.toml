@@ -2,9 +2,10 @@ name = "promptclone-party"
 main = "src/index.js"
 compatibility_date = "2026-01-15"
 
-# Serve the static built site (index.html + assets/) from the repo root
+# Serve ONLY the built production site (worker/public/index.html + worker/public/assets/)
+# Populated automatically by running `node build.mjs` from the repo root!
 [assets]
-directory = ".."
+directory = "./public"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/api/*"]
@@ -35,7 +36,7 @@ bucket_name = "promptclone-media"
 PUBLIC_URL = "https://promptclone.party"
 FREE_DAILY_LIMIT = "6"
 
-# Custom domain (uncomment after buying promptclone.party on Cloudflare Registrar):
+# Custom domain routes — uncomment before deploying to bind directly to promptclone.party!
 # routes = [
 #   { pattern = "promptclone.party", custom_domain = true },
 #   { pattern = "www.promptclone.party", custom_domain = true }

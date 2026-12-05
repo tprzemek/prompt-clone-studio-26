@@ -492,7 +492,7 @@ const Games = (() => {
         grade.lexicalPct = lexPct;
         grade.scoringMode = 'checklist';
         grade.primaryScore = grade.semanticPct ?? grade.score;
-        if (liveCfg.provider === 'gemini' && liveCfg.apiKey && targetVisionDataUrl && aiImg.dataUrl) {
+        if (((liveCfg.provider === 'gemini' && liveCfg.apiKey) || LiveAI.isManagedCloudAI()) && targetVisionDataUrl && aiImg.dataUrl) {
           const playerThumb = await makeThumb(aiImg.dataUrl, 420, 0.72);
           const vis = await LiveAI.gradeImagesWithVision(targetVisionDataUrl, playerThumb, refPrompt, sub.text, p.name, targetRubric);
           if (vis && Number.isFinite(vis.score)) {
@@ -725,9 +725,9 @@ const Games = (() => {
       gradingQueue = [...initialEntries];
       gradingSeen = new Set(initialEntries.map(([pid]) => pid));
 
-      // Prepare target thumbnail for Gemini Vision side-by-side grading when Gemini key is set
+      // Prepare target thumbnail for Gemini Vision side-by-side grading when Gemini key or Managed Cloud AI is active
       let targetVisionDataUrl = null;
-      if (liveCfg.provider === 'gemini' && liveCfg.apiKey) {
+      if ((liveCfg.provider === 'gemini' && liveCfg.apiKey) || LiveAI.isManagedCloudAI()) {
         targetVisionDataUrl = customTargetImg
           ? await makeThumb(customTargetImg, 420, 0.72)
           : await assetToThumbDataUrl(target.asset);
@@ -1097,8 +1097,9 @@ const Games = (() => {
             </details>
 
             ${gradedResults._warning ? `
-              <div class="card small" style="border-color:var(--cranberry);color:var(--cranberry);">
-                <strong>⚠️ AI Image Notice:</strong> ${esc(gradedResults._warning)} — fell back to Built-In Instant Artist for this round. Check your key &amp; billing in <strong>⚙️ Settings</strong>!
+              <div class="card small row-between" style="border-color:var(--cranberry);color:var(--cranberry);gap:8px;flex-wrap:wrap;">
+                <span><strong>⚠️ AI Image Notice:</strong> ${esc(gradedResults._warning)} — fell back to Built-In Instant Artist for this round.</span>
+                ${LiveAI.isManagedCloudAI() ? `<button class="btn btn-primary btn-sm" id="clone-open-pass">🎟️ Unlock Party Pass</button>` : ''}
               </div>
             ` : ''}
 
@@ -1171,6 +1172,10 @@ const Games = (() => {
               }).join('')}
             </div>
           </div>`;
+
+        if (App.refreshPassPill) App.refreshPassPill();
+        const openPassBtn = document.getElementById('clone-open-pass');
+        if (openPassBtn) openPassBtn.onclick = () => { SoundFX.pop(); App.openPassModal && App.openPassModal(); };
 
         document.getElementById('clone-share-recap').onclick = async () => {
           const btn = document.getElementById('clone-share-recap');

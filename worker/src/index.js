@@ -4,21 +4,21 @@
 const PASS_TIERS = {
   night: {
     name: 'PromptClone Party Night Pass',
-    description: '100 AI image generations + Vision judging for tonight (48h access)',
+    description: '100 AI image generations + 5-axis Vision judging for tonight (48h access)',
     amountCents: 799,
     credits: 100,
     ttlSeconds: 48 * 3600,
   },
   season: {
     name: 'PromptClone Holiday Season Pass',
-    description: '250 AI image generations + Vision judging for all holiday parties (90d access)',
+    description: '250 AI image generations + 5-axis Vision judging for all holiday parties (90d access)',
     amountCents: 1499,
     credits: 250,
     ttlSeconds: 90 * 24 * 3600,
   },
   team: {
     name: 'PromptClone Office / Client Event Pack',
-    description: '600 AI image generations + Vision judging for up to 30+ guests (14d access)',
+    description: '600 AI image generations + 5-axis Vision judging for up to 30+ guests (14d access)',
     amountCents: 4900,
     credits: 600,
     ttlSeconds: 14 * 24 * 3600,
@@ -45,6 +45,37 @@ function randomToken(prefix = 'pc', len = 24) {
   return `${prefix}_${hex.slice(0, len)}`;
 }
 
+function safeEqual(a, b) {
+  const sa = String(a || '');
+  const sb = String(b || '');
+  if (!sa || sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  return diff === 0;
+}
+
+async function hmacHex(secret, message) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
+  return Array.from(new Uint8Array(mac), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function isValidVipToken(env, passToken) {
+  if (!env.VIP_HOST_CODE || !passToken || !String(passToken).startsWith('vip_')) return false;
+  const expected = 'vip_' + (await hmacHex(env.VIP_HOST_CODE, 'promptclone-vip-host-v1')).slice(0, 32);
+  return safeEqual(passToken, expected);
+}
+
+async function mintVipToken(env) {
+  return 'vip_' + (await hmacHex(env.VIP_HOST_CODE, 'promptclone-vip-host-v1')).slice(0, 32);
+}
+
 async function verifyStripeSignature(rawBody, sigHeader, secret) {
   if (!sigHeader || !secret) return false;
   const parts = Object.fromEntries(
@@ -56,25 +87,54 @@ async function verifyStripeSignature(rawBody, sigHeader, secret) {
   const ts = parts.t;
   const sig = parts.v1;
   if (!ts || !sig) return false;
-  // Reject webhooks older than 5 minutes to prevent replay attacks
   if (Math.abs(Math.floor(Date.now() / 1000) - Number(ts)) > 300) return false;
+  const expected = await hmacHex(secret, `${ts}.${rawBody}`);
+  return safeEqual(expected, sig);
+}
 
-  const key = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${ts}.${rawBody}`));
-  const expected = Array.from(new Uint8Array(mac), b => b.toString(16).padStart(2, '0')).join('');
-  if (expected.length !== sig.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
-  return diff === 0;
+async function mintPaidPassForSession(env, session) {
+  if (!session || !session.id) return null;
+  if (env.STORE) {
+    const existing = await env.STORE.get(`session:${session.id}`);
+    if (existing) {
+      const raw = await env.STORE.get(`pass:${existing}`);
+      return { passToken: existing, pass: raw ? JSON.parse(raw) : null };
+    }
+  }
+  const tierKey = PASS_TIERS[session?.metadata?.tier] ? session.metadata.tier : 'night';
+  const tier = PASS_TIERS[tierKey];
+  const passToken = randomToken('pass', 24);
+  const record = {
+    tier: tierKey,
+    creditsRemaining: tier.credits,
+    creditsTotal: tier.credits,
+    expiresAt: Date.now() + tier.ttlSeconds * 1000,
+    email: session?.customer_details?.email || '',
+    createdAt: Date.now(),
+  };
+  if (env.STORE) {
+    await env.STORE.put(`pass:${passToken}`, JSON.stringify(record), { expirationTtl: tier.ttlSeconds });
+    await env.STORE.put(`session:${session.id}`, passToken, { expirationTtl: 86400 });
+  }
+  return { passToken, pass: record };
+}
+
+async function getFreeUsage(env, request) {
+  const limit = Number(env.FREE_DAILY_LIMIT || 6);
+  if (!env.STORE) return { used: 0, limit, remaining: limit, key: null };
+  const ip = request.headers.get('CF-Connecting-IP') || 'anon';
+  const day = new Date().toISOString().slice(0, 10);
+  const key = `free:${day}:${ip}`;
+  const used = Number((await env.STORE.get(key)) || 0);
+  return { used, limit, remaining: Math.max(0, limit - used), key };
 }
 
 async function checkAndConsumeCredit(env, request, passToken) {
+  // 0. Host VIP Token (unlimited managed AI for the site owner's own parties!)
+  if (await isValidVipToken(env, passToken)) {
+    return { ok: true, tier: 'vip', remaining: 999 };
+  }
+
   // 1. Paid Party Pass in KV
   if (passToken && env.STORE) {
     const raw = await env.STORE.get(`pass:${passToken}`);
@@ -94,27 +154,23 @@ async function checkAndConsumeCredit(env, request, passToken) {
   }
 
   // 2. Free Demo Trial (1 full 6-player round per IP per day so hosts can try before buying!)
-  const limit = Number(env.FREE_DAILY_LIMIT || 6);
+  const free = await getFreeUsage(env, request);
   if (!env.STORE) return { ok: true, tier: 'dev', remaining: 99 };
-  const ip = request.headers.get('CF-Connecting-IP') || 'anon';
-  const day = new Date().toISOString().slice(0, 10);
-  const key = `free:${day}:${ip}`;
-  const used = Number((await env.STORE.get(key)) || 0);
-  if (used >= limit) {
+  if (free.used >= free.limit) {
     return {
       ok: false,
       status: 402,
-      error: `Free demo round complete (${limit}/${limit} AI images today). Unlock a Party Night Pass ($7.99) for 100 live AI images!`,
+      error: `Free demo round complete (${free.limit}/${free.limit} AI images today). Unlock a Party Night Pass ($7.99) for 100 live AI images!`,
     };
   }
-  await env.STORE.put(key, String(used + 1), { expirationTtl: 86400 });
-  return { ok: true, tier: 'free', remaining: limit - used - 1 };
+  await env.STORE.put(free.key, String(free.used + 1), { expirationTtl: 86400 });
+  return { ok: true, tier: 'free', remaining: free.limit - free.used - 1 };
 }
 
 async function callGeminiImage(apiKey, prompt) {
   const models = [
-    'gemini-2.5-flash-image',
     'gemini-3.1-flash-image',
+    'gemini-2.5-flash-image',
     'gemini-3.1-flash-lite-image',
   ];
   let lastErr = 'Image generation failed';
@@ -244,7 +300,6 @@ export class RoomHub {
 
   async persistRetained() {
     if (!this.retained) return;
-    // Keep retained state lean (max ~60 entries: current state, results, latest round subs/drafts/imgs)
     const keys = Object.keys(this.retained);
     if (keys.length > 70) {
       for (const k of keys.slice(0, keys.length - 60)) {
@@ -324,6 +379,8 @@ export default {
         mode: 'worker',
         managedAI: !!env.GEMINI_API_KEY,
         stripeEnabled: !!env.STRIPE_SECRET_KEY,
+        vipEnabled: !!env.VIP_HOST_CODE,
+        freeLimit: Number(env.FREE_DAILY_LIMIT || 6),
         publicUrl: env.PUBLIC_URL || url.origin,
       });
     }
@@ -448,46 +505,80 @@ export default {
 
       const event = JSON.parse(rawBody);
       if (event.type === 'checkout.session.completed') {
-        const session = event.data?.object;
-        const tierKey = PASS_TIERS[session?.metadata?.tier] ? session.metadata.tier : 'night';
-        const tier = PASS_TIERS[tierKey];
-        const passToken = randomToken('pass', 24);
-        const record = {
-          tier: tierKey,
-          creditsRemaining: tier.credits,
-          creditsTotal: tier.credits,
-          expiresAt: Date.now() + tier.ttlSeconds * 1000,
-          email: session?.customer_details?.email || '',
-          createdAt: Date.now(),
-        };
-        if (env.STORE) {
-          await env.STORE.put(`pass:${passToken}`, JSON.stringify(record), { expirationTtl: tier.ttlSeconds });
-          await env.STORE.put(`session:${session.id}`, passToken, { expirationTtl: 86400 });
-        }
+        await mintPaidPassForSession(env, event.data?.object);
       }
       return json({ received: true });
     }
 
-    // 8. Claim & Status Endpoints for Party Passes
+    // 8. VIP Host Code Redemption (for the owner's own live parties!)
+    if (pathname === '/api/pass/vip' && request.method === 'POST') {
+      if (!env.VIP_HOST_CODE) return json({ ok: false, error: 'VIP codes not configured.' }, 403);
+      const body = await request.json().catch(() => ({}));
+      const code = String(body.code || '').trim();
+      if (!safeEqual(code, env.VIP_HOST_CODE)) {
+        return json({ ok: false, error: 'Invalid VIP host code.' }, 401);
+      }
+      const passToken = await mintVipToken(env);
+      return json({
+        ok: true,
+        passToken,
+        pass: { tier: 'vip', creditsRemaining: 999, creditsTotal: 999, active: true },
+      });
+    }
+
+    // 9. Claim & Status Endpoints for Party Passes (with instant Stripe fallback if webhook hasn't arrived yet!)
     if (pathname === '/api/pass/claim' && request.method === 'GET') {
       const sid = url.searchParams.get('session_id') || '';
-      if (!sid || !env.STORE) return json({ ok: false }, 404);
-      const token = await env.STORE.get(`session:${sid}`);
-      if (!token) return json({ ok: false, pending: true }, 404);
-      const raw = await env.STORE.get(`pass:${token}`);
-      return json({ ok: true, passToken: token, pass: raw ? JSON.parse(raw) : null });
+      if (!sid) return json({ ok: false }, 400);
+      if (env.STORE) {
+        const token = await env.STORE.get(`session:${sid}`);
+        if (token) {
+          const raw = await env.STORE.get(`pass:${token}`);
+          return json({ ok: true, passToken: token, pass: raw ? JSON.parse(raw) : null });
+        }
+      }
+      // Fallback: verify directly with Stripe API so users NEVER wait on webhook latency!
+      if (env.STRIPE_SECRET_KEY && sid.startsWith('cs_')) {
+        try {
+          const sRes = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sid)}`, {
+            headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
+          });
+          if (sRes.ok) {
+            const session = await sRes.json();
+            if (session.payment_status === 'paid') {
+              const minted = await mintPaidPassForSession(env, session);
+              if (minted) return json({ ok: true, passToken: minted.passToken, pass: minted.pass });
+            }
+          }
+        } catch (_) {}
+      }
+      return json({ ok: false, pending: true }, 404);
     }
 
     if (pathname === '/api/pass/status' && request.method === 'GET') {
       const token = url.searchParams.get('token') || '';
-      if (!token || !env.STORE) return json({ active: false });
-      const raw = await env.STORE.get(`pass:${token}`);
-      if (!raw) return json({ active: false });
-      const rec = JSON.parse(raw);
-      return json({ active: Date.now() < rec.expiresAt && rec.creditsRemaining > 0, ...rec });
+      const free = await getFreeUsage(env, request);
+      const baseMeta = {
+        freeRemaining: free.remaining,
+        freeLimit: free.limit,
+        managedAI: !!env.GEMINI_API_KEY,
+        stripeEnabled: !!env.STRIPE_SECRET_KEY,
+      };
+      if (await isValidVipToken(env, token)) {
+        return json({ active: true, tier: 'vip', creditsRemaining: 999, creditsTotal: 999, ...baseMeta });
+      }
+      if (token && env.STORE) {
+        const raw = await env.STORE.get(`pass:${token}`);
+        if (raw) {
+          const rec = JSON.parse(raw);
+          const active = Date.now() < rec.expiresAt && rec.creditsRemaining > 0;
+          return json({ active, ...rec, ...baseMeta });
+        }
+      }
+      return json({ active: false, tier: 'free', creditsRemaining: free.remaining, creditsTotal: free.limit, ...baseMeta });
     }
 
-    // 9. Early-Access Waitlist Lead Capture (from Guest Phones!)
+    // 10. Early-Access Waitlist Lead Capture & Owner Export
     if (pathname === '/api/waitlist' && request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
       const email = String(body.email || '').trim().toLowerCase();
@@ -498,6 +589,7 @@ export default {
         const key = `waitlist:${Date.now()}:${randomToken('w', 6)}`;
         await env.STORE.put(key, JSON.stringify({
           email,
+          name: String(body.name || '').slice(0, 40),
           source: String(body.source || 'guest_phone').slice(0, 40),
           roomCode: String(body.roomCode || '').slice(0, 12),
           ts: Date.now(),
@@ -506,7 +598,22 @@ export default {
       return json({ ok: true });
     }
 
-    // 10. Static Frontend Assets (index.html + assets/*)
+    if (pathname === '/api/waitlist/export' && request.method === 'GET') {
+      const vip = url.searchParams.get('vip') || '';
+      if (!env.VIP_HOST_CODE || !safeEqual(vip, env.VIP_HOST_CODE)) {
+        return json({ error: 'Unauthorized' }, 401);
+      }
+      if (!env.STORE) return json({ leads: [] });
+      const listed = await env.STORE.list({ prefix: 'waitlist:' });
+      const leads = [];
+      for (const k of listed.keys) {
+        const v = await env.STORE.get(k.name);
+        if (v) { try { leads.push(JSON.parse(v)); } catch (_) {} }
+      }
+      return json({ count: leads.length, leads });
+    }
+
+    // 11. Static Frontend Assets (index.html + assets/*)
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }

@@ -41,4 +41,19 @@ ${scripts}
 `;
 
 fs.writeFileSync(path.join(__dirname, 'index.html'), html, 'utf8');
-console.log(`Built index.html (${(html.length / 1024).toFixed(1)} KB)`);
+
+// Mirror clean static bundle (index.html + assets/) into worker/public/ for Cloudflare Workers Assets!
+const workerPub = path.join(__dirname, 'worker', 'public');
+const workerAssets = path.join(workerPub, 'assets');
+fs.mkdirSync(workerAssets, { recursive: true });
+fs.writeFileSync(path.join(workerPub, 'index.html'), html, 'utf8');
+const srcAssets = path.join(__dirname, 'assets');
+if (fs.existsSync(srcAssets)) {
+  for (const f of fs.readdirSync(srcAssets)) {
+    if (/\.(jpe?g|png|webp|svg|ico)$/i.test(f)) {
+      fs.copyFileSync(path.join(srcAssets, f), path.join(workerAssets, f));
+    }
+  }
+}
+
+console.log(`Built index.html (${(html.length / 1024).toFixed(1)} KB) + synced worker/public/`);

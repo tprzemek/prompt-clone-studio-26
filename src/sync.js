@@ -770,6 +770,52 @@ const LiveAI = (() => {
     const info = typeof RoomSync !== 'undefined' && RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
     return !!(info && info.managedAI);
   }
+  let cachedPassStatus = null;
+  async function getPassStatus() {
+    if (!isManagedCloudAI()) return null;
+    try {
+      const tok = getPassToken();
+      const res = await fetch(`/api/pass/status?token=${encodeURIComponent(tok)}`, { cache: 'no-store' });
+      if (res.ok) {
+        cachedPassStatus = await res.json();
+        return cachedPassStatus;
+      }
+    } catch (_) {}
+    return cachedPassStatus;
+  }
+  async function claimPassSession(sessionId) {
+    if (!sessionId) return { ok: false };
+    try {
+      const res = await fetch(`/api/pass/claim?session_id=${encodeURIComponent(sessionId)}`, { cache: 'no-store' });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok && j.ok && j.passToken) {
+        setPassToken(j.passToken);
+        cachedPassStatus = { active: true, ...(j.pass || {}) };
+        return { ok: true, pass: j.pass };
+      }
+      return { ok: false, pending: !!j.pending };
+    } catch (_) {
+      return { ok: false };
+    }
+  }
+  async function redeemVipCode(code) {
+    try {
+      const res = await fetch('/api/pass/vip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: String(code || '').trim() }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok && j.ok && j.passToken) {
+        setPassToken(j.passToken);
+        cachedPassStatus = { active: true, ...(j.pass || {}) };
+        return { ok: true, pass: j.pass };
+      }
+      return { ok: false, error: j.error || 'Invalid VIP code' };
+    } catch (e) {
+      return { ok: false, error: e.message || 'Network error' };
+    }
+  }
   async function startCheckout(tier = 'night') {
     try {
       const res = await fetch('/api/checkout', {
@@ -1152,7 +1198,7 @@ Return ONLY valid JSON:
   return {
     BANANA_MODELS,
     loadSettings, saveSettings, hasRealImageAI, getActiveImageLabel,
-    getPassToken, setPassToken, isManagedCloudAI, startCheckout,
+    getPassToken, setPassToken, isManagedCloudAI, getPassStatus, claimPassSession, redeemVipCode, startCheckout,
     askJSON, gradeImagesWithVision, testBananaKey, getLiveImageUrl, generateImage,
   };
 })();

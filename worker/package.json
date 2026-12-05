@@ -2,10 +2,12 @@
   "name": "promptclone-worker",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Production Cloudflare Workers + Durable Objects + R2 + Stripe backend for PromptClone (promptclone.party)",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "build": "node ../build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
     "tail": "wrangler tail"
   },
   "devDependencies": {

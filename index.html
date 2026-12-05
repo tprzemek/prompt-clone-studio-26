@@ -4426,6 +4426,52 @@ const LiveAI = (() => {
     const info = typeof RoomSync !== 'undefined' && RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
     return !!(info && info.managedAI);
   }
+  let cachedPassStatus = null;
+  async function getPassStatus() {
+    if (!isManagedCloudAI()) return null;
+    try {
+      const tok = getPassToken();
+      const res = await fetch(`/api/pass/status?token=${encodeURIComponent(tok)}`, { cache: 'no-store' });
+      if (res.ok) {
+        cachedPassStatus = await res.json();
+        return cachedPassStatus;
+      }
+    } catch (_) {}
+    return cachedPassStatus;
+  }
+  async function claimPassSession(sessionId) {
+    if (!sessionId) return { ok: false };
+    try {
+      const res = await fetch(`/api/pass/claim?session_id=${encodeURIComponent(sessionId)}`, { cache: 'no-store' });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok && j.ok && j.passToken) {
+        setPassToken(j.passToken);
+        cachedPassStatus = { active: true, ...(j.pass || {}) };
+        return { ok: true, pass: j.pass };
+      }
+      return { ok: false, pending: !!j.pending };
+    } catch (_) {
+      return { ok: false };
+    }
+  }
+  async function redeemVipCode(code) {
+    try {
+      const res = await fetch('/api/pass/vip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: String(code || '').trim() }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok && j.ok && j.passToken) {
+        setPassToken(j.passToken);
+        cachedPassStatus = { active: true, ...(j.pass || {}) };
+        return { ok: true, pass: j.pass };
+      }
+      return { ok: false, error: j.error || 'Invalid VIP code' };
+    } catch (e) {
+      return { ok: false, error: e.message || 'Network error' };
+    }
+  }
   async function startCheckout(tier = 'night') {
     try {
       const res = await fetch('/api/checkout', {
@@ -4808,7 +4854,7 @@ Return ONLY valid JSON:
   return {
     BANANA_MODELS,
     loadSettings, saveSettings, hasRealImageAI, getActiveImageLabel,
-    getPassToken, setPassToken, isManagedCloudAI, startCheckout,
+    getPassToken, setPassToken, isManagedCloudAI, getPassStatus, claimPassSession, redeemVipCode, startCheckout,
     askJSON, gradeImagesWithVision, testBananaKey, getLiveImageUrl, generateImage,
   };
 })();
@@ -5310,7 +5356,7 @@ const Games = (() => {
         grade.lexicalPct = lexPct;
         grade.scoringMode = 'checklist';
         grade.primaryScore = grade.semanticPct ?? grade.score;
-        if (liveCfg.provider === 'gemini' && liveCfg.apiKey && targetVisionDataUrl && aiImg.dataUrl) {
+        if (((liveCfg.provider === 'gemini' && liveCfg.apiKey) || LiveAI.isManagedCloudAI()) && targetVisionDataUrl && aiImg.dataUrl) {
           const playerThumb = await makeThumb(aiImg.dataUrl, 420, 0.72);
           const vis = await LiveAI.gradeImagesWithVision(targetVisionDataUrl, playerThumb, refPrompt, sub.text, p.name, targetRubric);
           if (vis && Number.isFinite(vis.score)) {
@@ -5543,9 +5589,9 @@ const Games = (() => {
       gradingQueue = [...initialEntries];
       gradingSeen = new Set(initialEntries.map(([pid]) => pid));
 
-      // Prepare target thumbnail for Gemini Vision side-by-side grading when Gemini key is set
+      // Prepare target thumbnail for Gemini Vision side-by-side grading when Gemini key or Managed Cloud AI is active
       let targetVisionDataUrl = null;
-      if (liveCfg.provider === 'gemini' && liveCfg.apiKey) {
+      if ((liveCfg.provider === 'gemini' && liveCfg.apiKey) || LiveAI.isManagedCloudAI()) {
         targetVisionDataUrl = customTargetImg
           ? await makeThumb(customTargetImg, 420, 0.72)
           : await assetToThumbDataUrl(target.asset);
@@ -5915,8 +5961,9 @@ const Games = (() => {
             </details>
 
             ${gradedResults._warning ? `
-              <div class="card small" style="border-color:var(--cranberry);color:var(--cranberry);">
-                <strong>⚠️ AI Image Notice:</strong> ${esc(gradedResults._warning)} — fell back to Built-In Instant Artist for this round. Check your key &amp; billing in <strong>⚙️ Settings</strong>!
+              <div class="card small row-between" style="border-color:var(--cranberry);color:var(--cranberry);gap:8px;flex-wrap:wrap;">
+                <span><strong>⚠️ AI Image Notice:</strong> ${esc(gradedResults._warning)} — fell back to Built-In Instant Artist for this round.</span>
+                ${LiveAI.isManagedCloudAI() ? `<button class="btn btn-primary btn-sm" id="clone-open-pass">🎟️ Unlock Party Pass</button>` : ''}
               </div>
             ` : ''}
 
@@ -5989,6 +6036,10 @@ const Games = (() => {
               }).join('')}
             </div>
           </div>`;
+
+        if (App.refreshPassPill) App.refreshPassPill();
+        const openPassBtn = document.getElementById('clone-open-pass');
+        if (openPassBtn) openPassBtn.onclick = () => { SoundFX.pop(); App.openPassModal && App.openPassModal(); };
 
         document.getElementById('clone-share-recap').onclick = async () => {
           const btn = document.getElementById('clone-share-recap');
@@ -8512,6 +8563,146 @@ const App = (() => {
     };
   }
 
+  async function openPassModal(justActivated = null) {
+    const m = document.getElementById('modal-root');
+    const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
+    const status = (await LiveAI.getPassStatus()) || {
+      active: false,
+      tier: 'free',
+      creditsRemaining: wInfo?.freeLimit ?? 6,
+      creditsTotal: wInfo?.freeLimit ?? 6,
+      freeRemaining: wInfo?.freeLimit ?? 6,
+      freeLimit: wInfo?.freeLimit ?? 6,
+      stripeEnabled: !!wInfo?.stripeEnabled,
+      managedAI: !!wInfo?.managedAI,
+    };
+    const stripeOn = !!status.stripeEnabled;
+    const statusLine = status.tier === 'vip'
+      ? `👑 <strong>VIP Host Pass Active</strong> · Unlimited Live AI Images &amp; 5-Axis Vision Judging!`
+      : status.active
+        ? `🎟️ <strong>${status.tier === 'team' ? 'Office Event Pack' : status.tier === 'season' ? 'Holiday Season Pass' : 'Party Night Pass'} Active</strong> · <strong>${status.creditsRemaining}</strong> AI credits remaining!`
+        : `✨ <strong>Free Demo Mode:</strong> ${status.freeRemaining ?? 6}/${status.freeLimit ?? 6} live AI images left today. Unlock a Party Pass for unlimited rounds with zero API key setup!`;
+
+    const tiers = [
+      {
+        key: 'night',
+        badge: '🎉 TONIGHT',
+        title: 'Party Night Pass',
+        price: '$7.99',
+        sub: 'One-time · 48 hours',
+        perks: ['100 live AI images + 5-axis Vision judging', 'Zero API key or app download needed', 'Up to 15 guests on phones via QR'],
+        featured: false,
+      },
+      {
+        key: 'season',
+        badge: '⭐ MOST POPULAR',
+        title: 'Holiday Season Pass',
+        price: '$14.99',
+        sub: 'One-time · 90 days',
+        perks: ['250 live AI images + 5-axis Vision judging', 'Covers Christmas, NYE & family gatherings', 'All 40 artworks + Custom Photo Mode'],
+        featured: true,
+      },
+      {
+        key: 'team',
+        badge: '🏢 TEAMS & CLIENTS',
+        title: 'Office / Client Event Pack',
+        price: '$49',
+        sub: 'One-time · 14 days',
+        perks: ['600 live AI images + 5-axis Vision judging', 'Built for 15–30+ guests & client mixers', '1-tap Shareable Round Recap Cards'],
+        featured: false,
+      },
+    ];
+
+    m.innerHTML = `
+      <div class="modal-backdrop" id="modal-bg">
+        <div class="modal stack" style="max-width:680px;">
+          <div class="row-between">
+            <h2 style="margin:0;">🎟️ PromptClone Party Passes</h2>
+            <button class="btn btn-sm" id="modal-close">✕</button>
+          </div>
+          ${justActivated ? `
+            <div class="card-warm" style="border:2px solid var(--sage);background:var(--sage-soft);color:var(--sage);font-weight:700;">
+              🎉 Payment confirmed! Your Party Pass is active and ready to play!
+            </div>
+          ` : ''}
+          <div class="card-warm small">${statusLine}</div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;">
+            ${tiers.map(t => `
+              <div class="card stack-sm" style="${t.featured ? 'border:2px solid var(--pumpkin);box-shadow:0 8px 24px rgba(200,85,37,0.14);' : ''}">
+                <span class="tag ${t.featured ? 'tag-new' : 'tag-gold'}" style="align-self:flex-start;">${t.badge}</span>
+                <strong style="font-size:1.02rem;">${t.title}</strong>
+                <div style="font-size:1.65rem;font-weight:900;color:var(--ink);line-height:1.1;">${t.price}</div>
+                <div class="xs muted">${t.sub}</div>
+                <ul class="xs" style="margin:4px 0;padding-left:16px;line-height:1.45;">
+                  ${t.perks.map(p => `<li>${p}</li>`).join('')}
+                </ul>
+                <button class="btn ${t.featured ? 'btn-primary' : ''} btn-sm" data-buy-tier="${t.key}" style="margin-top:auto;width:100%;" ${stripeOn ? '' : 'disabled'}>
+                  ${stripeOn ? `💳 Unlock ${t.price}` : '🔒 Checkout Opening Soon'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+          <div id="pass-err" class="xs" style="color:var(--cranberry);font-weight:700;min-height:14px;"></div>
+
+          <details style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+            <summary class="xs" style="cursor:pointer;font-weight:700;">👑 Have a Host VIP / Promo Code?</summary>
+            <form class="row" id="vip-form" style="margin-top:8px;gap:6px;">
+              <input type="password" class="input" id="vip-code-in" placeholder="Enter Host VIP code..." style="flex:1;padding:7px 10px;font-size:0.86rem;" required />
+              <button type="submit" class="btn btn-primary btn-sm">Unlock VIP</button>
+            </form>
+            <div id="vip-msg" class="xs muted" style="margin-top:6px;"></div>
+          </details>
+          <p class="xs muted center" style="margin:0;">Instant activation via Apple Pay, Google Pay, or Card · Powered by Stripe · 100% browser-based</p>
+        </div>
+      </div>`;
+
+    document.getElementById('modal-close').onclick = closeModal;
+    document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
+    m.querySelectorAll('[data-buy-tier]').forEach(btn => {
+      btn.onclick = async () => {
+        SoundFX.pop();
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ Opening Checkout…';
+        const res = await LiveAI.startCheckout(btn.dataset.buyTier);
+        if (!res.ok) {
+          btn.disabled = false;
+          btn.textContent = orig;
+          const err = document.getElementById('pass-err');
+          if (err) err.textContent = `⚠️ ${res.error}`;
+        }
+      };
+    });
+    const vipForm = document.getElementById('vip-form');
+    if (vipForm) {
+      vipForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const codeIn = document.getElementById('vip-code-in');
+        const msgEl = document.getElementById('vip-msg');
+        const res = await LiveAI.redeemVipCode(codeIn?.value || '');
+        if (res.ok) {
+          SoundFX.fanfare();
+          refreshPassPill();
+          openPassModal(res.pass);
+        } else {
+          SoundFX.wrong();
+          if (msgEl) { msgEl.style.color = 'var(--cranberry)'; msgEl.textContent = `❌ ${res.error}`; }
+        }
+      };
+    }
+  }
+
+  async function refreshPassPill() {
+    const pill = document.getElementById('btn-pass');
+    if (!pill) return;
+    const st = await LiveAI.getPassStatus();
+    if (!st) return;
+    if (st.tier === 'vip') pill.textContent = '👑 VIP Pass';
+    else if (st.active) pill.textContent = `🎟️ ${st.creditsRemaining} Credits`;
+    else pill.textContent = `🎟️ Pass (${st.freeRemaining ?? 6} free)`;
+  }
+
   function openSettingsModal() {
     const m = document.getElementById('modal-root');
     const cfg = LiveAI.loadSettings();
@@ -9389,13 +9580,18 @@ const App = (() => {
         const myStandingSummary = myItem ? formatStandingText(myItem, myItem.rank, items, expectedTotal) : '';
         const myMath = myItem ? formatScoreMathLines(myItem, myItem.rank) : null;
         const wa = payload.winnerAnalysis || winnerAnalysisByRound[payload.roundId] || null;
+        const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
+        const stripeLive = !!(wInfo && wInfo.stripeEnabled);
         const hostCtaCard = `
           <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
             <strong class="small">🎄 Want to Host PromptClone at Your Christmas or Office Party?</strong>
-            <p class="xs muted" style="margin:0;">Zero app download — guests join in 4 seconds via QR! Drop your email for a free early-access Host Pass link when public launch opens next week:</p>
+            <p class="xs muted" style="margin:0;">${stripeLive
+              ? 'Zero app download &amp; zero API setup — guests join in 4 seconds via QR! Try a free demo round or grab a Party Pass starting at $7.99:'
+              : 'Zero app download — guests join in 4 seconds via QR! Drop your email for an early-access Host Pass link:'}</p>
+            ${stripeLive ? `<a class="btn btn-primary btn-sm" href="${window.location.origin}/?open_pass=1" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">🎟️ Host Your Own Party — From $7.99 →</a>` : ''}
             <form class="row" id="p-waitlist-form" style="gap:6px;">
               <input type="email" class="input" id="p-waitlist-email" placeholder="you@email.com" style="flex:1;min-width:160px;padding:8px 10px;font-size:0.86rem;" required />
-              <button type="submit" class="btn btn-primary btn-sm">📩 Get Host Link</button>
+              <button type="submit" class="btn ${stripeLive ? '' : 'btn-primary'} btn-sm">📩 Get Host Link</button>
             </form>
             <div class="row-between" style="gap:6px;">
               <span class="xs muted" id="p-waitlist-msg">Bookmark <strong>promptclone.party</strong></span>
@@ -9828,6 +10024,8 @@ const App = (() => {
     });
 
     // Render Host Shell
+    const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
+    const showPassBtn = !!(wInfo && (wInfo.managedAI || wInfo.stripeEnabled));
     const app = document.getElementById('app');
     app.innerHTML = `
       <div class="app-shell">
@@ -9839,6 +10037,7 @@ const App = (() => {
           </button>
           <div class="topbar-actions">
             <button class="icon-pill qr-pill" id="btn-qr">📱 QR · ${esc(code)}</button>
+            ${showPassBtn ? `<button class="icon-pill" id="btn-pass" title="Party Pass & AI Credits" style="border-color:var(--gold);font-weight:700;">🎟️ Pass</button>` : ''}
             <button class="icon-pill" id="btn-guide" title="How to Play & Setup">📖 Guide</button>
             <button class="icon-pill" id="btn-leaderboard">🏆 Scores</button>
             <button class="icon-pill" id="btn-voice" title="Toggle AI Voice Host">🗣️ Voice</button>
@@ -9853,6 +10052,8 @@ const App = (() => {
 
     document.getElementById('btn-home').onclick = () => { SoundFX.pop(); requestReturnHome(); };
     document.getElementById('btn-qr').onclick = openQRModal;
+    const btnPass = document.getElementById('btn-pass');
+    if (btnPass) btnPass.onclick = () => { SoundFX.pop(); openPassModal(); };
     document.getElementById('btn-guide').onclick = openGuideModal;
     document.getElementById('btn-leaderboard').onclick = openLeaderboardModal;
     document.getElementById('btn-ai').onclick = openSettingsModal;
@@ -9876,11 +10077,28 @@ const App = (() => {
 
     updateTopbar();
     renderHub();
+
+    if (showPassBtn) {
+      refreshPassPill();
+      const passSession = params.get('pass_session');
+      if (passSession) {
+        const claimed = await LiveAI.claimPassSession(passSession);
+        try { window.history.replaceState({ view: 'hub' }, '', window.location.pathname); } catch (_) {}
+        if (claimed.ok) {
+          SoundFX.fanfare();
+          refreshPassPill();
+          openPassModal(claimed.pass);
+        }
+      } else if (params.get('open_pass') === '1') {
+        try { window.history.replaceState({ view: 'hub' }, '', window.location.pathname); } catch (_) {}
+        openPassModal();
+      }
+    }
   }
 
   const publicApi = {
     getPlayers, addPlayer, removePlayer, addScore,
-    getStage, broadcastHostState, openQRModal, openGuideModal, openSettingsModal, openGame,
+    getStage, broadcastHostState, openQRModal, openGuideModal, openSettingsModal, openPassModal, refreshPassPill, openGame,
     shareRoundRecap,
   };
 
