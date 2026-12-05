@@ -624,11 +624,11 @@ const App = (() => {
               <p class="xs muted" style="margin:3px 0 0;">Built for holiday parties, client mixers, offices &amp; families. Zero app install or login for guests!</p>
             </div>
             <div class="card" style="padding:11px;">
-              <strong class="small">📺 Step 1: Put on TV / Laptop</strong>
-              <p class="xs muted" style="margin:3px 0 0;">Open this Host screen on a TV or laptop with sound on for countdown warnings &amp; voice callouts.</p>
+              <strong class="small">📱 Step 1: Open on Any Device</strong>
+              <p class="xs muted" style="margin:3px 0 0;">Your phone is all you need to host! A TV or laptop is <strong>optional</strong>—just a bonus for big-screen viewing.</p>
             </div>
             <div class="card" style="padding:11px;">
-              <strong class="small">📱 Step 2: Guests Scan QR</strong>
+              <strong class="small">📲 Step 2: Guests Scan QR</strong>
               <p class="xs muted" style="margin:3px 0 0;">Guests point their phone camera at the QR code, enter their name, and play live in 4 seconds!</p>
             </div>
           </div>
@@ -638,7 +638,7 @@ const App = (() => {
           <div class="row-between">
             <h3>🎉 Players in Room (${players.length}${remoteCount ? ` · ${remoteCount} on 📱` : ''})</h3>
             <div class="row">
-              ${sorted[0]?.score > 0 ? `<button class="btn btn-sm" id="hub-reset-scores" style="color:var(--cranberry);border-color:var(--cranberry);">🔒 Reset Scores</button>` : `<span class="xs muted">Guests appear here automatically as they scan the QR!</span>`}
+              ${sorted[0]?.score > 0 ? `<button class="btn btn-sm" id="hub-reset-scores" style="color:var(--cranberry);border-color:var(--cranberry);">🔒 Reset Scores</button>` : (players.length ? `<span class="xs muted">Guests appear here automatically as they scan the QR!</span>` : '')}
               ${players.length ? `<button class="btn btn-sm" id="hub-new-party" title="Remove all players and start a fresh party">🧹 New Party</button>` : ''}
             </div>
           </div>
@@ -658,9 +658,9 @@ const App = (() => {
           <form class="row" id="add-player-form" style="margin-top:4px;">
             <input class="input" id="new-p-name" placeholder="Add pass-and-play guest name..." style="flex:1;min-width:170px;" maxlength="18" />
             <select class="select" id="new-p-age" style="width:auto;min-width:110px;">
-              <option value="kid">🧒 Kid</option>
-              <option value="teen">🧑 Teen</option>
-              <option value="adult" selected>🧑‍🦳 Adult</option>
+              <option value="kid">🌱 Kid (under 13)</option>
+              <option value="teen">⚡ Teen (13–17)</option>
+              <option value="adult" selected>⭐ Adult (18+)</option>
             </select>
             <button type="submit" class="btn btn-primary">+ Add</button>
           </form>
@@ -767,7 +767,7 @@ const App = (() => {
             <ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
               <li><strong>Any group from 2 to 12+ players</strong> (ages 6 to 99!).</li>
               <li><strong>Sweet spot:</strong> 3–8 individual players.</li>
-              <li><strong>Big Thanksgiving table (9+ people)?</strong> Pair up as <strong>1 Kid + 1 Adult</strong> teams (1 phone per pair!)—kids' wild creativity + adults' typing speed is hilarious!</li>
+              <li><strong>Big group (9+ people)?</strong> Pair up as <strong>1 Kid + 1 Adult</strong> teams (1 phone per pair!)—kids' wild creativity + adults' typing speed is hilarious!</li>
               <li><strong>Age tags:</strong> Mark players as <em>Kid</em>, <em>Teen</em>, or <em>Adult</em> so Feast Showdown trivia scales fairly.</li>
             </ul>
           </div>
@@ -775,7 +775,7 @@ const App = (() => {
           <div class="card stack-sm">
             <h3>⚙️ 3-Step Setup (Zero App Downloads)</h3>
             <ol class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
-              <li><strong>Choose 1 Host Screen:</strong> Open this page on an iPad, laptop, TV, or your own phone where everyone can glance at the prompts &amp; images.</li>
+              <li><strong>Host from any device—your phone works!</strong> Open promptclone.party on your phone, tablet, or laptop. A TV is <strong>optional</strong>: nice for big-screen viewing, never required. Want to play too? Just add your own name in the roster.</li>
               <li><strong>Roster starts empty:</strong> Guests appear automatically when they scan the QR. Add pass-and-play names in the roster box, tap <strong>×</strong> to remove someone, or <strong>🧹 New Party</strong> to clear everyone.</li>
               <li><strong>Optional AI Boost (⚙️ icon):</strong> Everything works <strong>100% free out of the box</strong>. Want photorealistic regenerated AI art in <em>Prompt Clone!</em> &amp; <em>Prompt Panic!</em>? Tap <strong>⚙️</strong> and check <strong>Enable Live Photorealistic AI Images</strong>.</li>
             </ol>
@@ -787,7 +787,7 @@ const App = (() => {
               <li>On the Host screen, tap <strong>📱 QR</strong> in the top bar.</li>
               <li>Each guest opens their phone's normal <strong>Camera app</strong> (iPhone or Android) and points it at the square QR barcode.</li>
               <li>Tap the link banner that pops up on screen (works over home Wi-Fi <em>or</em> cellular 5G—no same-Wi-Fi requirement!).</li>
-              <li>Type your <strong>Name</strong>, choose <strong>Kid / Teen / Adult</strong>, pick an emoji avatar, and tap <strong>Join Game Night!</strong> You'll automatically appear on the Host roster.</li>
+              <li>Type your <strong>Name</strong>, choose <strong>Kid / Teen / Adult</strong>, pick an emoji avatar, and tap <strong>🚀 Join the Party!</strong> You'll automatically appear on the Host roster.</li>
               <li><strong>Keep your browser tab open:</strong> Your phone automatically turns into your live controller—a secret prompt box in <em>Prompt Clone!</em>, a giant red <strong>BUZZ IN</strong> button in trivia &amp; <em>Prompt Panic!</em>, a <strong>"🤖 THAT'S A BOT!"</strong> slammer in <em>Spot the Bot</em>, or Jury Vote buttons in <em>Turkey Court</em>.</li>
             </ol>
             <p class="xs muted" style="margin:4px 0 0;">💡 <strong>Prefer 1 phone only?</strong> Skip the QR code—every single game has built-in Pass-the-Phone privacy screens and split-screen buzzers on the Host device!</p>
@@ -1894,9 +1894,9 @@ const App = (() => {
               <div class="stack-sm">
                 <label class="small"><strong>Age Group</strong></label>
                 <select class="select" id="j-age">
-                  <option value="kid">🧒 Kid</option>
-                  <option value="teen">🧑 Teen</option>
-                  <option value="adult" selected>🧑‍🦳 Adult</option>
+                  <option value="kid">🌱 Kid (under 13)</option>
+                  <option value="teen">⚡ Teen (13–17)</option>
+                  <option value="adult" selected>⭐ Adult (18+)</option>
                 </select>
               </div>
               <div class="stack-sm">

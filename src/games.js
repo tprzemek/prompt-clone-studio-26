@@ -2433,9 +2433,9 @@ const Games = (() => {
                 <h3>Lightning Buzz</h3>
                 <p class="xs muted" style="margin:0;">Riddles & Thanksgiving trivia auto-scaled by Kid, Teen, or Adult difficulty.</p>
                 <div class="stack-sm">
-                  <button class="btn btn-success btn-sm" id="fs-kid">🧒 Kid Round</button>
-                  <button class="btn btn-primary btn-sm" id="fs-teen">🧑 Teen Round</button>
-                  <button class="btn btn-sm" id="fs-adult">🧑‍🦳 Adult Round</button>
+                  <button class="btn btn-success btn-sm" id="fs-kid">🌱 Kid Round</button>
+                  <button class="btn btn-primary btn-sm" id="fs-teen">⚡ Teen Round</button>
+                  <button class="btn btn-sm" id="fs-adult">⭐ Adult Round</button>
                 </div>
               </div>
               <div class="card stack">
@@ -2462,7 +2462,7 @@ const Games = (() => {
       }
 
       if (mode === 'trivia') {
-        const tierLabel = targetAge === 'kid' ? '🧒 KID TIER' : targetAge === 'teen' ? '🧑 TEEN TIER' : '🧑‍🦳 ADULT TIER';
+        const tierLabel = targetAge === 'kid' ? '🌱 KID TIER' : targetAge === 'teen' ? '⚡ TEEN TIER' : '⭐ ADULT TIER';
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
@@ -2486,9 +2486,9 @@ const Games = (() => {
               </div>
             ` : showAnswer ? `
               <div class="row-between">
-                <button class="btn" id="fs-switch-kid">🧒 Kid Q</button>
-                <button class="btn" id="fs-switch-teen">🧑 Teen Q</button>
-                <button class="btn" id="fs-switch-adult">🧑‍🦳 Adult Q</button>
+                <button class="btn" id="fs-switch-kid">🌱 Kid Q</button>
+                <button class="btn" id="fs-switch-teen">⚡ Teen Q</button>
+                <button class="btn" id="fs-switch-adult">⭐ Adult Q</button>
                 <button class="btn btn-primary btn-lg" id="fs-next-q">Next Question →</button>
               </div>
             ` : `
