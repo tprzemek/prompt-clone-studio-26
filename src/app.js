@@ -459,16 +459,16 @@ const App = (() => {
 
     // Warm dark festive card background
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#231812');
-    bg.addColorStop(1, '#140E0B');
+    bg.addColorStop(0, '#0F3D29');
+    bg.addColorStop(1, '#06180F');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     // Top brand header
     ctx.fillStyle = '#F5C451';
     ctx.font = '800 34px system-ui, -apple-system, sans-serif';
-    ctx.fillText('✨ PROMPTCLONE', 46, 72);
-    ctx.fillStyle = '#C9B8A8';
+    ctx.fillText('🎄 PROMPTCLONE', 46, 72);
+    ctx.fillStyle = '#B9D3C3';
     ctx.font = '600 22px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText('promptclone.party', W - 46, 70);
@@ -487,7 +487,7 @@ const App = (() => {
 
     // Original Target Image (top big panel)
     drawCoverImg(ctx, tImg, 46, 146, W - 92, 390, 20);
-    ctx.fillStyle = 'rgba(20, 14, 11, 0.78)';
+    ctx.fillStyle = 'rgba(6, 24, 15, 0.8)';
     ctx.beginPath(); ctx.roundRect(62, 162, 230, 38, 19); ctx.fill();
     ctx.fillStyle = '#FFE082';
     ctx.font = '800 18px system-ui, sans-serif';
@@ -497,7 +497,7 @@ const App = (() => {
     const colW = wild ? 392 : (W - 92);
     const panelY = 564;
     if (winner) {
-      ctx.fillStyle = '#2E2119';
+      ctx.fillStyle = '#123E2A';
       ctx.beginPath(); ctx.roundRect(46, panelY, colW, 630, 20); ctx.fill();
       ctx.strokeStyle = '#F5C451'; ctx.lineWidth = 3; ctx.stroke();
 
@@ -509,18 +509,18 @@ const App = (() => {
       ctx.fillText(`${winner.avatar || '✨'} ${String(winner.name || '').slice(0, 18)}`, 66, panelY + 74);
 
       drawCoverImg(ctx, wImg, 66, panelY + 94, colW - 40, 290, 14);
-      ctx.fillStyle = '#E8D8C8';
+      ctx.fillStyle = '#D6E8DC';
       ctx.font = 'italic 20px system-ui, sans-serif';
       wrapCanvasText(ctx, `"${winner.prompt || ''}"`, 66, panelY + 420, colW - 40, 28, 6);
     }
 
     if (wild) {
       const rx = 46 + colW + 24;
-      ctx.fillStyle = '#2E2119';
+      ctx.fillStyle = '#123E2A';
       ctx.beginPath(); ctx.roundRect(rx, panelY, colW, 630, 20); ctx.fill();
-      ctx.strokeStyle = 'rgba(232, 130, 75, 0.65)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(224, 33, 63, 0.75)'; ctx.lineWidth = 2; ctx.stroke();
 
-      ctx.fillStyle = '#FF9F68';
+      ctx.fillStyle = '#FF6B7F';
       ctx.font = '800 22px system-ui, sans-serif';
       ctx.fillText(`${wild.label || '😂 WILDEST'} · ${wild.score}%`, rx + 20, panelY + 40);
       ctx.fillStyle = '#FFF7EC';
@@ -528,13 +528,13 @@ const App = (() => {
       ctx.fillText(`${wild.avatar || '✨'} ${String(wild.name || '').slice(0, 18)}`, rx + 20, panelY + 74);
 
       drawCoverImg(ctx, xImg, rx + 20, panelY + 94, colW - 40, 290, 14);
-      ctx.fillStyle = '#E8D8C8';
+      ctx.fillStyle = '#D6E8DC';
       ctx.font = 'italic 20px system-ui, sans-serif';
       wrapCanvasText(ctx, `"${wild.prompt || ''}"`, rx + 20, panelY + 420, colW - 40, 28, 6);
     }
 
     // Footer viral watermark CTA
-    ctx.fillStyle = '#C85525';
+    ctx.fillStyle = '#C8102E';
     ctx.beginPath(); ctx.roundRect(46, H - 122, W - 92, 82, 18); ctx.fill();
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '800 26px system-ui, sans-serif';
@@ -599,17 +599,18 @@ const App = (() => {
     const bonusGames = GAMES_META.slice(1);
     root.innerHTML = `
       <div class="stack fade-in">
-        <div class="card-warm stack" style="border:2px solid var(--gold);padding:20px;">
+        <div class="card-warm stack hero-xmas" style="padding:22px;">
           <div class="row-between" style="flex-wrap:wrap;gap:12px;">
             <div class="stack-sm" style="max-width:600px;">
               <div class="row" style="flex-wrap:wrap;gap:6px;">
-                <span class="tag tag-new">🎄 HOLIDAY &amp; PARTY EDITION</span>
+                <span class="tag tag-new">🎄 HOLIDAY PARTY EDITION</span>
                 <span class="tag tag-gold">✨ 40 Studio Artworks + Custom Photo Mode</span>
               </div>
-              <h1 style="margin:2px 0 0;">PromptClone — The AI Reverse-Prompt Party Game</h1>
+              <h1 style="margin:2px 0 0;"><span class="hero-accent">PromptClone</span> — The AI Reverse-Prompt Party Game</h1>
               <p class="hub-sub" style="margin:0;">Everyone scans the QR code on their phone (zero app download!), studies the same artwork, and races to describe it in their own words. AI regenerates every guest's picture and crowns the closest match!</p>
             </div>
-            <div class="stack-sm" style="min-width:210px;">
+            <div class="stack-sm" style="min-width:260px;">
+              <div class="hero-tree" aria-hidden="true">🎄</div>
               <button class="btn btn-primary btn-lg" data-open="promptClone">🚀 Play PromptClone →</button>
               <div class="row" style="gap:6px;">
                 <button class="btn btn-sm" style="flex:1;" id="hub-open-qr">📱 Show QR Code</button>
@@ -834,7 +835,7 @@ const App = (() => {
       : '🟡 Preview / Local Mode (Open the live GitHub Pages link for phones to scan)';
 
     let qrSvg = '';
-    try { qrSvg = QR.toSVG(joinUrl, { fg: '#2B1E16', bg: '#FFFFFF', quiet: 3 }); }
+    try { qrSvg = QR.toSVG(joinUrl, { fg: '#0F2A1D', bg: '#FFFFFF', quiet: 3 }); }
     catch (_) { qrSvg = '<p class="small">URL too long for QR</p>'; }
 
     m.innerHTML = `
@@ -1877,7 +1878,7 @@ const App = (() => {
         app.innerHTML = `
           <div class="controller-shell stack fade-in">
             <div class="center stack-sm" style="margin-top:12px;">
-              <div style="font-size:2.8rem;">✨🎨</div>
+              <div style="font-size:2.8rem;">🎄🎨</div>
               <h1 style="margin:0;">Join PromptClone!</h1>
               <div class="row" style="justify-content:center;gap:6px;">
                 <span class="tag tag-gold mono">ROOM ${esc(roomCode)}</span>
@@ -2564,7 +2565,7 @@ const App = (() => {
       <div class="app-shell">
         <header class="topbar">
           <button class="brand-btn" id="btn-home" title="PromptClone Home">
-            <span style="font-size:1.35rem;">✨</span>
+            <span style="font-size:1.4rem;">🎄</span>
             <span class="brand-title">PromptClone</span>
             <span class="tag tag-gold" style="font-size:0.72rem;padding:2px 7px;margin-left:2px;">promptclone.party</span>
           </button>

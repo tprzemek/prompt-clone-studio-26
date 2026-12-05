@@ -2,7 +2,7 @@
 // Built to be hilarious, kid-safe, and equally fun for dinner parties, clients, and families.
 
 const GAME_DATA = {
-  avatars: ['🎄', '🦊', '🦉', '🐻', '🐧', '🦁', '🐸', '✨', '🎉', '🎨', '🤖', '👑'],
+  avatars: ['🎄', '🎅', '🤶', '⛄', '🦌', '🧝', '🐧', '🍪', '🎁', '❄️', '🔔', '⭐', '🦊', '🐻', '🎨', '👑'],
 
   // GAME 1: TURKEY COURT
   turkeyCourt: {

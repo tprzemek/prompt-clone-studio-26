@@ -26,7 +26,7 @@ const html = `<!DOCTYPE html>
   <meta property="og:title" content="PromptClone — The AI Reverse-Prompt Party Game" />
   <meta property="og:description" content="Jackbox meets AI Art! Everyone scans the QR code, reverse-prompts the same studio picture, and competes for the closest AI match. Play free at promptclone.party!" />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#C85525" />
+  <meta name="theme-color" content="#0F3D29" />
   <style>
 ${css}
   </style>
