@@ -252,6 +252,7 @@ Grade Image 2 against Image 1 strictly and objectively across these 5 quantified
 - props (0-20): clothing, hats, held items, secondary characters/objects (deduct clearly for missing or invented props)
 - style (0-15): exact art medium & rendering technique (wrong medium = 0-5)
 - composition (0-15): color palette, lighting temperature, camera angle, framing
+CALIBRATION (use the FULL range): visually near-identical to Image 1 = 92-99 total; strong clone with the right subject, setting, style and most props = 75-90; right subject but wrong style or setting = 45-70; loosely related theme only = 20-40; unrelated image = 3-15. Award each axis its full max when that aspect genuinely matches — do not hold back points out of strictness.
 Return ONLY valid JSON:
 {"subject": int, "setting": int, "props": int, "style": int, "composition": int, "notes": {"subject": "4-9 word reason", "setting": "4-9 word reason", "props": "4-9 word reason", "style": "4-9 word reason", "composition": "4-9 word reason"}, "comment": "2-3 concrete sentences: praise the strongest specific visual matches and explain the exact missing/different details that cost points."}`,
                 },
