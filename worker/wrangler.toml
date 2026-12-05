@@ -26,11 +26,11 @@ new_sqlite_classes = ["RoomHub"]
 binding = "STORE"
 id = "9cf51f82998e4ee2a530838e32f445ac"
 
-# Optional R2 bucket for fast CDN delivery of custom photos & generated round art
-# Create with: npx wrangler r2 bucket create promptclone-media
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "promptclone-media"
+# Optional R2 bucket (Worker works 100% without R2 by streaming compressed JPEGs over Durable Object WebSockets!)
+# To enable later: activate R2 in Cloudflare Dashboard, run `npx wrangler r2 bucket create promptclone-media`, and uncomment:
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "promptclone-media"
 
 [vars]
 PUBLIC_URL = "https://promptclone.party"
