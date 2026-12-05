@@ -1103,7 +1103,8 @@ const App = (() => {
     };
     const stripeOn = !!status.stripeEnabled;
     const statusLine = status.tier === 'vip'
-      ? `👑 <strong>VIP Host Pass Active</strong> · Unlimited Live AI Images &amp; 5-Axis Vision Judging!`
+      ? `👑 <strong>VIP Host Pass Active</strong> · Unlimited Live AI Images &amp; 5-Axis Vision Judging!<br><span class="xs muted">⏳ No expiry — stays unlocked on this device &amp; browser until you tap “Remove VIP” below or change the VIP code in Cloudflare.</span>
+         <div style="margin-top:6px;"><button type="button" class="btn btn-sm" id="vip-remove">🚪 Remove VIP from this device</button></div>`
       : status.active
         ? `🎟️ <strong>${status.tier === 'team' ? 'Office Event Pack' : status.tier === 'season' ? 'Holiday Season Pass' : 'Party Night Pass'} Active</strong> · <strong>${status.creditsRemaining}</strong> AI credits remaining!`
         : `✨ <strong>Free Demo Mode:</strong> ${status.freeRemaining ?? 6}/${status.freeLimit ?? 6} live AI images left today. Unlock a Party Pass for unlimited rounds with zero API key setup!`;
@@ -1147,7 +1148,7 @@ const App = (() => {
           </div>
           ${justActivated ? `
             <div class="card-warm" style="border:2px solid var(--sage);background:var(--sage-soft);color:var(--sage);font-weight:700;">
-              🎉 Payment confirmed! Your Party Pass is active and ready to play!
+              ${status.tier === 'vip' ? '👑 VIP Host Pass unlocked on this device — enjoy the party!' : '🎉 Payment confirmed! Your Party Pass is active and ready to play!'}
             </div>
           ` : ''}
           <div class="card-warm small">${statusLine}</div>
@@ -1183,6 +1184,14 @@ const App = (() => {
       </div>`;
 
     document.getElementById('modal-close').onclick = closeModal;
+    const vipRemove = document.getElementById('vip-remove');
+    if (vipRemove) vipRemove.onclick = async () => {
+      if (!confirm('Remove the VIP Host Pass from this device? You can re-enter the code anytime.')) return;
+      LiveAI.setPassToken('');
+      SoundFX.pop();
+      await refreshPassPill();
+      openPassModal();
+    };
     document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
     m.querySelectorAll('[data-buy-tier]').forEach(btn => {
       btn.onclick = async () => {

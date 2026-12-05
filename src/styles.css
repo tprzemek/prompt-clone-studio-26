@@ -890,7 +890,11 @@ body::after {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(30px, 240px, 0); }
 }
-#app, #modal-root { position: relative; z-index: 1; }
+#app { position: relative; z-index: 1; }
+/* modal-root lives inside #app next to the sticky topbar (z 40) — keep dialogs above it */
+#modal-root { position: relative; z-index: 100; }
+/* Mobile browsers: size dialogs to the *visible* viewport (URL bar aware) */
+.modal { max-height: 90vh; max-height: calc(100dvh - 32px); overscroll-behavior: contain; }
 @media (prefers-reduced-motion: reduce) {
   body::before, body::after { animation: none; }
 }
