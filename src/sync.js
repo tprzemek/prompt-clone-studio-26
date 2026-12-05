@@ -64,12 +64,13 @@ const RoomSync = (() => {
   }
 
   const MQTT_BROKERS = [
-    'wss://broker.emqx.io:8084/mqtt',
     'wss://test.mosquitto.org:8081/mqtt',
+    'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt',
   ];
 
-  let mode = 'local'; // 'lan' | 'local' | 'cloud'
+  let mode = 'local'; // 'worker' | 'lan' | 'local' | 'cloud'
+  let workerInfo = null;
   let roomCode = '';
   let lanBaseUrl = '';
   let es = null;
@@ -140,6 +141,11 @@ const RoomSync = (() => {
         const res = await fetch('/api/info', { cache: 'no-store' });
         if (res.ok) {
           const info = await res.json();
+          if (info && info.mode === 'worker') {
+            workerInfo = info;
+            mode = 'worker';
+            return mode;
+          }
           if (info && info.lanUrl) {
             lanBaseUrl = info.lanUrl;
             mode = 'lan';
@@ -168,14 +174,19 @@ const RoomSync = (() => {
       while (outbox.length > 0 && mqttReady && ws && ws.readyState === 1) {
         const item = outbox.shift();
         try {
-          ws.send(mqttPubPkt(roomPrefix() + '/' + item.subTopic, item.bodyStr, item.retain));
+          if (mode === 'worker') {
+            ws.send(JSON.stringify(item.workerPayload));
+          } else {
+            ws.send(mqttPubPkt(roomPrefix() + '/' + item.subTopic, item.bodyStr, item.retain));
+          }
         } catch (_) {
           outbox.unshift(item);
           break;
         }
-        // Gently pace large image packets (~35KB) so 10 concurrent images stream smoothly without broker throttle!
-        if (item.bodyStr.length > 8000) {
-          await new Promise(r => setTimeout(r, 180));
+        // Gently pace medium/large packets so public MQTT brokers never throttle bursts!
+        if (mode === 'cloud' && item.bodyStr) {
+          if (item.bodyStr.length > 8000) await new Promise(r => setTimeout(r, 180));
+          else if (item.bodyStr.length > 1500) await new Promise(r => setTimeout(r, 55));
         }
       }
     } finally {
@@ -186,6 +197,72 @@ const RoomSync = (() => {
   function clearHeartbeatTimers() {
     if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
     if (pongTimer) { clearTimeout(pongTimer); pongTimer = null; }
+  }
+
+  function openWorkerSocket() {
+    if (!shouldRun || mode !== 'worker' || !roomCode) return;
+    if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+    clearHeartbeatTimers();
+    mqttReady = false;
+    notifyStatus();
+
+    const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const url = `${wsProto}//${window.location.host}/api/room/${encodeURIComponent(roomCode)}/ws`;
+    let sock;
+    try {
+      sock = new WebSocket(url);
+    } catch (_) {
+      scheduleReconnect();
+      return;
+    }
+    ws = sock;
+
+    sock.onopen = () => {
+      if (ws !== sock) return;
+      mqttReady = true;
+      lastRxTs = Date.now();
+      notifyStatus();
+      clearHeartbeatTimers();
+      pingTimer = setInterval(() => {
+        if (ws === sock && sock.readyState === 1) {
+          try {
+            sock.send(JSON.stringify({ op: 'ping' }));
+            if (pongTimer) clearTimeout(pongTimer);
+            pongTimer = setTimeout(() => {
+              pongTimer = null;
+              if (ws === sock) {
+                try { sock.close(); } catch (_) {}
+              }
+            }, 5000);
+          } catch (_) {
+            try { sock.close(); } catch (_) {}
+          }
+        }
+      }, 15000);
+      flushOutbox();
+    };
+
+    sock.onmessage = (ev) => {
+      if (ws !== sock) return;
+      lastRxTs = Date.now();
+      if (pongTimer) { clearTimeout(pongTimer); pongTimer = null; }
+      try {
+        const pkt = JSON.parse(ev.data);
+        if (pkt.op === 'pong') return;
+        if (pkt.op === 'msg' && pkt.msg) emit(pkt.msg);
+      } catch (_) {}
+    };
+
+    sock.onclose = () => {
+      clearHeartbeatTimers();
+      if (ws !== sock) return;
+      ws = null;
+      mqttReady = false;
+      notifyStatus();
+      if (shouldRun) scheduleReconnect(700);
+    };
+
+    sock.onerror = () => {};
   }
 
   function openMqttSocket() {
@@ -319,21 +396,33 @@ const RoomSync = (() => {
     if (reconnectTimer) return;
     reconnectTimer = setTimeout(() => {
       reconnectTimer = null;
-      if (shouldRun && mode === 'cloud' && (!ws || ws.readyState > 1)) {
-        openMqttSocket();
+      if (shouldRun && (!ws || ws.readyState > 1)) {
+        if (mode === 'worker') openWorkerSocket();
+        else if (mode === 'cloud') openMqttSocket();
       }
     }, delayMs);
   }
 
   function reconnectNow() {
-    if (mode !== 'cloud' || !roomCode || !shouldRun) return;
+    if ((mode !== 'cloud' && mode !== 'worker') || !roomCode || !shouldRun) return;
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-    openMqttSocket();
+    if (mode === 'worker') openWorkerSocket();
+    else openMqttSocket();
   }
 
   // Re-pull all retained state, submissions, drafts, results & AI images with ZERO unsubscribe blackout!
   async function pollNow(forceReconnect = false) {
-    if (mode !== 'cloud' || !roomCode) return;
+    if (!roomCode) return;
+    if (mode === 'worker') {
+      const stale = !lastRxTs || (Date.now() - lastRxTs > 18000);
+      if (!forceReconnect && !stale && ws && ws.readyState === 1 && mqttReady) {
+        try { ws.send(JSON.stringify({ op: 'sync' })); } catch (_) { openWorkerSocket(); }
+      } else {
+        openWorkerSocket();
+      }
+      return;
+    }
+    if (mode !== 'cloud') return;
     const stale = !lastRxTs || (Date.now() - lastRxTs > 15000);
     if (!forceReconnect && !stale && ws && ws.readyState === 1 && mqttReady) {
       try {
@@ -363,7 +452,20 @@ const RoomSync = (() => {
       } catch (_) {}
     }
 
-    if (mode === 'lan') {
+    if (mode === 'worker') {
+      openWorkerSocket();
+      if (typeof document !== 'undefined') {
+        wakeHandler = () => {
+          if (!document.hidden && shouldRun) {
+            if (!ws || ws.readyState !== 1 || !mqttReady || (Date.now() - lastRxTs > 15000)) openWorkerSocket();
+            else pollNow(false);
+          }
+        };
+        document.addEventListener('visibilitychange', wakeHandler);
+        window.addEventListener('focus', wakeHandler);
+        window.addEventListener('online', wakeHandler);
+      }
+    } else if (mode === 'lan') {
       try {
         es = new EventSource(`/api/room/${encodeURIComponent(roomCode)}/events`);
         es.onmessage = (ev) => {
@@ -425,7 +527,13 @@ const RoomSync = (() => {
   }
 
   function clearRetained(subTopic) {
-    if (mode !== 'cloud' || !roomCode) return;
+    if (!roomCode) return;
+    if (mode === 'worker') {
+      outbox.push({ subTopic, workerPayload: { op: 'clear', subTopic } });
+      flushOutbox();
+      return;
+    }
+    if (mode !== 'cloud') return;
     outbox.push({ subTopic, bodyStr: '', retain: true });
     flushOutbox();
   }
@@ -444,7 +552,17 @@ const RoomSync = (() => {
     }
 
     let ok = true;
-    if (mode === 'lan' && roomCode) {
+    if (mode === 'worker' && roomCode) {
+      const { subTopic, retain, priority } = mqttSubTopicFor(msg);
+      if (subTopic === 'state' || subTopic === 'results' || subTopic.startsWith('sub/') || subTopic.startsWith('draft/')) {
+        outbox = outbox.filter(x => x.subTopic !== subTopic);
+      }
+      const entry = { subTopic, workerPayload: { op: 'pub', subTopic, retain, msg } };
+      if (priority) outbox.unshift(entry);
+      else outbox.push(entry);
+      flushOutbox();
+      ok = mqttReady;
+    } else if (mode === 'lan' && roomCode) {
       try {
         const res = await fetch(`/api/room/${encodeURIComponent(roomCode)}/send`, {
           method: 'POST',
@@ -479,13 +597,14 @@ const RoomSync = (() => {
     return new Blob([u8], { type: mime });
   }
 
-  // LAN mode: upload to local Node server; Cloud mode: return null so sendImage() streams over unlimited WSS MQTT!
+  // LAN / Worker mode: upload to server/R2; Cloud mode: return null so sendImage() streams over unlimited WSS MQTT!
   async function uploadImage(dataUrl) {
     if (!dataUrl || !roomCode) return null;
-    if (mode === 'lan') {
+    if (mode === 'lan' || mode === 'worker') {
       try {
         const blob = dataUrlToBlob(dataUrl);
-        const res = await fetch('/api/upload', {
+        const endpoint = mode === 'worker' ? '/api/media' : '/api/upload';
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': blob.type },
           body: blob,
@@ -517,10 +636,10 @@ const RoomSync = (() => {
     return null;
   }
 
-  // Send a full crisp image directly over WSS MQTT (retained!) or chunked fallback on local BroadcastChannel
+  // Send a full crisp image directly over WSS MQTT / Worker WS (retained!) or chunked fallback on local BroadcastChannel
   async function sendImage(imgKey, dataUrl) {
     if (!imgKey || !dataUrl) return;
-    if (mode === 'cloud' || mode === 'lan') {
+    if (mode === 'cloud' || mode === 'lan' || mode === 'worker') {
       await send({ type: 'IMG_READY', imgKey, dataUrl });
       return;
     }
@@ -561,7 +680,7 @@ const RoomSync = (() => {
       u.hash = '';
       return u.toString();
     }
-    return `https://thanksgiving-game-night.local/?room=${roomCode}&join=1`;
+    return `https://promptclone.party/?room=${roomCode}&join=1`;
   }
 
   return {
@@ -581,6 +700,7 @@ const RoomSync = (() => {
     isConnected: () => mode === 'lan' || mode === 'local' || mqttReady,
     getJoinUrl,
     getMode: () => mode,
+    getWorkerInfo: () => workerInfo,
     getRoomCode: () => roomCode,
     getClientId: () => clientId,
     setLanBaseUrl: (u) => { lanBaseUrl = u; },
@@ -635,13 +755,47 @@ const LiveAI = (() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (_) {}
   }
 
+  const PASS_KEY = 'pclone26_pass_token';
+  function getPassToken() {
+    try {
+      const p = new URLSearchParams(window.location.search).get('pass');
+      if (p) { localStorage.setItem(PASS_KEY, p); return p; }
+      return localStorage.getItem(PASS_KEY) || '';
+    } catch (_) { return ''; }
+  }
+  function setPassToken(tok) {
+    try { localStorage.setItem(PASS_KEY, String(tok || '')); } catch (_) {}
+  }
+  function isManagedCloudAI() {
+    const info = typeof RoomSync !== 'undefined' && RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
+    return !!(info && info.managedAI);
+  }
+  async function startCheckout(tier = 'night') {
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier, roomCode: RoomSync.getRoomCode() }),
+      });
+      const j = await res.json();
+      if (res.ok && j.url) {
+        window.location.href = j.url;
+        return { ok: true, url: j.url };
+      }
+      return { ok: false, error: j.error || 'Checkout unavailable' };
+    } catch (e) {
+      return { ok: false, error: e.message || 'Network error' };
+    }
+  }
+
   function hasRealImageAI() {
     const cfg = loadSettings();
     return !!(
       (cfg.provider === 'gemini' && cfg.apiKey) ||
       (cfg.provider === 'openai' && cfg.apiKey) ||
       cfg.pollinationsKey ||
-      cfg.liveImages
+      cfg.liveImages ||
+      isManagedCloudAI()
     );
   }
 
@@ -651,6 +805,7 @@ const LiveAI = (() => {
     if (cfg.provider === 'openai' && cfg.apiKey) return 'OpenAI DALL-E 3';
     if (cfg.pollinationsKey) return 'Pollinations AI';
     if (cfg.liveImages) return 'Pollinations (Free)';
+    if (isManagedCloudAI()) return 'PromptClone Cloud AI';
     return 'Built-In Instant Artist';
   }
 
@@ -710,7 +865,34 @@ const LiveAI = (() => {
   // Uses the ground-truth 5-axis visual analysis of the original image for quantified, objective scoring!
   async function gradeImagesWithVision(targetDataUrl, playerDataUrl, refPrompt, playerPrompt, playerName, rubric = null) {
     const cfg = loadSettings();
-    if (!cfg.apiKey || cfg.provider !== 'gemini' || !targetDataUrl || !playerDataUrl) return null;
+    if (!targetDataUrl || !playerDataUrl) return null;
+
+    // 0. Managed Cloudflare Worker Vision proxy (when no local BYO Gemini key is set)
+    if ((!cfg.apiKey || cfg.provider !== 'gemini') && isManagedCloudAI()) {
+      try {
+        const res = await fetch('/api/ai/grade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            targetDataUrl,
+            playerDataUrl,
+            refPrompt,
+            playerPrompt,
+            playerName,
+            rubric,
+            roomCode: RoomSync.getRoomCode(),
+            passToken: getPassToken(),
+          }),
+        });
+        if (res.ok) {
+          const j = await res.json();
+          if (j && typeof j.score === 'number') return j;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    if (!cfg.apiKey || cfg.provider !== 'gemini') return null;
     const splitB64 = (du) => {
       const m = String(du).match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
       return m ? { mimeType: m[1], data: m[2] } : null;
@@ -859,7 +1041,7 @@ Return ONLY valid JSON:
       : BANANA_AUTO_ORDER;
     let lastError = 'No model succeeded';
     for (const m of models) {
-      const r = await callNanoBanana(apiKey, m, 'A cheerful cartoon turkey wearing sunglasses holding a tiny pie, vibrant storybook art');
+      const r = await callNanoBanana(apiKey, m, 'A cheerful festive fox wearing a winter scarf holding cocoa, vibrant storybook art');
       if (r.ok) return { ok: true, model: r.model, dataUrl: r.dataUrl };
       lastError = `${m}: ${r.error}`;
     }
@@ -873,12 +1055,12 @@ Return ONLY valid JSON:
     return `https://image.pollinations.ai/prompt/${clean}?width=512&height=360&seed=${seed}&nologo=true${keyParam}`;
   }
 
-  // Generate a real AI image using Google Nano Banana, OpenAI DALL-E 3, or Pollinations
+  // Generate a real AI image using BYO key, Managed PromptClone Cloud AI, or Pollinations
   async function generateImage(prompt, seed = 42) {
     const cfg = loadSettings();
     const fullPrompt = `${prompt}. High-quality, vibrant, detailed illustration, clear composition, no text.`;
 
-    // 1. Google Nano Banana (Gemini Image Generation)
+    // 1. Google Nano Banana (BYO Gemini Key)
     if (cfg.provider === 'gemini' && cfg.apiKey) {
       const models = cfg.bananaModel && cfg.bananaModel !== 'auto'
         ? [cfg.bananaModel, ...BANANA_AUTO_ORDER.filter(m => m !== cfg.bananaModel)]
@@ -894,7 +1076,7 @@ Return ONLY valid JSON:
       return { url: null, dataUrl: null, source: 'builtin', error: `Nano Banana failed (${lastErr})` };
     }
 
-    // 2. OpenAI DALL-E 3
+    // 2. OpenAI DALL-E 3 (BYO OpenAI Key)
     if (cfg.provider === 'openai' && cfg.apiKey) {
       try {
         const res = await fetch('https://api.openai.com/v1/images/generations', {
@@ -921,7 +1103,30 @@ Return ONLY valid JSON:
       } catch (_) {}
     }
 
-    // 3. Pollinations.ai (verified HTTP 200 image/*)
+    // 3. Managed PromptClone Cloud AI (Cloudflare Worker proxy — zero API key needed by Host!)
+    if (isManagedCloudAI()) {
+      try {
+        const res = await fetch('/api/ai/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: fullPrompt,
+            rawPrompt: prompt,
+            roomCode: RoomSync.getRoomCode(),
+            passToken: getPassToken(),
+          }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (res.ok && (j.dataUrl || j.url)) {
+          return { url: j.url || null, dataUrl: j.dataUrl || null, source: 'banana', model: j.model || 'cloud', error: null };
+        }
+        if (res.status === 402 || res.status === 429) {
+          return { url: null, dataUrl: null, source: 'builtin', error: j.error || 'Party Pass limit reached' };
+        }
+      } catch (_) {}
+    }
+
+    // 4. Pollinations.ai (verified HTTP 200 image/*)
     if (cfg.pollinationsKey || cfg.liveImages) {
       try {
         const url = getLiveImageUrl(prompt, seed);
@@ -940,13 +1145,14 @@ Return ONLY valid JSON:
       } catch (_) {}
     }
 
-    // 4. Built-in Instant AI Artist fallback
+    // 5. Built-in Instant AI Artist fallback
     return { url: null, dataUrl: null, source: 'builtin', error: null };
   }
 
   return {
     BANANA_MODELS,
     loadSettings, saveSettings, hasRealImageAI, getActiveImageLabel,
+    getPassToken, setPassToken, isManagedCloudAI, startCheckout,
     askJSON, gradeImagesWithVision, testBananaKey, getLiveImageUrl, generateImage,
   };
 })();

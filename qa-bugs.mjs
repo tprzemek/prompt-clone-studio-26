@@ -314,7 +314,14 @@ async function main() {
     assert(cloudHostText.includes('Alice unlocked auto saved'), 'Cloud Host auto-collected Alice\'s unlocked draft!');
 
     for (const [label, tab] of [['CloudKristine', cKris], ['CloudBot', cBot], ['CloudAlice', cAlice]]) {
-      await tab.page.waitFor(`document.querySelectorAll('.clone-card').length === 3`, 20000);
+      try {
+        await tab.page.waitFor(`document.querySelectorAll('.clone-card').length === 3`, 20000);
+      } catch (e) {
+        const dbg = await tab.page.eval(`({ mode: RoomSync.getMode(), conn: RoomSync.isConnected(), cards: document.querySelectorAll('.clone-card').length, txt: document.body.innerText.slice(0, 350) })`);
+        const hDbg = await cHost.page.eval(`({ mode: RoomSync.getMode(), conn: RoomSync.isConnected(), errs: ${JSON.stringify(cHost.page.errors)} })`);
+        console.error('DEBUG', label, dbg, 'tabErrors:', tab.page.errors, 'host:', hDbg);
+        throw e;
+      }
       const ok = await tab.page.eval(`!!document.querySelector('.winner-why-box') && document.querySelectorAll('.axis-grid').length === 3 && document.body.innerText.includes('bot cloud prompt')`);
       assert(ok, `${label} received ALL 3 cloud results (incl. "bot"), Winner's Edge, and 5-axis bars over live MQTT!`);
       assert(tab.page.errors.length === 0, `Zero JS errors on ${label}`);

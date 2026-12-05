@@ -21,8 +21,12 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Thanksgiving AI Game Night — 6 Interactive Family Games</title>
-  <meta name="description" content="Six interactive AI Thanksgiving games for kids and adults: Prompt Clone, Turkey Court, Prompt Panic, Pass the Gobble Bomb, Spot the Bot, and Feast Showdown — with QR phone joining." />
+  <title>PromptClone — The AI Reverse-Prompt Party Game (promptclone.party)</title>
+  <meta name="description" content="Study the picture, describe it in your own words, and watch AI regenerate everyone's prompt side-by-side! Zero app download — guests join in 4 seconds via QR code." />
+  <meta property="og:title" content="PromptClone — The AI Reverse-Prompt Party Game" />
+  <meta property="og:description" content="Jackbox meets AI Art! Everyone scans the QR code, reverse-prompts the same studio picture, and competes for the closest AI match. Play free at promptclone.party!" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#C85525" />
   <style>
 ${css}
   </style>

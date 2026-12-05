@@ -1,0 +1,42 @@
+name = "promptclone-party"
+main = "src/index.js"
+compatibility_date = "2026-01-15"
+
+# Serve the static built site (index.html + assets/) from the repo root
+[assets]
+directory = ".."
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Durable Object for low-latency, zero-drop room WebSockets
+[[durable_objects.bindings]]
+name = "ROOM_HUB"
+class_name = "RoomHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomHub"]
+
+# KV namespace for Party Passes, free-trial daily counters, and waitlist emails
+# Create with: npx wrangler kv namespace create STORE
+# Then paste the returned id below:
+[[kv_namespaces]]
+binding = "STORE"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Optional R2 bucket for fast CDN delivery of custom photos & generated round art
+# Create with: npx wrangler r2 bucket create promptclone-media
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "promptclone-media"
+
+[vars]
+PUBLIC_URL = "https://promptclone.party"
+FREE_DAILY_LIMIT = "6"
+
+# Custom domain (uncomment after buying promptclone.party on Cloudflare Registrar):
+# routes = [
+#   { pattern = "promptclone.party", custom_domain = true },
+#   { pattern = "www.promptclone.party", custom_domain = true }
+# ]

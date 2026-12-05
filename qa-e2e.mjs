@@ -151,8 +151,8 @@ async function main() {
     // 1. Open Host Tab
     console.log('1️⃣  Testing Host Hub, Guide Modal & QR Code...');
     host = await openTab('Host', BASE_URL);
-    await host.waitFor(`document.body.innerText.includes('Thanksgiving AI Game Night')`);
-    assert(await host.eval(`document.querySelectorAll('.game-card').length === 6`), 'All 6 game cards rendered on Hub');
+    await host.waitFor(`document.body.innerText.includes('PromptClone') && !!document.querySelector('[data-open="promptClone"]')`);
+    assert(await host.eval(`document.querySelectorAll('.game-card').length >= 6`), 'Hero PromptClone card + bonus game cards rendered on Hub');
 
     // Open Guide modal
     await host.click('#btn-guide');
@@ -185,11 +185,12 @@ async function main() {
     assert(true, 'Both Guest Phones (Alice & Bob) synced onto Host roster live!');
 
     // 3. Prompt Clone E2E (Target Image on Phones + Draft Preservation + Full Results Gallery on ALL Phones!)
-    console.log('\n3️⃣  Testing Prompt Clone! (Target Image + Draft Preservation + Results on ALL Phones)...');
+    console.log('\n3️⃣  Testing Prompt Clone! (Holiday Pack + Target Image + Draft Preservation + Results + Viral Recap)...');
     await host.click('[data-open="promptClone"]');
     await host.waitFor(`document.querySelector('.art-frame img')?.complete && document.querySelector('.art-frame img')?.naturalWidth > 200`);
     const hostTargetW = await host.eval(`document.querySelector('.art-frame img').naturalWidth`);
-    assert(hostTargetW > 200, `Host renders real AI target artwork (${hostTargetW}px wide)`);
+    assert(hostTargetW > 200, `Host renders real Holiday AI target artwork (${hostTargetW}px wide)`);
+    assert(await host.eval(`document.body.innerText.includes('Holiday & Winter (10)')`), 'Holiday & Winter (10) pack selector active in Lobby');
 
     await host.click('#clone-start');
     await g1.waitFor(`!!document.getElementById('p-clone-in') && !!document.getElementById('p-cd-time') && document.querySelector('#phone-target-slot img')?.complete && document.querySelector('#phone-target-slot img')?.naturalWidth > 200`);
@@ -197,9 +198,9 @@ async function main() {
     assert(true, 'BOTH Alice and Bob see the exact Target Picture AND live sticky countdown timer right on their own phones!');
 
     // CRITICAL REGRESSION TEST: Alice types draft & NEVER clicks Lock In; Bob submits -> Alice's draft MUST NOT be deleted!
-    const aliceDraft = 'A cheerful cartoon turkey wearing black sunglasses on a red skateboard at golden sunset with falling leaves';
+    const aliceDraft = 'A festive gingerbread ski resort village with candy cane ski lifts and warm glowing snow lights';
     await g1.type('#p-clone-in', aliceDraft);
-    await g2.type('#p-clone-in', 'A cute bird on a sunny beach with a rainbow');
+    await g2.type('#p-clone-in', 'A cute penguin skating on a sunny beach with a rainbow');
     await g2.click('#p-clone-send');
     await g2.waitFor(`document.body.innerText.includes('Prompt Locked In!')`);
     await host.waitFor(`document.body.innerText.includes('Submissions (1/')`);
@@ -216,8 +217,9 @@ async function main() {
     assert(hostCards === 2, `Host auto-collected Alice's unlocked draft & graded BOTH participants (${hostCards} cards)`);
     assert(await host.eval(`document.body.innerText.includes('Alice') && document.body.innerText.includes('Auto-saved') && document.body.innerText.includes('Bob')`),
       "Host results include Alice's auto-saved prompt AND Bob's locked-in prompt!");
+    assert(await host.eval(`!!document.getElementById('clone-share-recap')`), 'Host displays 1-tap Share Round Recap Card button');
 
-    // CRITICAL CHECK: Verify BOTH Guest Phones display ALL Participants Ranked (#1 -> #2) + generated images + prompts!
+    // CRITICAL CHECK: Verify BOTH Guest Phones display ALL Participants Ranked (#1 -> #2) + Viral Share Recap + Waitlist CTA!
     await g1.waitFor(`document.body.innerText.includes('All Participants Ranked') && document.querySelectorAll('.clone-card').length === 2`, 10000);
     await g2.waitFor(`document.body.innerText.includes('All Participants Ranked') && document.querySelectorAll('.clone-card').length === 2`, 10000);
 
@@ -225,9 +227,15 @@ async function main() {
     const g2ImagesOk = await g2.eval(`Array.from(document.querySelectorAll('.clone-card img')).every(i => i.complete && i.naturalWidth > 0)`);
     assert(g1ImagesOk, "Alice's phone renders ALL participants' generated AI images!");
     assert(g2ImagesOk, "Bob's phone renders ALL participants' generated AI images!");
+    assert(await g1.eval(`!!document.getElementById('p-share-recap') && !!document.getElementById('p-waitlist-form')`),
+      "Alice's phone renders 1-tap Download/Share Recap Card button AND Host Party Waitlist CTA!");
+    await g1.type('#p-waitlist-email', 'alice.client@example.com');
+    await g1.click('#p-waitlist-form button[type="submit"]');
+    await g1.waitFor(`document.getElementById('p-waitlist-msg')?.textContent?.includes("You're on the list")`);
+    assert(true, 'Guest Phone Early-Access Host Pass waitlist signup works cleanly!');
     assert(await g1.eval(`document.body.innerText.includes('Alice') && document.body.innerText.includes('Bob') && document.body.innerText.includes('Auto-saved') && document.body.innerText.includes('% Match')`),
       "Alice sees BOTH Alice's (auto-saved) and Bob's ranked images, prompts, Match %, and AI Critic comments!");
-    assert(await g2.eval(`document.body.innerText.includes('Alice') && document.body.innerText.includes('Bob') && document.body.innerText.includes('golden sunset') && document.body.innerText.includes('% Match')`),
+    assert(await g2.eval(`document.body.innerText.includes('Alice') && document.body.innerText.includes('Bob') && document.body.innerText.includes('gingerbread') && document.body.innerText.includes('% Match')`),
       "Bob sees BOTH Alice's and Bob's ranked images, prompts, Match %, and AI Critic comments!");
 
     // Verify single-request image upload endpoint used to share Nano Banana images across all phones
@@ -239,7 +247,7 @@ async function main() {
     // 4. Back Arrow & Admin Passcode Lock QA
     console.log('\n4️⃣  Testing Back Arrow Navigation & Admin Passcode (2026)...');
     await host.click('#btn-back-menu');
-    await host.waitFor(`document.body.innerText.includes('Thanksgiving AI Game Night')`);
+    await host.waitFor(`document.body.innerText.includes('PromptClone') && !!document.querySelector('[data-open="promptClone"]')`);
     assert(true, 'Back Arrow (← Main Menu) cleanly returned from Prompt Clone to Main Menu');
 
     // Test Reset Scores PIN protection
@@ -280,7 +288,7 @@ async function main() {
     await host.waitFor(`document.body.innerText.includes('Leave Active Round?')`);
     assert(true, 'Mid-round Back Arrow popped "Leave Active Round?" safety prompt!');
     await host.click('#leave-go');
-    await host.waitFor(`document.body.innerText.includes('Thanksgiving AI Game Night')`);
+    await host.waitFor(`document.body.innerText.includes('PromptClone')`);
 
     // 6. Spot the Bot Draft Preservation + Bot Slam QA
     console.log('\n6️⃣  Testing Spot the Bot (Draft Preservation + Bot Slam)...');
@@ -313,7 +321,7 @@ async function main() {
       await host.click(`[data-open="${key}"]`);
       await host.waitFor(`document.body.innerText.includes(${JSON.stringify(expected)})`);
       await host.click('#btn-back-menu');
-      await host.waitFor(`document.body.innerText.includes('Thanksgiving AI Game Night')`);
+      await host.waitFor(`document.body.innerText.includes('PromptClone')`);
       assert(true, `${expected} loaded and navigated back cleanly`);
     }
 

@@ -391,55 +391,250 @@ const App = (() => {
     },
   ];
 
+  function loadImgForCanvas(src) {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function drawCoverImg(ctx, img, x, y, w, h, radius = 16) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.clip();
+    if (img && img.width && img.height) {
+      const scale = Math.max(w / img.width, h / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    } else {
+      ctx.fillStyle = '#EFE4D2';
+      ctx.fillRect(x, y, w, h);
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(217, 155, 38, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.stroke();
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxW, lineH, maxLines = 3) {
+    const words = String(text || '').split(/\s+/);
+    let line = '';
+    let lines = 0;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? `${line} ${words[i]}` : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        lines++;
+        if (lines >= maxLines) {
+          ctx.fillText(line.slice(0, -1) + '…', x, y);
+          return y + lineH;
+        }
+        ctx.fillText(line, x, y);
+        line = words[i];
+        y += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, y);
+    return y + lineH;
+  }
+
+  // Generate a crisp 900x1350 viral Round Recap image (Target + Winner + Wildest Entry) for iMessage/IG/TikTok!
+  async function shareRoundRecap({ title, targetSrc, winner, wild, totalPlayers }) {
+    const W = 900, H = 1350;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+
+    // Warm dark festive card background
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#231812');
+    bg.addColorStop(1, '#140E0B');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Top brand header
+    ctx.fillStyle = '#F5C451';
+    ctx.font = '800 34px system-ui, -apple-system, sans-serif';
+    ctx.fillText('✨ PROMPTCLONE', 46, 72);
+    ctx.fillStyle = '#C9B8A8';
+    ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('promptclone.party', W - 46, 70);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#FFF7EC';
+    ctx.font = '800 32px Georgia, serif';
+    ctx.fillText(`🎯 ${title || 'Reverse-Prompt Showdown'} (${totalPlayers || 1} Players)`, 46, 122);
+
+    // Load images concurrently
+    const [tImg, wImg, xImg] = await Promise.all([
+      loadImgForCanvas(targetSrc),
+      loadImgForCanvas(winner?.imgSrc),
+      loadImgForCanvas(wild?.imgSrc),
+    ]);
+
+    // Original Target Image (top big panel)
+    drawCoverImg(ctx, tImg, 46, 146, W - 92, 390, 20);
+    ctx.fillStyle = 'rgba(20, 14, 11, 0.78)';
+    ctx.beginPath(); ctx.roundRect(62, 162, 230, 38, 19); ctx.fill();
+    ctx.fillStyle = '#FFE082';
+    ctx.font = '800 18px system-ui, sans-serif';
+    ctx.fillText('ORIGINAL PICTURE', 82, 187);
+
+    // Two side-by-side result panels (Winner vs Wildest/Runner-Up)
+    const colW = wild ? 392 : (W - 92);
+    const panelY = 564;
+    if (winner) {
+      ctx.fillStyle = '#2E2119';
+      ctx.beginPath(); ctx.roundRect(46, panelY, colW, 630, 20); ctx.fill();
+      ctx.strokeStyle = '#F5C451'; ctx.lineWidth = 3; ctx.stroke();
+
+      ctx.fillStyle = '#F5C451';
+      ctx.font = '800 22px system-ui, sans-serif';
+      ctx.fillText(`👑 #1 WINNER · ${winner.score}%`, 66, panelY + 40);
+      ctx.fillStyle = '#FFF7EC';
+      ctx.font = '700 24px system-ui, sans-serif';
+      ctx.fillText(`${winner.avatar || '✨'} ${String(winner.name || '').slice(0, 18)}`, 66, panelY + 74);
+
+      drawCoverImg(ctx, wImg, 66, panelY + 94, colW - 40, 290, 14);
+      ctx.fillStyle = '#E8D8C8';
+      ctx.font = 'italic 20px system-ui, sans-serif';
+      wrapCanvasText(ctx, `"${winner.prompt || ''}"`, 66, panelY + 420, colW - 40, 28, 6);
+    }
+
+    if (wild) {
+      const rx = 46 + colW + 24;
+      ctx.fillStyle = '#2E2119';
+      ctx.beginPath(); ctx.roundRect(rx, panelY, colW, 630, 20); ctx.fill();
+      ctx.strokeStyle = 'rgba(232, 130, 75, 0.65)'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = '#FF9F68';
+      ctx.font = '800 22px system-ui, sans-serif';
+      ctx.fillText(`${wild.label || '😂 WILDEST'} · ${wild.score}%`, rx + 20, panelY + 40);
+      ctx.fillStyle = '#FFF7EC';
+      ctx.font = '700 24px system-ui, sans-serif';
+      ctx.fillText(`${wild.avatar || '✨'} ${String(wild.name || '').slice(0, 18)}`, rx + 20, panelY + 74);
+
+      drawCoverImg(ctx, xImg, rx + 20, panelY + 94, colW - 40, 290, 14);
+      ctx.fillStyle = '#E8D8C8';
+      ctx.font = 'italic 20px system-ui, sans-serif';
+      wrapCanvasText(ctx, `"${wild.prompt || ''}"`, rx + 20, panelY + 420, colW - 40, 28, 6);
+    }
+
+    // Footer viral watermark CTA
+    ctx.fillStyle = '#C85525';
+    ctx.beginPath(); ctx.roundRect(46, H - 122, W - 92, 82, 18); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 26px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🎉 Play Free at promptclone.party — Zero App Download!', W / 2, H - 72);
+    ctx.textAlign = 'left';
+
+    const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+    if (!blob) return;
+    const file = new File([blob], `promptclone-recap-${Date.now()}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: `PromptClone Recap — ${title}`,
+          text: `We played PromptClone! ${winner ? `${winner.name} won with ${winner.score}% Match!` : ''} Play free at promptclone.party`,
+          files: [file],
+        });
+        return;
+      } catch (_) {}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `promptclone-recap.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function submitWaitlistEmail(email, name = '') {
+    const clean = String(email || '').trim();
+    if (!clean || !clean.includes('@')) return { ok: false, msg: 'Please enter a valid email address.' };
+    try {
+      const saved = JSON.parse(localStorage.getItem('pc26_waitlist') || '[]');
+      saved.push({ email: clean, name, ts: Date.now() });
+      localStorage.setItem('pc26_waitlist', JSON.stringify(saved));
+    } catch (_) {}
+    // Relay to Host laptop over RoomSync so tomorrow's GitHub Pages Host captures every client party lead too!
+    try {
+      if (typeof RoomSync !== 'undefined' && RoomSync.getRoomCode && RoomSync.getRoomCode()) {
+        RoomSync.send({ type: 'WAITLIST_LEAD', email: clean, name });
+      }
+    } catch (_) {}
+    // Also send to Cloudflare Worker /api/waitlist if hosted on custom Worker backend!
+    try {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: clean, name, source: window.location.hostname, roomCode: RoomSync.getRoomCode() }),
+      });
+      if (res.ok) return { ok: true, msg: '✅ You\'re on the list! We\'ll send your Holiday Host Pass link.' };
+    } catch (_) {}
+    return { ok: true, msg: '✅ You\'re on the list! Bookmark promptclone.party for your holiday party!' };
+  }
+
   function renderHub() {
     const root = getStage();
     const sorted = [...players].sort((a, b) => b.score - a.score);
     const remoteCount = players.filter(p => p.remote).length;
+    const heroGame = GAMES_META[0];
+    const bonusGames = GAMES_META.slice(1);
     root.innerHTML = `
       <div class="stack fade-in">
-        <div class="hub-header">
-          <div>
-            <h1>Thanksgiving AI Game Night</h1>
-            <p class="hub-sub">Six interactive table games for <strong>2–12+ players</strong> (kids & adults). Play on one shared device or have everyone join on their own phone by scanning the QR barcode.</p>
+        <div class="card-warm stack" style="border:2px solid var(--gold);padding:20px;">
+          <div class="row-between" style="flex-wrap:wrap;gap:12px;">
+            <div class="stack-sm" style="max-width:600px;">
+              <div class="row" style="flex-wrap:wrap;gap:6px;">
+                <span class="tag tag-new">🎄 HOLIDAY &amp; PARTY EDITION</span>
+                <span class="tag tag-gold">✨ 40 Studio Artworks + Custom Photo Mode</span>
+              </div>
+              <h1 style="margin:2px 0 0;">PromptClone — The AI Reverse-Prompt Party Game</h1>
+              <p class="hub-sub" style="margin:0;">Everyone scans the QR code on their phone (zero app download!), studies the same artwork, and races to describe it in their own words. AI regenerates every guest's picture and crowns the closest match!</p>
+            </div>
+            <div class="stack-sm" style="min-width:210px;">
+              <button class="btn btn-primary btn-lg" data-open="promptClone">🚀 Play PromptClone →</button>
+              <div class="row" style="gap:6px;">
+                <button class="btn btn-sm" style="flex:1;" id="hub-open-qr">📱 Show QR Code</button>
+                <button class="btn btn-sm" style="flex:1;" id="hub-open-guide">📖 How to Play</button>
+              </div>
+            </div>
           </div>
-          <div class="row">
-            <button class="btn" id="hub-open-guide">📖 How to Play</button>
-            <button class="btn btn-primary" id="hub-open-qr">📱 Scan QR to Join</button>
+          <div class="grid-3">
+            <div class="card" style="padding:11px;">
+              <strong class="small">👥 2 to 20+ Players</strong>
+              <p class="xs muted" style="margin:3px 0 0;">Built for holiday parties, client mixers, offices &amp; families. Zero app install or login for guests!</p>
+            </div>
+            <div class="card" style="padding:11px;">
+              <strong class="small">📺 Step 1: Put on TV / Laptop</strong>
+              <p class="xs muted" style="margin:3px 0 0;">Open this Host screen on a TV or laptop with sound on for countdown warnings &amp; voice callouts.</p>
+            </div>
+            <div class="card" style="padding:11px;">
+              <strong class="small">📱 Step 2: Guests Scan QR</strong>
+              <p class="xs muted" style="margin:3px 0 0;">Guests point their phone camera at the QR code, enter their name, and play live in 4 seconds!</p>
+            </div>
           </div>
         </div>
 
-        <details class="card-warm" open>
-          <summary style="cursor:pointer;font-weight:800;font-size:0.98rem;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span>📋 Quick Start: How Many Can Play &amp; How to Join (30-Second Setup)</span>
-            <span class="xs muted">Tap to hide/show</span>
-          </summary>
-          <div class="stack-sm" style="margin-top:12px;">
-            <div class="grid-3">
-              <div class="card" style="padding:12px;">
-                <strong class="small">👥 2 to 12+ Players</strong>
-                <p class="xs muted" style="margin:4px 0 0;">Built for kids (6+) and adults together. Best with <strong>3–8 players</strong>; for bigger tables (9+), pair <strong>1 Kid + 1 Adult</strong> on the same team!</p>
-              </div>
-              <div class="card" style="padding:12px;">
-                <strong class="small">📺 Step 1: Pick 1 Host Screen</strong>
-                <p class="xs muted" style="margin:4px 0 0;">Keep this page open on one phone, iPad, laptop, or TV that everyone can see. Turn up volume for the AI Voice Host &amp; sound effects.</p>
-              </div>
-              <div class="card" style="padding:12px;">
-                <strong class="small">📱 Step 2: Scan QR (or Pass 1 Phone)</strong>
-                <p class="xs muted" style="margin:4px 0 0;">Tap <strong>📱 QR</strong> above. Guests point their phone's <strong>Camera app</strong> at the QR barcode, tap the link, and enter their name. No app or login needed!</p>
-              </div>
-            </div>
-            <div class="row-between">
-              <span class="xs muted">💡 <strong>No extra phones?</strong> Just add names below and play 100% Pass-and-Play on this single screen.</span>
-              <button class="btn btn-sm" id="qs-full-guide">📖 Full Rules &amp; Setup Guide</button>
-            </div>
-          </div>
-        </details>
-
         <div class="card stack-sm">
           <div class="row-between">
-            <h3>👨‍👩‍👧‍👦 Players at the Table (${players.length}${remoteCount ? ` · ${remoteCount} on 📱` : ''})</h3>
+            <h3>🎉 Players in Room (${players.length}${remoteCount ? ` · ${remoteCount} on 📱` : ''})</h3>
             <div class="row">
-              ${sorted[0]?.score > 0 ? `<button class="btn btn-sm" id="hub-reset-scores" style="color:var(--cranberry);border-color:var(--cranberry);">🔒 Reset Scores</button>` : `<span class="xs muted">Replace demo names or let guests scan QR to auto-add!</span>`}
+              ${sorted[0]?.score > 0 ? `<button class="btn btn-sm" id="hub-reset-scores" style="color:var(--cranberry);border-color:var(--cranberry);">🔒 Reset Scores</button>` : `<span class="xs muted">Guests appear here automatically as they scan the QR!</span>`}
             </div>
           </div>
           <div class="roster-bar">
@@ -455,7 +650,7 @@ const App = (() => {
             `).join('')}
           </div>
           <form class="row" id="add-player-form" style="margin-top:4px;">
-            <input class="input" id="new-p-name" placeholder="Add player name (e.g. Grandma, Sam)..." style="flex:1;min-width:170px;" maxlength="18" />
+            <input class="input" id="new-p-name" placeholder="Add pass-and-play guest name..." style="flex:1;min-width:170px;" maxlength="18" />
             <select class="select" id="new-p-age" style="width:auto;min-width:110px;">
               <option value="kid">🧒 Kid</option>
               <option value="teen">🧑 Teen</option>
@@ -465,29 +660,10 @@ const App = (() => {
           </form>
         </div>
 
-        <div class="game-grid">
-          ${GAMES_META.map(g => `
-            <button class="game-card" data-open="${g.key}">
-              <div class="stack-sm">
-                <div class="game-card-top">
-                  <div class="game-icon">${g.icon}</div>
-                  <span class="tag ${g.tagClass}">${g.tag}</span>
-                </div>
-                <h3 style="font-family:var(--font-display);font-size:1.25rem;margin-top:4px;">${g.title}</h3>
-                <p class="small muted" style="margin:0;">${g.desc}</p>
-              </div>
-              <div class="row-between" style="margin-top:6px;">
-                <span class="xs muted">👥 ${g.meta}</span>
-                <strong style="color:var(--pumpkin);font-size:0.9rem;">Play →</strong>
-              </div>
-            </button>
-          `).join('')}
-        </div>
-
         ${sorted[0]?.score > 0 ? `
           <div class="card-warm row-between">
             <div>
-              <strong>👑 Current Thanksgiving Leader: ${sorted[0].avatar} ${esc(sorted[0].name)}</strong>
+              <strong>👑 Current Party Leader: ${sorted[0].avatar} ${esc(sorted[0].name)}</strong>
               <span class="muted small"> with ${sorted[0].score} pts</span>
             </div>
             <div class="row">
@@ -496,11 +672,35 @@ const App = (() => {
             </div>
           </div>
         ` : ''}
+
+        <details class="card" id="bonus-games-drawer">
+          <summary style="cursor:pointer;font-weight:800;font-size:0.95rem;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span>🎮 Bonus Party Arcade (5 Extra Mini-Games)</span>
+            <span class="xs muted">Tap to expand ▾</span>
+          </summary>
+          <div class="game-grid" style="margin-top:12px;">
+            ${[heroGame, ...bonusGames].map(g => `
+              <button class="game-card" data-open="${g.key}">
+                <div class="stack-sm">
+                  <div class="game-card-top">
+                    <div class="game-icon">${g.icon}</div>
+                    <span class="tag ${g.tagClass}">${g.tag}</span>
+                  </div>
+                  <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-top:4px;">${g.title}</h3>
+                  <p class="small muted" style="margin:0;">${g.desc}</p>
+                </div>
+                <div class="row-between" style="margin-top:6px;">
+                  <span class="xs muted">👥 ${g.meta}</span>
+                  <strong style="color:var(--pumpkin);font-size:0.9rem;">Play →</strong>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </details>
       </div>`;
 
     document.getElementById('hub-open-qr').onclick = openQRModal;
     document.getElementById('hub-open-guide').onclick = openGuideModal;
-    document.getElementById('qs-full-guide').onclick = openGuideModal;
     const lb = document.getElementById('hub-view-lb');
     if (lb) lb.onclick = openLeaderboardModal;
     const doHubReset = () => {
@@ -803,7 +1003,7 @@ const App = (() => {
         onSuccess();
       } else {
         SoundFX.wrong();
-        err.textContent = '❌ Wrong passcode — nice try! 🦃';
+        err.textContent = '❌ Wrong passcode — nice try! 🔒';
         inp.value = '';
         inp.focus();
       }
@@ -1247,7 +1447,7 @@ const App = (() => {
         rank: r.rk,
         playerId: r.id,
         playerName: r.n,
-        avatar: r.av || '🦃',
+        avatar: r.av || '✨',
         prompt: r.p || '',
         score: r.s,
         pointsAwarded: r.pts,
@@ -1396,7 +1596,7 @@ const App = (() => {
           </div>
           <div class="clone-card-body">
             <div class="row-between">
-              <strong>${rankIdx === 0 ? '👑 ' : `#${rankIdx + 1} `}${r.avatar || '🦃'} ${esc(r.playerName)} ${isMe ? '<span class="tag tag-new">YOU</span>' : ''}</strong>
+              <strong>${rankIdx === 0 ? '👑 ' : `#${rankIdx + 1} `}${r.avatar || '✨'} ${esc(r.playerName)} ${isMe ? '<span class="tag tag-new">YOU</span>' : ''}</strong>
               <span class="mono" style="font-weight:800;font-size:1.1rem;color:${r.score >= 70 ? 'var(--sage)' : 'var(--pumpkin)'};">${r.score}% Match</span>
             </div>
             <div class="meter-track"><div class="meter-fill" style="width:${r.score}%;background:${r.score >= 75 ? 'var(--sage)' : r.score >= 50 ? 'var(--gold)' : 'var(--cranberry)'};"></div></div>
@@ -1518,17 +1718,20 @@ const App = (() => {
         app.innerHTML = `
           <div class="controller-shell stack fade-in">
             <div class="center stack-sm" style="margin-top:12px;">
-              <div style="font-size:3rem;">🦃📱</div>
-              <h1>Join the Table!</h1>
-              <span class="tag tag-gold mono">ROOM CODE: ${esc(roomCode)}</span>
+              <div style="font-size:2.8rem;">✨🎨</div>
+              <h1 style="margin:0;">Join PromptClone!</h1>
+              <div class="row" style="justify-content:center;gap:6px;">
+                <span class="tag tag-gold mono">ROOM ${esc(roomCode)}</span>
+                <span class="tag">promptclone.party</span>
+              </div>
             </div>
             <form class="card stack" id="join-form">
               <div class="stack-sm">
                 <label class="small"><strong>Your Name</strong></label>
-                <input class="input" id="j-name" placeholder="e.g. Aunt Clara, Leo..." required maxlength="18" />
+                <input class="input" id="j-name" placeholder="e.g. Sarah, Alex..." required maxlength="18" />
               </div>
               <div class="stack-sm">
-                <label class="small"><strong>Age Group (for fair trivia!)</strong></label>
+                <label class="small"><strong>Age Group</strong></label>
                 <select class="select" id="j-age">
                   <option value="kid">🧒 Kid</option>
                   <option value="teen">🧑 Teen</option>
@@ -1541,7 +1744,7 @@ const App = (() => {
                   ${GAME_DATA.avatars.map((av, i) => `<button type="button" class="btn btn-sm ${i === 0 ? 'btn-primary' : ''}" data-av="${av}" style="font-size:1.3rem;">${av}</button>`).join('')}
                 </div>
               </div>
-              <button type="submit" class="btn btn-primary btn-lg">🚀 Join Game Night!</button>
+              <button type="submit" class="btn btn-primary btn-lg">🚀 Join the Party!</button>
             </form>
           </div>`;
 
@@ -1744,12 +1947,26 @@ const App = (() => {
         const myStandingSummary = myItem ? formatStandingText(myItem, myItem.rank, items, expectedTotal) : '';
         const myMath = myItem ? formatScoreMathLines(myItem, myItem.rank) : null;
         const wa = payload.winnerAnalysis || winnerAnalysisByRound[payload.roundId] || null;
+        const hostCtaCard = `
+          <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
+            <strong class="small">🎄 Want to Host PromptClone at Your Christmas or Office Party?</strong>
+            <p class="xs muted" style="margin:0;">Zero app download — guests join in 4 seconds via QR! Drop your email for a free early-access Host Pass link when public launch opens next week:</p>
+            <form class="row" id="p-waitlist-form" style="gap:6px;">
+              <input type="email" class="input" id="p-waitlist-email" placeholder="you@email.com" style="flex:1;min-width:160px;padding:8px 10px;font-size:0.86rem;" required />
+              <button type="submit" class="btn btn-primary btn-sm">📩 Get Host Link</button>
+            </form>
+            <div class="row-between" style="gap:6px;">
+              <span class="xs muted" id="p-waitlist-msg">Bookmark <strong>promptclone.party</strong></span>
+              <button type="button" class="btn btn-sm" id="p-share-app">🔗 Share Game Link</button>
+            </div>
+          </div>`;
         body = `
           <div class="stack fade-in">
             ${winner ? `
               <div class="card center stack-sm" style="border:2px solid var(--gold);">
                 <div style="font-size:2.1rem;">👑🏆</div>
-                <h2 style="margin:0;">Winner: ${winner.avatar || '🦃'} ${esc(winner.playerName)} (${winner.score}% Match!)</h2>
+                <h2 style="margin:0;">Winner: ${winner.avatar || '✨'} ${esc(winner.playerName)} (${winner.score}% Match!)</h2>
+                <button class="btn btn-primary btn-sm" id="p-share-recap" style="width:100%;">📸 Download / Share Round Recap Card</button>
                 ${wa ? `
                   <div class="winner-why-box" style="width:100%;">
                     <div class="why-title">🏅 Why ${esc(winner.playerName)} Got the Highest Score</div>
@@ -1812,6 +2029,8 @@ const App = (() => {
                 : `<div class="card center small muted">Loading everyone's AI creations... Tap 🔄 Sync above if needed!</div>`}
               ${expectedTotal > items.length ? `<div class="card-warm center xs muted">⏳ Syncing remaining participants (${items.length}/${expectedTotal})…</div>` : ''}
             </div>
+
+            ${hostCtaCard}
           </div>`;
       } else if (game === 'spotTheBot' && phase === 'submit') {
         body = botAlready ? `
@@ -1861,10 +2080,10 @@ const App = (() => {
         const isMe = payload.holderId === me.id;
         body = `
           <div class="card center stack">
-            <div style="font-size:3rem;">🦃💣</div>
+            <div style="font-size:3rem;">💣✨</div>
             <h3>${isMe ? 'YOU HAVE THE BOMB!' : `${esc(payload.holderName || 'Someone')} has the bomb!`}</h3>
             ${payload.word ? `<div class="twist-word-big">"${esc(payload.word)}"</div>` : ''}
-            <button class="btn btn-danger btn-xl" id="p-pass-bomb">👋 PASS THE TURKEY!</button>
+            <button class="btn btn-danger btn-xl" id="p-pass-bomb">👋 PASS THE BOMB!</button>
           </div>`;
       } else if (game === 'feastShowdown' && phase === 'pitch') {
         body = `
@@ -1878,10 +2097,23 @@ const App = (() => {
           </div>`;
       } else {
         body = `
-          <div class="card center stack" style="padding:36px 18px;">
-            <div style="font-size:3rem;">${me.avatar}</div>
-            <h2>You're Connected!</h2>
-            <p class="small muted" style="margin:0;">Look at the main screen—your phone controller will update automatically as soon as the Host starts a game!</p>
+          <div class="stack">
+            <div class="card center stack" style="padding:32px 18px;">
+              <div style="font-size:3rem;">${me.avatar}</div>
+              <h2 style="margin:0;">You're Connected!</h2>
+              <p class="small muted" style="margin:0;">Look at the main screen—your phone controller will update automatically as soon as the Host starts the round!</p>
+            </div>
+            <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
+              <strong class="small">🎄 Love PromptClone? Host It at Your Holiday or Office Party!</strong>
+              <form class="row" id="p-waitlist-form" style="gap:6px;">
+                <input type="email" class="input" id="p-waitlist-email" placeholder="Enter email for early-access Host Pass..." style="flex:1;min-width:155px;padding:8px 10px;font-size:0.85rem;" required />
+                <button type="submit" class="btn btn-primary btn-sm">📩 Notify Me</button>
+              </form>
+              <div class="row-between" style="gap:6px;">
+                <span class="xs muted" id="p-waitlist-msg"><strong>promptclone.party</strong></span>
+                <button type="button" class="btn btn-sm" id="p-share-app">🔗 Share Link</button>
+              </div>
+            </div>
           </div>`;
       }
 
@@ -1898,7 +2130,69 @@ const App = (() => {
         </div>`;
 
       const syncBtn = document.getElementById('p-sync-btn');
-      if (syncBtn) syncBtn.onclick = () => { SoundFX.pop(); RoomSync.pollNow(true); };
+      if (syncBtn) syncBtn.onclick = () => {
+        SoundFX.pop();
+        RoomSync.pollNow(true);
+        setTimeout(() => RoomSync.send({ type: 'SYNC_REQ', playerId: me?.id || '' }), 450);
+      };
+
+      const pShareRecap = document.getElementById('p-share-recap');
+      if (pShareRecap && game === 'promptClone' && phase === 'results') {
+        pShareRecap.onclick = async () => {
+          SoundFX.pop();
+          pShareRecap.textContent = '⏳ Creating Recap Card…';
+          const items = cloneResultItems;
+          const w = items[0] || null;
+          const wild = items.length > 1 ? items[items.length - 1] : null;
+          const targetKey = payload.roundId ? `target_${payload.roundId}` : '';
+          const ch = GAME_DATA.promptClone.challenges.find(c => (payload.challengeId && c.id === payload.challengeId) || (payload.title && c.title === payload.title));
+          const targetSrc = (targetKey && receivedImages[targetKey]) || payload.asset || ch?.asset || cachedTargetDataUrl;
+          await shareRoundRecap({
+            title: payload.title || 'PromptClone Showdown',
+            targetSrc,
+            winner: w ? { name: w.playerName, avatar: w.avatar, score: w.score, prompt: w.prompt, imgSrc: (w.imgKey && receivedImages[w.imgKey]) || w.imgUrl || getLocalArt(w.prompt) } : null,
+            wild: wild ? { name: wild.playerName, avatar: wild.avatar, score: wild.score, prompt: wild.prompt, imgSrc: (wild.imgKey && receivedImages[wild.imgKey]) || wild.imgUrl || getLocalArt(wild.prompt), label: items.length > 2 ? '😂 WILDEST REMIX' : '🥈 RUNNER-UP' } : null,
+            totalPlayers: Math.max(items.length, Number(payload.totalResults) || 0),
+          });
+          pShareRecap.textContent = '✅ Recap Ready!';
+          setTimeout(() => { pShareRecap.textContent = '📸 Download / Share Round Recap Card'; }, 2400);
+        };
+      }
+      const pWlForm = document.getElementById('p-waitlist-form');
+      if (pWlForm) {
+        pWlForm.onsubmit = async (e) => {
+          e.preventDefault();
+          const emailIn = document.getElementById('p-waitlist-email');
+          const msgEl = document.getElementById('p-waitlist-msg');
+          const res = await submitWaitlistEmail(emailIn?.value, me?.name || '');
+          SoundFX.ding();
+          if (msgEl) {
+            msgEl.style.color = res.ok ? 'var(--sage)' : 'var(--cranberry)';
+            msgEl.textContent = res.msg;
+          }
+          if (res.ok && emailIn) emailIn.value = '';
+        };
+      }
+      const pShareApp = document.getElementById('p-share-app');
+      if (pShareApp) {
+        pShareApp.onclick = async () => {
+          SoundFX.pop();
+          const shareUrl = window.location.origin + window.location.pathname;
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: 'PromptClone — AI Reverse-Prompt Party Game',
+                text: 'We just played PromptClone! Everyone scans a QR code and races to reverse-prompt AI pictures — hilarious for Christmas & office parties!',
+                url: shareUrl,
+              });
+              return;
+            } catch (_) {}
+          }
+          try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
+          pShareApp.textContent = '✅ Link Copied!';
+          setTimeout(() => { pShareApp.textContent = '🔗 Share Link'; }, 2200);
+        };
+      }
 
       if (game === 'promptClone' && phase === 'writing') syncPhoneCountdown(payload);
       else stopPhoneCountdown();
@@ -2070,6 +2364,22 @@ const App = (() => {
         else if (currentGame && currentGame.render) currentGame.render();
         // Live-refresh QR modal if currently open so Host sees guests pop in immediately
         if (document.getElementById('qr-copy')) openQRModal();
+      } else if (msg.type === 'SYNC_REQ') {
+        if (!joinSyncTimer) {
+          joinSyncTimer = setTimeout(() => {
+            joinSyncTimer = null;
+            broadcastHostState(lastHostBroadcast.game, lastHostBroadcast.phase, lastHostBroadcast.payload);
+            if (currentGame && currentGame.onPhoneAction) currentGame.onPhoneAction(msg);
+          }, 180);
+        }
+      } else if (msg.type === 'WAITLIST_LEAD' && msg.email) {
+        try {
+          const leads = JSON.parse(localStorage.getItem('pc26_host_leads') || '[]');
+          if (!leads.some(l => l.email === msg.email)) {
+            leads.push({ email: msg.email, name: msg.name || '', ts: Date.now() });
+            localStorage.setItem('pc26_host_leads', JSON.stringify(leads));
+          }
+        } catch (_) {}
       } else if (msg.type === 'ACTION' && currentGame && currentGame.onPhoneAction) {
         currentGame.onPhoneAction(msg);
       }
@@ -2080,9 +2390,10 @@ const App = (() => {
     app.innerHTML = `
       <div class="app-shell">
         <header class="topbar">
-          <button class="brand-btn" id="btn-home" title="All Games">
-            <span style="font-size:1.35rem;">🦃</span>
-            <span class="brand-title">Feast Night AI</span>
+          <button class="brand-btn" id="btn-home" title="PromptClone Home">
+            <span style="font-size:1.35rem;">✨</span>
+            <span class="brand-title">PromptClone</span>
+            <span class="tag tag-gold" style="font-size:0.72rem;padding:2px 7px;margin-left:2px;">promptclone.party</span>
           </button>
           <div class="topbar-actions">
             <button class="icon-pill qr-pill" id="btn-qr">📱 QR · ${esc(code)}</button>
@@ -2128,6 +2439,7 @@ const App = (() => {
   const publicApi = {
     getPlayers, addPlayer, removePlayer, addScore,
     getStage, broadcastHostState, openQRModal, openGuideModal, openSettingsModal, openGame,
+    shareRoundRecap,
   };
 
   if (typeof document !== 'undefined') {

@@ -26,10 +26,23 @@ const Games = (() => {
   // GAME 1: PROMPT CLONE! (Reverse-Engineer the AI Image — 3 Min Challenge)
   // =========================================================================
   function createPromptClone(App) {
-    const allIdxs = GAME_DATA.promptClone.challenges.map((_, i) => i);
-    const freshIdxs = shuffle(allIdxs.filter(i => i >= 20));
-    const classicIdxs = shuffle(allIdxs.filter(i => i < 20));
-    let deck = [...freshIdxs, ...classicIdxs];
+    let activePack = 'holiday'; // 'holiday' | 'studio' | 'all'
+    function buildDeck(packKey) {
+      const list = GAME_DATA.promptClone.challenges;
+      const allIdxs = list.map((_, i) => i);
+      if (packKey === 'holiday') {
+        const hol = shuffle(allIdxs.filter(i => list[i].pack === 'holiday'));
+        return hol.length ? hol : shuffle(allIdxs);
+      }
+      if (packKey === 'studio') {
+        const stu = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday'));
+        return stu.length ? stu : shuffle(allIdxs);
+      }
+      const hol = shuffle(allIdxs.filter(i => list[i].pack === 'holiday'));
+      const rest = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday'));
+      return [...hol, ...rest];
+    }
+    let deck = buildDeck(activePack);
     let deckPos = 0;
     let idx = deck[deckPos];
     let phase = 'lobby'; // lobby | writing | collecting | pass_input | grading | results
@@ -58,11 +71,23 @@ const Games = (() => {
     function nextChallenge() {
       deckPos++;
       if (deckPos >= deck.length) {
-        deck = shuffle(GAME_DATA.promptClone.challenges.map((_, i) => i));
+        deck = buildDeck(activePack);
         deckPos = 0;
       }
       idx = deck[deckPos];
       target = GAME_DATA.promptClone.challenges[idx];
+    }
+
+    function setPack(packKey) {
+      activePack = packKey;
+      deck = buildDeck(packKey);
+      deckPos = 0;
+      idx = deck[deckPos];
+      target = GAME_DATA.promptClone.challenges[idx];
+      customTargetImg = null;
+      customTargetThumb = null;
+      customTargetUrl = null;
+      buildTarget();
     }
 
     function countdownMeta(sec, total) {
@@ -141,7 +166,7 @@ const Games = (() => {
         rk: i,
         id: r.player.id,
         n: String(r.player.name || 'Player').slice(0, 18),
-        av: r.player.avatar || '🦃',
+        av: r.player.avatar || '✨',
         p: String(r.prompt || '').slice(0, 180),
         s: r.score,
         pts: r.pointsAwarded,
@@ -246,7 +271,7 @@ const Games = (() => {
           id: msg.playerId,
           name: msg.playerName || 'Guest',
           ageGroup: msg.ageGroup || 'adult',
-          avatar: msg.avatar || '🦃',
+          avatar: msg.avatar || '✨',
           remote: true,
         });
       }
@@ -258,6 +283,10 @@ const Games = (() => {
     const lateGradingIds = new Set();
 
     function onPhoneAction(msg) {
+      if (msg.type === 'SYNC_REQ') {
+        if (phase === 'results' && gradedResults.length) broadcastResultsToPhones();
+        return;
+      }
       if (phase !== 'writing' && phase !== 'collecting' && phase !== 'grading' && phase !== 'results') return;
       if (msg.roundId && String(msg.roundId) !== String(roundId)) return;
       if (msg.action === 'CLONE_DRAFT' && msg.playerId && typeof msg.value === 'string') {
@@ -268,7 +297,7 @@ const Games = (() => {
         drafts[msg.playerId] = {
           text: clean,
           playerName: p ? p.name : (msg.playerName || 'Guest'),
-          avatar: p ? p.avatar : (msg.avatar || '🦃'),
+          avatar: p ? p.avatar : (msg.avatar || '✨'),
           ts: Date.now(),
         };
         if (phase === 'writing') render();
@@ -281,7 +310,7 @@ const Games = (() => {
         const subObj = {
           text: clean,
           playerName: p ? p.name : (msg.playerName || 'Guest'),
-          avatar: p ? p.avatar : (msg.avatar || '🦃'),
+          avatar: p ? p.avatar : (msg.avatar || '✨'),
           autoCollected: !!msg.autoCollected,
           ts: Date.now(),
         };
@@ -433,7 +462,7 @@ const Games = (() => {
       const p = players.find(x => x.id === pid) || {
         id: pid,
         name: sub.playerName || 'Player',
-        avatar: sub.avatar || '🦃',
+        avatar: sub.avatar || '✨',
       };
       const gen = AIArt.renderDataURL(sub.text, 440, 300);
       let aiImg = { url: null, dataUrl: null, source: 'builtin', error: null };
@@ -758,21 +787,35 @@ const Games = (() => {
       const aiImgLabel = LiveAI.getActiveImageLabel();
 
       if (phase === 'lobby') {
+        const holCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'holiday').length;
+        const stuCount = GAME_DATA.promptClone.challenges.length - holCount;
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
               <div>
-                <div class="row"><span class="tag tag-new">NEW · REVERSE PROMPT</span><span class="tag">${esc(target.difficulty)}</span></div>
-                <h2 style="margin-top:6px;">🔍 Prompt Clone!</h2>
-                <p class="muted small" style="margin:0;">Every player sees the target image right on their phone, writes a prompt to recreate it, then everyone gets the AI-generated results gallery on their own screen!</p>
+                <div class="row">
+                  <span class="tag tag-new">✨ PROMPTCLONE</span>
+                  <span class="tag tag-gold">${target.pack === 'holiday' ? '🎄 Holiday Pack' : '🎨 Studio Mix'}</span>
+                  <span class="tag">${esc(target.difficulty)}</span>
+                </div>
+                <h2 style="margin-top:6px;">🔍 PromptClone Challenge</h2>
+                <p class="muted small" style="margin:0;">Every guest sees the target picture right on their phone, writes a prompt in their own words, and everyone watches the AI-generated results gallery live!</p>
               </div>
               <button class="btn btn-sm" id="clone-next-scene">🎲 New Image</button>
             </div>
 
             <div class="card stack">
-              <div class="row-between">
-                <h3>Target Image: ${esc(target.title)}</h3>
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <div class="row" style="flex-wrap:wrap;gap:6px;">
+                  <strong class="xs muted">Art Pack:</strong>
+                  <button class="btn btn-sm ${activePack === 'holiday' ? 'btn-primary' : ''}" data-pack="holiday">🎄 Holiday &amp; Winter (${holCount})</button>
+                  <button class="btn btn-sm ${activePack === 'studio' ? 'btn-primary' : ''}" data-pack="studio">🎨 Studio Classics (${stuCount})</button>
+                  <button class="btn btn-sm ${activePack === 'all' ? 'btn-primary' : ''}" data-pack="all">✨ All ${GAME_DATA.promptClone.challenges.length}</button>
+                </div>
                 <span class="tag ${LiveAI.hasRealImageAI() ? 'tag-kid' : 'tag-gold'}">🤖 ${esc(aiImgLabel)}</span>
+              </div>
+              <div class="row-between">
+                <h3 style="margin:0;">Target Image: ${esc(target.title)}</h3>
               </div>
               <div class="art-frame">${targetImgHtml}</div>
               <div class="row-between">
@@ -786,7 +829,7 @@ const Games = (() => {
               </div>
               ${!LiveAI.hasRealImageAI() ? `
                 <div class="card-warm row-between" style="padding:10px 12px;">
-                  <span class="xs muted">✨ Want <strong>photorealistic AI images</strong> generated for every participant's prompt? Connect a free Gemini, OpenAI, or Pollinations key!</span>
+                  <span class="xs muted">✨ Want <strong>photorealistic AI images</strong> generated for every participant's prompt? Connect your Gemini Nano Banana key in Settings!</span>
                   <button class="btn btn-sm" id="clone-open-ai">⚙️ Connect AI</button>
                 </div>
               ` : ''}
@@ -794,16 +837,23 @@ const Games = (() => {
 
             <div class="card-warm stack-sm">
               <div class="row-between">
-                <strong class="small">Optional: Use Your Own AI Image / Photo</strong>
+                <strong class="small">📸 Custom Party Photo Mode (Upload Any Family / Pet / Event Photo!)</strong>
                 <input type="file" id="clone-upload" accept="image/*" style="max-width:220px;font-size:0.82rem;" />
               </div>
-              <input class="input" id="clone-custom-desc" placeholder="(Optional) Describe key elements in your uploaded image for AI grading..." value="${esc(customTargetDesc)}" />
+              <input class="input" id="clone-custom-desc" placeholder="(Optional) Describe key elements in your uploaded photo for AI grading..." value="${esc(customTargetDesc)}" />
             </div>
           </div>`;
 
         const aiBtn = document.getElementById('clone-open-ai');
         if (aiBtn) aiBtn.onclick = () => App.openSettingsModal && App.openSettingsModal();
 
+        root.querySelectorAll('[data-pack]').forEach(b => {
+          b.onclick = () => {
+            SoundFX.pop();
+            setPack(b.dataset.pack);
+            render();
+          };
+        });
         document.getElementById('clone-next-scene').onclick = () => {
           customTargetImg = null;
           customTargetThumb = null;
@@ -998,7 +1048,8 @@ const Games = (() => {
                 <h2>🏆 Prompt Clone Results!</h2>
                 <p class="muted small" style="margin:0;">Original secret prompt: <strong>"${esc(customTargetImg ? (customTargetDesc || 'Custom Image') : target.secretPrompt)}"</strong></p>
               </div>
-              <div class="row">
+              <div class="row" style="flex-wrap:wrap;gap:6px;">
+                <button class="btn btn-sm" id="clone-share-recap">📸 Share Round Recap</button>
                 <button class="btn btn-sm" id="clone-resend">📱 Resend to Phones</button>
                 <button class="btn btn-primary" id="clone-play-again">Next Round →</button>
               </div>
@@ -1121,6 +1172,23 @@ const Games = (() => {
             </div>
           </div>`;
 
+        document.getElementById('clone-share-recap').onclick = async () => {
+          const btn = document.getElementById('clone-share-recap');
+          SoundFX.pop();
+          btn.textContent = '⏳ Creating Card…';
+          const w = gradedResults[0];
+          const wild = gradedResults.length > 1 ? gradedResults[gradedResults.length - 1] : null;
+          const targetSrc = customTargetImg || target.asset || targetArt?.dataUrl;
+          await App.shareRoundRecap({
+            title: customTargetImg ? 'Custom Party Photo' : target.title,
+            targetSrc,
+            winner: w ? { name: w.player.name, avatar: w.player.avatar, score: w.score, prompt: w.prompt, imgSrc: w.aiDataUrl || w.sharedUrl || w.aiUrl || w.dataUrl } : null,
+            wild: wild ? { name: wild.player.name, avatar: wild.player.avatar, score: wild.score, prompt: wild.prompt, imgSrc: wild.aiDataUrl || wild.sharedUrl || wild.aiUrl || wild.dataUrl, label: gradedResults.length > 2 ? '😂 WILDEST REMIX' : '🥈 RUNNER-UP' } : null,
+            totalPlayers: gradedResults.length,
+          });
+          btn.textContent = '✅ Recap Ready!';
+          setTimeout(() => { btn.textContent = '📸 Share Round Recap'; }, 2400);
+        };
         document.getElementById('clone-resend').onclick = () => {
           SoundFX.pop();
           broadcastPhoneState();

@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Thanksgiving AI Game Night — 6 Interactive Family Games</title>
-  <meta name="description" content="Six interactive AI Thanksgiving games for kids and adults: Prompt Clone, Turkey Court, Prompt Panic, Pass the Gobble Bomb, Spot the Bot, and Feast Showdown — with QR phone joining." />
+  <title>PromptClone — The AI Reverse-Prompt Party Game (promptclone.party)</title>
+  <meta name="description" content="Study the picture, describe it in your own words, and watch AI regenerate everyone's prompt side-by-side! Zero app download — guests join in 4 seconds via QR code." />
+  <meta property="og:title" content="PromptClone — The AI Reverse-Prompt Party Game" />
+  <meta property="og:description" content="Jackbox meets AI Art! Everyone scans the QR code, reverse-prompts the same studio picture, and competes for the closest AI match. Play free at promptclone.party!" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#C85525" />
   <style>
 /* Thanksgiving AI Game Night — Warm Harvest Table Design System */
 :root {
@@ -2427,11 +2431,11 @@ const AIArt = (() => {
 if (typeof module !== 'undefined') module.exports = AIArt;
 
 
-// Curated Thanksgiving Family Game Night Content Packs for all 6 Games
-// Built to be hilarious, kid-safe, and equally fun for 7-year-olds and grandparents.
+// Curated PromptClone Party & Holiday Content Packs
+// Built to be hilarious, kid-safe, and equally fun for dinner parties, clients, and families.
 
 const GAME_DATA = {
-  avatars: ['🦃', '🥧', '🦊', '🐻', '🦉', '🐸', '🦁', '🎃', '🌽', '🍎', '🤖', '👑'],
+  avatars: ['🎄', '🦊', '🦉', '🐻', '🐧', '🦁', '🐸', '✨', '🎉', '🎨', '🤖', '👑'],
 
   // GAME 1: TURKEY COURT
   turkeyCourt: {
@@ -3403,6 +3407,246 @@ const GAME_DATA = {
           { axis: 'setting', label: 'Wooden Chalkboard Frame', words: ['wood', 'frame', 'dust', 'board'], weight: 6 },
         ],
       },
+      {
+        id: 'holiday-1',
+        pack: 'holiday',
+        title: 'Gingerbread Ski Resort',
+        difficulty: 'Tricky',
+        asset: 'assets/holiday-1.jpg',
+        secretPrompt: 'Isometric 3D tilt-shift miniature diorama macro photo of an Alpine ski village built out of iced gingerbread cookie chalets with white frosting roofs, red-and-white striped candy-cane ski lift towers, powdered-sugar ski slopes, rosemary-sprig pine trees, and tiny smiling marshmallow skiers in knitted scarves gathered around a glowing cinnamon-stick bonfire with warm fairy lights at twilight',
+        tips: 'Spot the isometric miniature diorama style, gingerbread chalets, candy-cane ski lift, marshmallow skiers, and glowing bonfire!',
+        rubric: {
+          subject: 'Miniature edible gingerbread ski village with iced cookie chalets and tiny smiling marshmallow snowmen skiers in knitted hats and scarves',
+          setting: 'Elevated wooden-framed isometric winter ski slope covered in powdered-sugar snow, rosemary/frosted pine trees, and misty blue twilight alpine mountains',
+          props: 'Red-and-white striped candy-cane ski lift poles carrying gingerbread chairlifts, glowing cinnamon-stick campfire, warm golden fairy string lights on rooflines',
+          style: 'Ultra-detailed tilt-shift macro photography of a handcrafted 3D edible miniature winter diorama',
+          palette: 'Cool twilight alpine blue and powdery white snow warmed dramatically by honey-brown gingerbread, golden firelight, and crimson-and-white candy canes',
+        },
+        checklist: [
+          { axis: 'style', label: 'Tilt-Shift Miniature Diorama', words: ['miniature', 'diorama', 'isometric', 'tilt-shift', 'tilt shift', 'macro', 'tiny', 'model'], weight: 18 },
+          { axis: 'subject', label: 'Gingerbread Cookie Chalets', words: ['gingerbread', 'cookie', 'chalet', 'village', 'house', 'frosting', 'icing'], weight: 24 },
+          { axis: 'props', label: 'Candy-Cane Ski Lift', words: ['candy cane', 'candy-cane', 'ski lift', 'chairlift', 'lift', 'cable'], weight: 18 },
+          { axis: 'subject', label: 'Marshmallow Snowmen Skiers', words: ['marshmallow', 'snowman', 'snowmen', 'skier', 'ski', 'scarf'], weight: 18 },
+          { axis: 'props', label: 'Glowing Bonfire & Fairy Lights', words: ['fire', 'bonfire', 'campfire', 'cinnamon', 'light', 'fairy', 'glow'], weight: 12 },
+          { axis: 'setting', label: 'Snowy Alpine Ski Slopes', words: ['snow', 'slope', 'alpine', 'mountain', 'sugar', 'winter', 'pine'], weight: 10 },
+        ],
+      },
+      {
+        id: 'holiday-2',
+        pack: 'holiday',
+        title: 'Baroque Christmas Bulldog',
+        difficulty: 'Medium',
+        asset: 'assets/holiday-2.jpg',
+        secretPrompt: 'Museum-grade 17th-century Dutch Baroque candlelit oil painting of a dignified aristocratic English bulldog wearing a chunky red-and-green knitted ugly Christmas sweater patterned with snowflakes, reindeer, and pine trees plus a gold wristwatch, sitting upright in a tufted emerald velvet armchair tangled in glowing golden string lights beside a crackling stone fireplace and candle-lit Christmas tree',
+        tips: 'Spot the Baroque oil painting style, aristocratic bulldog, reindeer Christmas sweater, emerald armchair, tangled lights, and fireplace!',
+        rubric: {
+          subject: 'Serious dignified English bulldog seated upright like a portrait nobleman in a plush armchair wearing a chunky ugly Christmas sweater and gold wristwatch',
+          setting: 'Dark wood-paneled Victorian/Baroque parlor beside a crackling stone fireplace on the right and an ornament-and-candle-decorated Christmas tree on the left',
+          props: 'Red-and-green knitted Christmas sweater with reindeer and snowflakes, tangled warm glowing golden fairy string lights draped across its shoulders and paws, tufted emerald-green velvet armchair with gold fringe, antique rug and leather book',
+          style: 'Dramatic 17th-century Dutch Baroque / Rembrandt-style museum oil painting with visible brushwork and rich chiaroscuro lighting',
+          palette: 'Deep emerald velvet, festive crimson red, warm golden firelight and fairy lights, rich dark mahogany shadows',
+        },
+        checklist: [
+          { axis: 'style', label: 'Classical / Baroque Oil Painting', words: ['oil', 'painting', 'baroque', 'renaissance', 'portrait', 'classical', 'rembrandt', 'vintage', 'museum'], weight: 18 },
+          { axis: 'subject', label: 'Aristocratic English Bulldog', words: ['bulldog', 'dog', 'english bulldog', 'pug'], weight: 24 },
+          { axis: 'props', label: 'Red & Green Christmas Sweater', words: ['sweater', 'ugly sweater', 'christmas sweater', 'knit', 'reindeer', 'snowflake'], weight: 20 },
+          { axis: 'props', label: 'Tangled Glowing String Lights', words: ['light', 'string light', 'fairy light', 'tangled', 'wrapped', 'glow'], weight: 14 },
+          { axis: 'setting', label: 'Emerald Velvet Armchair', words: ['chair', 'armchair', 'velvet', 'green', 'emerald', 'throne'], weight: 12 },
+          { axis: 'setting', label: 'Fireplace & Christmas Tree', words: ['fireplace', 'fire', 'christmas tree', 'tree', 'candle', 'ornament'], weight: 12 },
+        ],
+      },
+      {
+        id: 'holiday-3',
+        pack: 'holiday',
+        title: 'Cyberpunk Hover-Santa',
+        difficulty: 'Medium',
+        asset: 'assets/holiday-3.jpg',
+        secretPrompt: 'Vibrant neon cyberpunk digital illustration of Santa Claus with white beard wearing glowing cyan holographic visor shades and red-and-chrome tech armor piloting a glowing red hover-sleigh pulled by neon magenta-and-cyan robotic cyber-reindeer soaring above a snowy futuristic Tokyo neon skyscraper skyline with flying cars under a bright full moon',
+        tips: 'Name the neon cyberpunk aesthetic, visor-wearing Santa, futuristic red hover-sleigh, robotic reindeer, and snowy neon Tokyo skyline!',
+        rubric: {
+          subject: 'Badass futuristic Santa Claus with flowing white hair and beard wearing glowing cyan cyber-visor goggles and red tech armor steering a hover-sleigh',
+          setting: 'Snowy midnight futuristic Tokyo-style cyberpunk city skyline with towering skyscrapers, glowing pink and cyan neon signs, flying hover-cars, snowfall, and bright full moon',
+          props: 'Sleek glowing chrome-red rocket hover-sleigh with holographic dashboard and blue plasma thrusters, team of glowing neon magenta-and-cyan robotic mechanical reindeer',
+          style: 'High-energy 1980s/futuristic neon cyberpunk sci-fi digital comic illustration',
+          palette: 'Electric neon cyan, hot magenta-pink, glowing crimson sleigh, deep midnight blue starry sky, crisp falling snow sparkles',
+        },
+        checklist: [
+          { axis: 'style', label: 'Neon Cyberpunk Sci-Fi Style', words: ['cyberpunk', 'neon', 'futuristic', 'sci-fi', 'scifi', 'cyber', 'synthwave'], weight: 20 },
+          { axis: 'subject', label: 'Cyber Santa with Visor', words: ['santa', 'claus', 'visor', 'sunglass', 'goggle', 'beard', 'armor'], weight: 24 },
+          { axis: 'props', label: 'Red Hover-Sleigh', words: ['sleigh', 'hover', 'rocket', 'sled', 'flying', 'thruster'], weight: 18 },
+          { axis: 'props', label: 'Robotic Neon Reindeer', words: ['reindeer', 'deer', 'robot', 'mech', 'cyborg', 'mechanical'], weight: 18 },
+          { axis: 'setting', label: 'Snowy Futuristic Tokyo Skyline', words: ['city', 'tokyo', 'skyline', 'skyscraper', 'building', 'snow', 'night', 'moon', 'sign'], weight: 14 },
+          { axis: 'palette', label: 'Cyan, Magenta & Red Glow', words: ['cyan', 'blue', 'pink', 'magenta', 'red', 'glow'], weight: 6 },
+        ],
+      },
+      {
+        id: 'holiday-4',
+        pack: 'holiday',
+        title: 'Stained-Glass Snow Globe Fox',
+        difficulty: 'Expert',
+        asset: 'assets/holiday-4.jpg',
+        secretPrompt: 'Backlit Tiffany Art Nouveau stained-glass mosaic window framed in dark hammered metal showing a curled sleeping orange-red winter fox wearing a golden knitted scarf tucked under snow-covered pine branches inside a glowing crystal snow globe surrounded by snowy evergreen trees, golden starbursts, and swirling emerald-and-violet aurora borealis northern lights in a midnight-blue sky',
+        tips: 'Name the backlit stained-glass mosaic window first! Then spot the sleeping fox in a golden scarf, crystal snow globe, snowy pines, and northern lights.',
+        rubric: {
+          subject: 'Peaceful curled sleeping orange-red fox wearing a woven golden scarf resting inside a glass snow globe',
+          setting: 'Backlit rectangular Art Nouveau stained-glass window framed in dark hammered iron, showing snow-covered evergreen pines, golden four-point stars, and swirling northern lights',
+          props: 'Round crystal snow globe on wooden base enclosing the fox and snow-laden pine boughs, golden knitted scarf, swirling emerald-and-purple aurora borealis ribbons, bright golden stars',
+          style: 'Luminous backlit Tiffany Art Nouveau stained-glass mosaic with distinct dark lead lines and textured translucent glass segments',
+          palette: 'Deep cobalt and sapphire midnight blue, glowing emerald and violet aurora, warm burnt-orange fox and gold stars, icy white snow',
+        },
+        checklist: [
+          { axis: 'style', label: 'Backlit Stained-Glass Mosaic', words: ['stained glass', 'stained-glass', 'glass', 'mosaic', 'tiffany', 'window', 'art nouveau', 'lead'], weight: 24 },
+          { axis: 'subject', label: 'Sleeping Red Fox in Gold Scarf', words: ['fox', 'sleeping', 'curled', 'scarf', 'gold', 'orange'], weight: 24 },
+          { axis: 'props', label: 'Crystal Snow Globe', words: ['snow globe', 'snowglobe', 'globe', 'sphere', 'orb', 'bubble'], weight: 18 },
+          { axis: 'setting', label: 'Aurora Borealis Northern Lights', words: ['aurora', 'northern lights', 'green', 'purple', 'star', 'night'], weight: 16 },
+          { axis: 'setting', label: 'Snowy Pine Trees & Branches', words: ['pine', 'tree', 'snow', 'branch', 'winter', 'evergreen'], weight: 12 },
+          { axis: 'palette', label: 'Sapphire, Emerald & Gold Glow', words: ['blue', 'sapphire', 'emerald', 'violet', 'jewel', 'backlit'], weight: 6 },
+        ],
+      },
+      {
+        id: 'holiday-5',
+        pack: 'holiday',
+        title: 'Claymation Penguin Tree Chaos',
+        difficulty: 'Medium',
+        asset: 'assets/holiday-5.jpg',
+        secretPrompt: 'Stop-motion claymation miniature photograph of three goofy sculpted penguins wearing colorful knitted pom-pom beanies tangled together in glowing multicolored Christmas string lights while balancing on a wooden step-ladder trying to place a big glittery gold star atop a decorated crooked Christmas tree inside a cozy sunlit rustic log cabin with fireplace, wreath, and wrapped presents',
+        tips: 'Spot the stop-motion claymation texture, three penguins in knit hats on a step-ladder, tangled Christmas lights, giant gold star, and log cabin!',
+        rubric: {
+          subject: 'Three expressive wide-eyed claymation penguins in striped knitted pom-pom beanies (blue, red, green/yellow) balancing chaotically on a wooden step-ladder',
+          setting: 'Cozy rustic sunlit wooden log cabin living room with glowing fireplace, holiday wreath on wall, sunlit frosty window, armchair, and colorful wrapped gift boxes',
+          props: 'Glowing multicolored Christmas string lights tangled around all three penguins, rustic wooden step-ladder, giant glittery golden star topper, snow-dusted decorated Christmas tree',
+          style: 'Tactile handcrafted stop-motion claymation / plasticine miniature film still with soft depth of field and cozy warm lighting',
+          palette: 'Warm cabin wood browns and firelight, crisp black-and-white penguins, bright multicolored holiday lights, glittering gold star, festive green tree and gift wrap',
+        },
+        checklist: [
+          { axis: 'style', label: 'Stop-Motion Claymation', words: ['clay', 'claymation', 'stop-motion', 'stop motion', 'plasticine', 'sculpted', 'miniature'], weight: 20 },
+          { axis: 'subject', label: 'Three Penguins in Knit Hats', words: ['penguin', 'three', '3', 'beanie', 'hat', 'pom'], weight: 24 },
+          { axis: 'props', label: 'Tangled Colorful Christmas Lights', words: ['light', 'tangled', 'wrapped', 'string', 'bulb', 'glow'], weight: 16 },
+          { axis: 'props', label: 'Wooden Ladder & Giant Gold Star', words: ['ladder', 'stool', 'star', 'gold', 'topper', 'tree', 'christmas tree'], weight: 20 },
+          { axis: 'setting', label: 'Cozy Log Cabin & Fireplace', words: ['cabin', 'log', 'fireplace', 'wreath', 'present', 'gift', 'window', 'room'], weight: 14 },
+          { axis: 'palette', label: 'Warm Cozy Festive Glow', words: ['warm', 'cozy', 'colorful', 'sunlit', 'snow'], weight: 6 },
+        ],
+      },
+      {
+        id: 'holiday-6',
+        pack: 'holiday',
+        title: 'Alpine Espresso Yeti',
+        difficulty: 'Medium',
+        asset: 'assets/holiday-6.jpg',
+        secretPrompt: 'Warm nostalgic cinematic film photograph of a huge friendly smiling fluffy white Yeti wearing a dark green canvas barista apron and bright red knitted pom-pom beanie pouring rosetta latte art from a steel milk pitcher into a steaming red ceramic mug at a cozy rustic wood-beam Alpine ski-chalet coffee bar with copper espresso machine, patrons, and snowy ski slopes outside frosted windows',
+        tips: 'Spot the realistic cozy film-photo style, the furry barista\'s red beanie & green apron, pouring latte art into a red mug, copper espresso machine, and snowy chalet!',
+        rubric: {
+          subject: 'Huge gentle smiling white furry Yeti / abominable snowman barista wearing a red cable-knit pom-pom beanie and dark green canvas apron',
+          setting: 'Cozy rustic timber-beam Alpine ski-chalet café interior with stone wall, glowing shelves, skiers chatting in background, and frosted wood windows overlooking snowy pine ski slopes',
+          props: 'Stainless steel milk pitcher pouring detailed white latte art into a steaming red ceramic mug on a wooden saucer, gleaming copper espresso machine and bean grinder on wooden counter',
+          style: 'Authentic warm nostalgic 35mm cinematic live-action photograph with shallow depth of field and rich natural window light',
+          palette: 'Warm timber browns and gleaming copper, creamy white Yeti fur, forest green apron, bold crimson beanie and coffee mug, cool snowy blue outdoors',
+        },
+        checklist: [
+          { axis: 'subject', label: 'Friendly Fluffy White Yeti Barista', words: ['yeti', 'bigfoot', 'abominable', 'sasquatch', 'snow monster', 'barista', 'fluffy', 'white'], weight: 26 },
+          { axis: 'props', label: 'Red Beanie & Green Apron', words: ['beanie', 'hat', 'red', 'apron', 'green'], weight: 16 },
+          { axis: 'props', label: 'Pouring Latte Art into Red Mug', words: ['latte', 'coffee', 'espresso', 'pour', 'pitcher', 'mug', 'cup', 'steam', 'milk'], weight: 22 },
+          { axis: 'setting', label: 'Alpine Ski-Chalet Coffee Bar', words: ['chalet', 'cafe', 'café', 'coffee shop', 'bar', 'cabin', 'wood', 'skier', 'counter'], weight: 16 },
+          { axis: 'setting', label: 'Snowy Pines Outside Window', words: ['snow', 'window', 'pine', 'mountain', 'winter', 'ski'], weight: 10 },
+          { axis: 'style', label: 'Cinematic Realistic Film Photo', words: ['photo', 'photograph', 'realistic', 'film', 'cinematic', 'vintage'], weight: 10 },
+        ],
+      },
+      {
+        id: 'holiday-7',
+        pack: 'holiday',
+        title: 'Origami Polar Bear Orchestra',
+        difficulty: 'Expert',
+        asset: 'assets/holiday-7.jpg',
+        secretPrompt: 'Cinematic macro studio photograph of handcrafted 3D folded white-and-gold origami paper art showing an orchestra of three origami polar bears playing a miniature folded paper violin, open grand piano, and cello on a glistening frosted mirror-ice stage under delicate hanging white paper snowflakes and glowing warm golden bokeh fairy lights against a deep navy winter night',
+        tips: 'Name the 3D folded origami paper craft style first! Count the three bears, name all three classical instruments, the icy stage, hanging snowflakes, and golden bokeh lights.',
+        rubric: {
+          subject: 'Trio of handcrafted 3D folded white-and-gold origami paper polar bears performing classical music together (violinist on left, pianist in center, cellist on right)',
+          setting: 'Shimmering crystalline frozen mirror-ice slab stage dusted with frost against a dark midnight-blue winter background filled with soft glowing amber bokeh fairy lights',
+          props: 'Folded paper wooden violin and bow, intricate folded white-and-gold open grand piano with sheet music and stool, folded wooden cello and bow, delicate cutout white paper snowflakes hanging on thin threads overhead',
+          style: 'High-craft macro studio photography of intricate 3D folded origami paper sculpture with crisp angular creases and soft bokeh depth',
+          palette: 'Crisp origami white with metallic gold accents, warm wood-grain instruments, icy translucent blue crystal stage, deep navy sky, glowing warm amber bokeh lights',
+        },
+        checklist: [
+          { axis: 'style', label: '3D Folded Origami Paper Art', words: ['origami', 'paper', 'folded', 'craft', 'macro', 'sculpture'], weight: 24 },
+          { axis: 'subject', label: 'Three Polar Bears', words: ['polar bear', 'bear', 'three', '3', 'trio', 'orchestra'], weight: 24 },
+          { axis: 'props', label: 'Grand Piano, Violin & Cello', words: ['piano', 'violin', 'cello', 'music', 'instrument', 'playing', 'band'], weight: 22 },
+          { axis: 'props', label: 'Hanging Paper Snowflakes', words: ['snowflake', 'hanging', 'paper'], weight: 12 },
+          { axis: 'setting', label: 'Frozen Ice Stage & Fairy Lights', words: ['ice', 'frozen', 'stage', 'bokeh', 'light', 'glow', 'night', 'winter'], weight: 12 },
+          { axis: 'palette', label: 'White, Gold & Deep Blue', words: ['white', 'gold', 'blue', 'navy', 'amber'], weight: 6 },
+        ],
+      },
+      {
+        id: 'holiday-8',
+        pack: 'holiday',
+        title: 'Art Deco Champagne Cat',
+        difficulty: 'Tricky',
+        asset: 'assets/holiday-8.jpg',
+        secretPrompt: 'Glamorous 1920s Art Deco New Year\'s Eve poster illustration in deep emerald green, black, and shimmering champagne gold featuring a sleek black-and-white tuxedo cat wearing a pearl necklace and sparkly tilted gold cone party hat raising a bubbling champagne coupe glass on a balcony overlooking gilded New York skyscrapers, bursting golden fireworks, sunburst rays, and falling gold confetti inside an ornate geometric border',
+        tips: 'Spot the 1920s Art Deco gold-and-emerald poster style, tuxedo cat with pearls & party hat, champagne toast, golden NYC skyline, and fireworks!',
+        rubric: {
+          subject: 'Sleek poised black-and-white tuxedo cat seated on a balcony ledge raising a brimming champagne coupe glass in a glamorous toast',
+          setting: '1920s Art Deco New Year\'s Eve night skyline of gilded golden Art Deco skyscrapers (Empire State & Chrysler style) beneath exploding gold fireworks and emerald sunburst rays inside a symmetrical gilded border',
+          props: 'Sparkly tilted gold cone party hat with white pom-pom, strand of luminous pearls around neck, bubbling crystal champagne coupe glass, shimmering falling gold confetti',
+          style: 'Ornate 1920s Great Gatsby Art Deco geometric graphic poster illustration with metallic gold linework and symmetrical decorative framing',
+          palette: 'Deep emerald-forest green, sleek jet black, shimmering champagne gold, crisp ivory white tuxedo fur and pearls',
+        },
+        checklist: [
+          { axis: 'style', label: '1920s Art Deco Poster', words: ['art deco', 'deco', '1920', 'gatsby', 'poster', 'geometric', 'vintage', 'new year'], weight: 22 },
+          { axis: 'subject', label: 'Black & White Tuxedo Cat', words: ['cat', 'tuxedo', 'black and white', 'feline', 'kitty'], weight: 24 },
+          { axis: 'props', label: 'Gold Party Hat & Pearls', words: ['party hat', 'hat', 'cone', 'pearl', 'necklace'], weight: 14 },
+          { axis: 'props', label: 'Bubbling Champagne Glass', words: ['champagne', 'glass', 'toast', 'drink', 'coupe', 'wine', 'confetti'], weight: 18 },
+          { axis: 'setting', label: 'Golden Skyline & Fireworks', words: ['firework', 'skyline', 'city', 'skyscraper', 'building', 'new york', 'balcony'], weight: 14 },
+          { axis: 'palette', label: 'Emerald Green, Black & Gold', words: ['gold', 'emerald', 'green', 'black', 'glamorous'], weight: 8 },
+        ],
+      },
+      {
+        id: 'holiday-9',
+        pack: 'holiday',
+        title: 'Watercolor Winter Sky-Train',
+        difficulty: 'Tricky',
+        asset: 'assets/holiday-9.jpg',
+        secretPrompt: 'Whimsical hand-painted storybook watercolor and ink illustration on textured cream paper showing a glowing crimson-and-gold vintage steam locomotive suspended by brass cables and gears beneath three giant red-and-gold striped hot air balloons, puffing a trail of starry glowing steam through snowy midnight-blue clouds and crescent moon above a snow-blanketed Alpine village with glowing amber cottage windows',
+        tips: 'Name the storybook watercolor & ink style, the flying red steam train hung from three striped hot air balloons, starry steam trail, and snowy mountain village!',
+        rubric: {
+          subject: 'Vintage crimson-red and brass steam locomotive flying mid-air suspended by cables and clockwork gears beneath three ornate red-and-gold striped hot air balloons',
+          setting: 'Starry midnight-blue snowy winter sky with crescent moon and clouds soaring high over snow-capped jagged Alpine peaks and a fairytale snowy pine village with warm glowing windows',
+          props: 'Three giant red-and-gold striped hot air balloons, brass gear rigging, bright train headlight beam, swirling starry white steam trail',
+          style: 'Classic hand-painted storybook watercolor and fine black-ink pen illustration on deckle-edged textured cream paper',
+          palette: 'Deep wintry Prussian blue sky, crisp snowy whites, festive crimson red and warm burnished gold balloons/train, cozy amber cottage glow',
+        },
+        checklist: [
+          { axis: 'style', label: 'Storybook Watercolor & Ink', words: ['watercolor', 'water color', 'storybook', 'ink', 'painting', 'illustrated', 'whimsical'], weight: 20 },
+          { axis: 'subject', label: 'Flying Red Steam Train', words: ['train', 'locomotive', 'steam', 'engine', 'flying', 'red'], weight: 24 },
+          { axis: 'props', label: 'Three Striped Hot Air Balloons', words: ['balloon', 'hot air', 'three', '3', 'stripe', 'hanging', 'suspended'], weight: 22 },
+          { axis: 'setting', label: 'Snowy Mountain Village', words: ['village', 'town', 'cottage', 'house', 'mountain', 'snow', 'pine', 'winter'], weight: 18 },
+          { axis: 'props', label: 'Starry Steam, Moon & Snowflakes', words: ['star', 'moon', 'crescent', 'cloud', 'night', 'glow'], weight: 10 },
+          { axis: 'palette', label: 'Crimson, Gold & Midnight Blue', words: ['crimson', 'gold', 'blue', 'amber', 'warm'], weight: 6 },
+        ],
+      },
+      {
+        id: 'holiday-10',
+        pack: 'holiday',
+        title: 'Pop-Art Nutcracker DJ',
+        difficulty: 'Medium',
+        asset: 'assets/holiday-10.jpg',
+        secretPrompt: 'Bold 1960s retro pop-art comic book illustration with bright yellow Ben-Day halftone dot sky and thick black ink outlines showing a classic painted red-and-blue wooden Nutcracker soldier wearing a tall black fur hat and glowing turquoise headphones spinning vinyl records on a DJ turntable mixer booth at a snowy rooftop winter dance party with dancing silhouettes, city skyline, falling snow, and bright pink and cyan laser beams',
+        tips: 'Spot the bold pop-art comic halftone style, the wooden Nutcracker wearing turquoise headphones, DJ turntables, snowy rooftop dancers, and laser beams!',
+        rubric: {
+          subject: 'Classic painted wooden Nutcracker soldier in blue-and-red uniform, white handlebar mustache, and tall fuzzy black hat wearing glowing cyan headphones DJing on turntables',
+          setting: 'Snow-covered city rooftop winter party at dusk with cheering dancing silhouettes, brick buildings with fairy lights, skyline, falling snowflakes, and yellow halftone comic sky',
+          props: 'Oversized glowing turquoise headphones, twin vinyl record turntables and central DJ mixer with cables, vibrant hot-pink and cyan disco laser beams shooting across the sky',
+          style: 'Punchy 1960s Roy Lichtenstein retro pop-art comic book illustration with Ben-Day halftone dot shading and thick black ink outlines',
+          palette: 'Electric pop-art yellow dot sky, bold primary red and cobalt blue uniform, glowing cyan headphones, hot pink and cyan laser beams, crisp white snow',
+        },
+        checklist: [
+          { axis: 'style', label: 'Pop-Art Comic / Halftone Dots', words: ['pop art', 'pop-art', 'comic', 'halftone', 'dots', 'retro', 'lichtenstein', 'bold'], weight: 20 },
+          { axis: 'subject', label: 'Wooden Nutcracker Soldier', words: ['nutcracker', 'soldier', 'wooden', 'mustache'], weight: 26 },
+          { axis: 'props', label: 'Glowing Headphones & DJ Turntables', words: ['dj', 'turntable', 'vinyl', 'record', 'mixer', 'headphone', 'spinning', 'music'], weight: 22 },
+          { axis: 'setting', label: 'Snowy Rooftop Party & Dancers', words: ['rooftop', 'roof', 'party', 'danc', 'snow', 'city', 'building', 'winter'], weight: 16 },
+          { axis: 'props', label: 'Pink & Cyan Laser Beams', words: ['laser', 'beam', 'neon', 'disco', 'pink', 'cyan'], weight: 10 },
+          { axis: 'palette', label: 'Yellow Sky & Bold Primary Colors', words: ['yellow', 'red', 'blue', 'turquoise', 'bright'], weight: 6 },
+        ],
+      },
     ],
   },
 };
@@ -3476,12 +3720,13 @@ const RoomSync = (() => {
   }
 
   const MQTT_BROKERS = [
-    'wss://broker.emqx.io:8084/mqtt',
     'wss://test.mosquitto.org:8081/mqtt',
+    'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt',
   ];
 
-  let mode = 'local'; // 'lan' | 'local' | 'cloud'
+  let mode = 'local'; // 'worker' | 'lan' | 'local' | 'cloud'
+  let workerInfo = null;
   let roomCode = '';
   let lanBaseUrl = '';
   let es = null;
@@ -3552,6 +3797,11 @@ const RoomSync = (() => {
         const res = await fetch('/api/info', { cache: 'no-store' });
         if (res.ok) {
           const info = await res.json();
+          if (info && info.mode === 'worker') {
+            workerInfo = info;
+            mode = 'worker';
+            return mode;
+          }
           if (info && info.lanUrl) {
             lanBaseUrl = info.lanUrl;
             mode = 'lan';
@@ -3580,14 +3830,19 @@ const RoomSync = (() => {
       while (outbox.length > 0 && mqttReady && ws && ws.readyState === 1) {
         const item = outbox.shift();
         try {
-          ws.send(mqttPubPkt(roomPrefix() + '/' + item.subTopic, item.bodyStr, item.retain));
+          if (mode === 'worker') {
+            ws.send(JSON.stringify(item.workerPayload));
+          } else {
+            ws.send(mqttPubPkt(roomPrefix() + '/' + item.subTopic, item.bodyStr, item.retain));
+          }
         } catch (_) {
           outbox.unshift(item);
           break;
         }
-        // Gently pace large image packets (~35KB) so 10 concurrent images stream smoothly without broker throttle!
-        if (item.bodyStr.length > 8000) {
-          await new Promise(r => setTimeout(r, 180));
+        // Gently pace medium/large packets so public MQTT brokers never throttle bursts!
+        if (mode === 'cloud' && item.bodyStr) {
+          if (item.bodyStr.length > 8000) await new Promise(r => setTimeout(r, 180));
+          else if (item.bodyStr.length > 1500) await new Promise(r => setTimeout(r, 55));
         }
       }
     } finally {
@@ -3598,6 +3853,72 @@ const RoomSync = (() => {
   function clearHeartbeatTimers() {
     if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
     if (pongTimer) { clearTimeout(pongTimer); pongTimer = null; }
+  }
+
+  function openWorkerSocket() {
+    if (!shouldRun || mode !== 'worker' || !roomCode) return;
+    if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+    clearHeartbeatTimers();
+    mqttReady = false;
+    notifyStatus();
+
+    const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const url = `${wsProto}//${window.location.host}/api/room/${encodeURIComponent(roomCode)}/ws`;
+    let sock;
+    try {
+      sock = new WebSocket(url);
+    } catch (_) {
+      scheduleReconnect();
+      return;
+    }
+    ws = sock;
+
+    sock.onopen = () => {
+      if (ws !== sock) return;
+      mqttReady = true;
+      lastRxTs = Date.now();
+      notifyStatus();
+      clearHeartbeatTimers();
+      pingTimer = setInterval(() => {
+        if (ws === sock && sock.readyState === 1) {
+          try {
+            sock.send(JSON.stringify({ op: 'ping' }));
+            if (pongTimer) clearTimeout(pongTimer);
+            pongTimer = setTimeout(() => {
+              pongTimer = null;
+              if (ws === sock) {
+                try { sock.close(); } catch (_) {}
+              }
+            }, 5000);
+          } catch (_) {
+            try { sock.close(); } catch (_) {}
+          }
+        }
+      }, 15000);
+      flushOutbox();
+    };
+
+    sock.onmessage = (ev) => {
+      if (ws !== sock) return;
+      lastRxTs = Date.now();
+      if (pongTimer) { clearTimeout(pongTimer); pongTimer = null; }
+      try {
+        const pkt = JSON.parse(ev.data);
+        if (pkt.op === 'pong') return;
+        if (pkt.op === 'msg' && pkt.msg) emit(pkt.msg);
+      } catch (_) {}
+    };
+
+    sock.onclose = () => {
+      clearHeartbeatTimers();
+      if (ws !== sock) return;
+      ws = null;
+      mqttReady = false;
+      notifyStatus();
+      if (shouldRun) scheduleReconnect(700);
+    };
+
+    sock.onerror = () => {};
   }
 
   function openMqttSocket() {
@@ -3731,21 +4052,33 @@ const RoomSync = (() => {
     if (reconnectTimer) return;
     reconnectTimer = setTimeout(() => {
       reconnectTimer = null;
-      if (shouldRun && mode === 'cloud' && (!ws || ws.readyState > 1)) {
-        openMqttSocket();
+      if (shouldRun && (!ws || ws.readyState > 1)) {
+        if (mode === 'worker') openWorkerSocket();
+        else if (mode === 'cloud') openMqttSocket();
       }
     }, delayMs);
   }
 
   function reconnectNow() {
-    if (mode !== 'cloud' || !roomCode || !shouldRun) return;
+    if ((mode !== 'cloud' && mode !== 'worker') || !roomCode || !shouldRun) return;
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-    openMqttSocket();
+    if (mode === 'worker') openWorkerSocket();
+    else openMqttSocket();
   }
 
   // Re-pull all retained state, submissions, drafts, results & AI images with ZERO unsubscribe blackout!
   async function pollNow(forceReconnect = false) {
-    if (mode !== 'cloud' || !roomCode) return;
+    if (!roomCode) return;
+    if (mode === 'worker') {
+      const stale = !lastRxTs || (Date.now() - lastRxTs > 18000);
+      if (!forceReconnect && !stale && ws && ws.readyState === 1 && mqttReady) {
+        try { ws.send(JSON.stringify({ op: 'sync' })); } catch (_) { openWorkerSocket(); }
+      } else {
+        openWorkerSocket();
+      }
+      return;
+    }
+    if (mode !== 'cloud') return;
     const stale = !lastRxTs || (Date.now() - lastRxTs > 15000);
     if (!forceReconnect && !stale && ws && ws.readyState === 1 && mqttReady) {
       try {
@@ -3775,7 +4108,20 @@ const RoomSync = (() => {
       } catch (_) {}
     }
 
-    if (mode === 'lan') {
+    if (mode === 'worker') {
+      openWorkerSocket();
+      if (typeof document !== 'undefined') {
+        wakeHandler = () => {
+          if (!document.hidden && shouldRun) {
+            if (!ws || ws.readyState !== 1 || !mqttReady || (Date.now() - lastRxTs > 15000)) openWorkerSocket();
+            else pollNow(false);
+          }
+        };
+        document.addEventListener('visibilitychange', wakeHandler);
+        window.addEventListener('focus', wakeHandler);
+        window.addEventListener('online', wakeHandler);
+      }
+    } else if (mode === 'lan') {
       try {
         es = new EventSource(`/api/room/${encodeURIComponent(roomCode)}/events`);
         es.onmessage = (ev) => {
@@ -3837,7 +4183,13 @@ const RoomSync = (() => {
   }
 
   function clearRetained(subTopic) {
-    if (mode !== 'cloud' || !roomCode) return;
+    if (!roomCode) return;
+    if (mode === 'worker') {
+      outbox.push({ subTopic, workerPayload: { op: 'clear', subTopic } });
+      flushOutbox();
+      return;
+    }
+    if (mode !== 'cloud') return;
     outbox.push({ subTopic, bodyStr: '', retain: true });
     flushOutbox();
   }
@@ -3856,7 +4208,17 @@ const RoomSync = (() => {
     }
 
     let ok = true;
-    if (mode === 'lan' && roomCode) {
+    if (mode === 'worker' && roomCode) {
+      const { subTopic, retain, priority } = mqttSubTopicFor(msg);
+      if (subTopic === 'state' || subTopic === 'results' || subTopic.startsWith('sub/') || subTopic.startsWith('draft/')) {
+        outbox = outbox.filter(x => x.subTopic !== subTopic);
+      }
+      const entry = { subTopic, workerPayload: { op: 'pub', subTopic, retain, msg } };
+      if (priority) outbox.unshift(entry);
+      else outbox.push(entry);
+      flushOutbox();
+      ok = mqttReady;
+    } else if (mode === 'lan' && roomCode) {
       try {
         const res = await fetch(`/api/room/${encodeURIComponent(roomCode)}/send`, {
           method: 'POST',
@@ -3891,13 +4253,14 @@ const RoomSync = (() => {
     return new Blob([u8], { type: mime });
   }
 
-  // LAN mode: upload to local Node server; Cloud mode: return null so sendImage() streams over unlimited WSS MQTT!
+  // LAN / Worker mode: upload to server/R2; Cloud mode: return null so sendImage() streams over unlimited WSS MQTT!
   async function uploadImage(dataUrl) {
     if (!dataUrl || !roomCode) return null;
-    if (mode === 'lan') {
+    if (mode === 'lan' || mode === 'worker') {
       try {
         const blob = dataUrlToBlob(dataUrl);
-        const res = await fetch('/api/upload', {
+        const endpoint = mode === 'worker' ? '/api/media' : '/api/upload';
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': blob.type },
           body: blob,
@@ -3929,10 +4292,10 @@ const RoomSync = (() => {
     return null;
   }
 
-  // Send a full crisp image directly over WSS MQTT (retained!) or chunked fallback on local BroadcastChannel
+  // Send a full crisp image directly over WSS MQTT / Worker WS (retained!) or chunked fallback on local BroadcastChannel
   async function sendImage(imgKey, dataUrl) {
     if (!imgKey || !dataUrl) return;
-    if (mode === 'cloud' || mode === 'lan') {
+    if (mode === 'cloud' || mode === 'lan' || mode === 'worker') {
       await send({ type: 'IMG_READY', imgKey, dataUrl });
       return;
     }
@@ -3973,7 +4336,7 @@ const RoomSync = (() => {
       u.hash = '';
       return u.toString();
     }
-    return `https://thanksgiving-game-night.local/?room=${roomCode}&join=1`;
+    return `https://promptclone.party/?room=${roomCode}&join=1`;
   }
 
   return {
@@ -3993,6 +4356,7 @@ const RoomSync = (() => {
     isConnected: () => mode === 'lan' || mode === 'local' || mqttReady,
     getJoinUrl,
     getMode: () => mode,
+    getWorkerInfo: () => workerInfo,
     getRoomCode: () => roomCode,
     getClientId: () => clientId,
     setLanBaseUrl: (u) => { lanBaseUrl = u; },
@@ -4047,13 +4411,47 @@ const LiveAI = (() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (_) {}
   }
 
+  const PASS_KEY = 'pclone26_pass_token';
+  function getPassToken() {
+    try {
+      const p = new URLSearchParams(window.location.search).get('pass');
+      if (p) { localStorage.setItem(PASS_KEY, p); return p; }
+      return localStorage.getItem(PASS_KEY) || '';
+    } catch (_) { return ''; }
+  }
+  function setPassToken(tok) {
+    try { localStorage.setItem(PASS_KEY, String(tok || '')); } catch (_) {}
+  }
+  function isManagedCloudAI() {
+    const info = typeof RoomSync !== 'undefined' && RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
+    return !!(info && info.managedAI);
+  }
+  async function startCheckout(tier = 'night') {
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier, roomCode: RoomSync.getRoomCode() }),
+      });
+      const j = await res.json();
+      if (res.ok && j.url) {
+        window.location.href = j.url;
+        return { ok: true, url: j.url };
+      }
+      return { ok: false, error: j.error || 'Checkout unavailable' };
+    } catch (e) {
+      return { ok: false, error: e.message || 'Network error' };
+    }
+  }
+
   function hasRealImageAI() {
     const cfg = loadSettings();
     return !!(
       (cfg.provider === 'gemini' && cfg.apiKey) ||
       (cfg.provider === 'openai' && cfg.apiKey) ||
       cfg.pollinationsKey ||
-      cfg.liveImages
+      cfg.liveImages ||
+      isManagedCloudAI()
     );
   }
 
@@ -4063,6 +4461,7 @@ const LiveAI = (() => {
     if (cfg.provider === 'openai' && cfg.apiKey) return 'OpenAI DALL-E 3';
     if (cfg.pollinationsKey) return 'Pollinations AI';
     if (cfg.liveImages) return 'Pollinations (Free)';
+    if (isManagedCloudAI()) return 'PromptClone Cloud AI';
     return 'Built-In Instant Artist';
   }
 
@@ -4122,7 +4521,34 @@ const LiveAI = (() => {
   // Uses the ground-truth 5-axis visual analysis of the original image for quantified, objective scoring!
   async function gradeImagesWithVision(targetDataUrl, playerDataUrl, refPrompt, playerPrompt, playerName, rubric = null) {
     const cfg = loadSettings();
-    if (!cfg.apiKey || cfg.provider !== 'gemini' || !targetDataUrl || !playerDataUrl) return null;
+    if (!targetDataUrl || !playerDataUrl) return null;
+
+    // 0. Managed Cloudflare Worker Vision proxy (when no local BYO Gemini key is set)
+    if ((!cfg.apiKey || cfg.provider !== 'gemini') && isManagedCloudAI()) {
+      try {
+        const res = await fetch('/api/ai/grade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            targetDataUrl,
+            playerDataUrl,
+            refPrompt,
+            playerPrompt,
+            playerName,
+            rubric,
+            roomCode: RoomSync.getRoomCode(),
+            passToken: getPassToken(),
+          }),
+        });
+        if (res.ok) {
+          const j = await res.json();
+          if (j && typeof j.score === 'number') return j;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    if (!cfg.apiKey || cfg.provider !== 'gemini') return null;
     const splitB64 = (du) => {
       const m = String(du).match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
       return m ? { mimeType: m[1], data: m[2] } : null;
@@ -4271,7 +4697,7 @@ Return ONLY valid JSON:
       : BANANA_AUTO_ORDER;
     let lastError = 'No model succeeded';
     for (const m of models) {
-      const r = await callNanoBanana(apiKey, m, 'A cheerful cartoon turkey wearing sunglasses holding a tiny pie, vibrant storybook art');
+      const r = await callNanoBanana(apiKey, m, 'A cheerful festive fox wearing a winter scarf holding cocoa, vibrant storybook art');
       if (r.ok) return { ok: true, model: r.model, dataUrl: r.dataUrl };
       lastError = `${m}: ${r.error}`;
     }
@@ -4285,12 +4711,12 @@ Return ONLY valid JSON:
     return `https://image.pollinations.ai/prompt/${clean}?width=512&height=360&seed=${seed}&nologo=true${keyParam}`;
   }
 
-  // Generate a real AI image using Google Nano Banana, OpenAI DALL-E 3, or Pollinations
+  // Generate a real AI image using BYO key, Managed PromptClone Cloud AI, or Pollinations
   async function generateImage(prompt, seed = 42) {
     const cfg = loadSettings();
     const fullPrompt = `${prompt}. High-quality, vibrant, detailed illustration, clear composition, no text.`;
 
-    // 1. Google Nano Banana (Gemini Image Generation)
+    // 1. Google Nano Banana (BYO Gemini Key)
     if (cfg.provider === 'gemini' && cfg.apiKey) {
       const models = cfg.bananaModel && cfg.bananaModel !== 'auto'
         ? [cfg.bananaModel, ...BANANA_AUTO_ORDER.filter(m => m !== cfg.bananaModel)]
@@ -4306,7 +4732,7 @@ Return ONLY valid JSON:
       return { url: null, dataUrl: null, source: 'builtin', error: `Nano Banana failed (${lastErr})` };
     }
 
-    // 2. OpenAI DALL-E 3
+    // 2. OpenAI DALL-E 3 (BYO OpenAI Key)
     if (cfg.provider === 'openai' && cfg.apiKey) {
       try {
         const res = await fetch('https://api.openai.com/v1/images/generations', {
@@ -4333,7 +4759,30 @@ Return ONLY valid JSON:
       } catch (_) {}
     }
 
-    // 3. Pollinations.ai (verified HTTP 200 image/*)
+    // 3. Managed PromptClone Cloud AI (Cloudflare Worker proxy — zero API key needed by Host!)
+    if (isManagedCloudAI()) {
+      try {
+        const res = await fetch('/api/ai/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: fullPrompt,
+            rawPrompt: prompt,
+            roomCode: RoomSync.getRoomCode(),
+            passToken: getPassToken(),
+          }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (res.ok && (j.dataUrl || j.url)) {
+          return { url: j.url || null, dataUrl: j.dataUrl || null, source: 'banana', model: j.model || 'cloud', error: null };
+        }
+        if (res.status === 402 || res.status === 429) {
+          return { url: null, dataUrl: null, source: 'builtin', error: j.error || 'Party Pass limit reached' };
+        }
+      } catch (_) {}
+    }
+
+    // 4. Pollinations.ai (verified HTTP 200 image/*)
     if (cfg.pollinationsKey || cfg.liveImages) {
       try {
         const url = getLiveImageUrl(prompt, seed);
@@ -4352,13 +4801,14 @@ Return ONLY valid JSON:
       } catch (_) {}
     }
 
-    // 4. Built-in Instant AI Artist fallback
+    // 5. Built-in Instant AI Artist fallback
     return { url: null, dataUrl: null, source: 'builtin', error: null };
   }
 
   return {
     BANANA_MODELS,
     loadSettings, saveSettings, hasRealImageAI, getActiveImageLabel,
+    getPassToken, setPassToken, isManagedCloudAI, startCheckout,
     askJSON, gradeImagesWithVision, testBananaKey, getLiveImageUrl, generateImage,
   };
 })();
@@ -4394,10 +4844,23 @@ const Games = (() => {
   // GAME 1: PROMPT CLONE! (Reverse-Engineer the AI Image — 3 Min Challenge)
   // =========================================================================
   function createPromptClone(App) {
-    const allIdxs = GAME_DATA.promptClone.challenges.map((_, i) => i);
-    const freshIdxs = shuffle(allIdxs.filter(i => i >= 20));
-    const classicIdxs = shuffle(allIdxs.filter(i => i < 20));
-    let deck = [...freshIdxs, ...classicIdxs];
+    let activePack = 'holiday'; // 'holiday' | 'studio' | 'all'
+    function buildDeck(packKey) {
+      const list = GAME_DATA.promptClone.challenges;
+      const allIdxs = list.map((_, i) => i);
+      if (packKey === 'holiday') {
+        const hol = shuffle(allIdxs.filter(i => list[i].pack === 'holiday'));
+        return hol.length ? hol : shuffle(allIdxs);
+      }
+      if (packKey === 'studio') {
+        const stu = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday'));
+        return stu.length ? stu : shuffle(allIdxs);
+      }
+      const hol = shuffle(allIdxs.filter(i => list[i].pack === 'holiday'));
+      const rest = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday'));
+      return [...hol, ...rest];
+    }
+    let deck = buildDeck(activePack);
     let deckPos = 0;
     let idx = deck[deckPos];
     let phase = 'lobby'; // lobby | writing | collecting | pass_input | grading | results
@@ -4426,11 +4889,23 @@ const Games = (() => {
     function nextChallenge() {
       deckPos++;
       if (deckPos >= deck.length) {
-        deck = shuffle(GAME_DATA.promptClone.challenges.map((_, i) => i));
+        deck = buildDeck(activePack);
         deckPos = 0;
       }
       idx = deck[deckPos];
       target = GAME_DATA.promptClone.challenges[idx];
+    }
+
+    function setPack(packKey) {
+      activePack = packKey;
+      deck = buildDeck(packKey);
+      deckPos = 0;
+      idx = deck[deckPos];
+      target = GAME_DATA.promptClone.challenges[idx];
+      customTargetImg = null;
+      customTargetThumb = null;
+      customTargetUrl = null;
+      buildTarget();
     }
 
     function countdownMeta(sec, total) {
@@ -4509,7 +4984,7 @@ const Games = (() => {
         rk: i,
         id: r.player.id,
         n: String(r.player.name || 'Player').slice(0, 18),
-        av: r.player.avatar || '🦃',
+        av: r.player.avatar || '✨',
         p: String(r.prompt || '').slice(0, 180),
         s: r.score,
         pts: r.pointsAwarded,
@@ -4614,7 +5089,7 @@ const Games = (() => {
           id: msg.playerId,
           name: msg.playerName || 'Guest',
           ageGroup: msg.ageGroup || 'adult',
-          avatar: msg.avatar || '🦃',
+          avatar: msg.avatar || '✨',
           remote: true,
         });
       }
@@ -4626,6 +5101,10 @@ const Games = (() => {
     const lateGradingIds = new Set();
 
     function onPhoneAction(msg) {
+      if (msg.type === 'SYNC_REQ') {
+        if (phase === 'results' && gradedResults.length) broadcastResultsToPhones();
+        return;
+      }
       if (phase !== 'writing' && phase !== 'collecting' && phase !== 'grading' && phase !== 'results') return;
       if (msg.roundId && String(msg.roundId) !== String(roundId)) return;
       if (msg.action === 'CLONE_DRAFT' && msg.playerId && typeof msg.value === 'string') {
@@ -4636,7 +5115,7 @@ const Games = (() => {
         drafts[msg.playerId] = {
           text: clean,
           playerName: p ? p.name : (msg.playerName || 'Guest'),
-          avatar: p ? p.avatar : (msg.avatar || '🦃'),
+          avatar: p ? p.avatar : (msg.avatar || '✨'),
           ts: Date.now(),
         };
         if (phase === 'writing') render();
@@ -4649,7 +5128,7 @@ const Games = (() => {
         const subObj = {
           text: clean,
           playerName: p ? p.name : (msg.playerName || 'Guest'),
-          avatar: p ? p.avatar : (msg.avatar || '🦃'),
+          avatar: p ? p.avatar : (msg.avatar || '✨'),
           autoCollected: !!msg.autoCollected,
           ts: Date.now(),
         };
@@ -4801,7 +5280,7 @@ const Games = (() => {
       const p = players.find(x => x.id === pid) || {
         id: pid,
         name: sub.playerName || 'Player',
-        avatar: sub.avatar || '🦃',
+        avatar: sub.avatar || '✨',
       };
       const gen = AIArt.renderDataURL(sub.text, 440, 300);
       let aiImg = { url: null, dataUrl: null, source: 'builtin', error: null };
@@ -5126,21 +5605,35 @@ const Games = (() => {
       const aiImgLabel = LiveAI.getActiveImageLabel();
 
       if (phase === 'lobby') {
+        const holCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'holiday').length;
+        const stuCount = GAME_DATA.promptClone.challenges.length - holCount;
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
               <div>
-                <div class="row"><span class="tag tag-new">NEW · REVERSE PROMPT</span><span class="tag">${esc(target.difficulty)}</span></div>
-                <h2 style="margin-top:6px;">🔍 Prompt Clone!</h2>
-                <p class="muted small" style="margin:0;">Every player sees the target image right on their phone, writes a prompt to recreate it, then everyone gets the AI-generated results gallery on their own screen!</p>
+                <div class="row">
+                  <span class="tag tag-new">✨ PROMPTCLONE</span>
+                  <span class="tag tag-gold">${target.pack === 'holiday' ? '🎄 Holiday Pack' : '🎨 Studio Mix'}</span>
+                  <span class="tag">${esc(target.difficulty)}</span>
+                </div>
+                <h2 style="margin-top:6px;">🔍 PromptClone Challenge</h2>
+                <p class="muted small" style="margin:0;">Every guest sees the target picture right on their phone, writes a prompt in their own words, and everyone watches the AI-generated results gallery live!</p>
               </div>
               <button class="btn btn-sm" id="clone-next-scene">🎲 New Image</button>
             </div>
 
             <div class="card stack">
-              <div class="row-between">
-                <h3>Target Image: ${esc(target.title)}</h3>
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <div class="row" style="flex-wrap:wrap;gap:6px;">
+                  <strong class="xs muted">Art Pack:</strong>
+                  <button class="btn btn-sm ${activePack === 'holiday' ? 'btn-primary' : ''}" data-pack="holiday">🎄 Holiday &amp; Winter (${holCount})</button>
+                  <button class="btn btn-sm ${activePack === 'studio' ? 'btn-primary' : ''}" data-pack="studio">🎨 Studio Classics (${stuCount})</button>
+                  <button class="btn btn-sm ${activePack === 'all' ? 'btn-primary' : ''}" data-pack="all">✨ All ${GAME_DATA.promptClone.challenges.length}</button>
+                </div>
                 <span class="tag ${LiveAI.hasRealImageAI() ? 'tag-kid' : 'tag-gold'}">🤖 ${esc(aiImgLabel)}</span>
+              </div>
+              <div class="row-between">
+                <h3 style="margin:0;">Target Image: ${esc(target.title)}</h3>
               </div>
               <div class="art-frame">${targetImgHtml}</div>
               <div class="row-between">
@@ -5154,7 +5647,7 @@ const Games = (() => {
               </div>
               ${!LiveAI.hasRealImageAI() ? `
                 <div class="card-warm row-between" style="padding:10px 12px;">
-                  <span class="xs muted">✨ Want <strong>photorealistic AI images</strong> generated for every participant's prompt? Connect a free Gemini, OpenAI, or Pollinations key!</span>
+                  <span class="xs muted">✨ Want <strong>photorealistic AI images</strong> generated for every participant's prompt? Connect your Gemini Nano Banana key in Settings!</span>
                   <button class="btn btn-sm" id="clone-open-ai">⚙️ Connect AI</button>
                 </div>
               ` : ''}
@@ -5162,16 +5655,23 @@ const Games = (() => {
 
             <div class="card-warm stack-sm">
               <div class="row-between">
-                <strong class="small">Optional: Use Your Own AI Image / Photo</strong>
+                <strong class="small">📸 Custom Party Photo Mode (Upload Any Family / Pet / Event Photo!)</strong>
                 <input type="file" id="clone-upload" accept="image/*" style="max-width:220px;font-size:0.82rem;" />
               </div>
-              <input class="input" id="clone-custom-desc" placeholder="(Optional) Describe key elements in your uploaded image for AI grading..." value="${esc(customTargetDesc)}" />
+              <input class="input" id="clone-custom-desc" placeholder="(Optional) Describe key elements in your uploaded photo for AI grading..." value="${esc(customTargetDesc)}" />
             </div>
           </div>`;
 
         const aiBtn = document.getElementById('clone-open-ai');
         if (aiBtn) aiBtn.onclick = () => App.openSettingsModal && App.openSettingsModal();
 
+        root.querySelectorAll('[data-pack]').forEach(b => {
+          b.onclick = () => {
+            SoundFX.pop();
+            setPack(b.dataset.pack);
+            render();
+          };
+        });
         document.getElementById('clone-next-scene').onclick = () => {
           customTargetImg = null;
           customTargetThumb = null;
@@ -5366,7 +5866,8 @@ const Games = (() => {
                 <h2>🏆 Prompt Clone Results!</h2>
                 <p class="muted small" style="margin:0;">Original secret prompt: <strong>"${esc(customTargetImg ? (customTargetDesc || 'Custom Image') : target.secretPrompt)}"</strong></p>
               </div>
-              <div class="row">
+              <div class="row" style="flex-wrap:wrap;gap:6px;">
+                <button class="btn btn-sm" id="clone-share-recap">📸 Share Round Recap</button>
                 <button class="btn btn-sm" id="clone-resend">📱 Resend to Phones</button>
                 <button class="btn btn-primary" id="clone-play-again">Next Round →</button>
               </div>
@@ -5489,6 +5990,23 @@ const Games = (() => {
             </div>
           </div>`;
 
+        document.getElementById('clone-share-recap').onclick = async () => {
+          const btn = document.getElementById('clone-share-recap');
+          SoundFX.pop();
+          btn.textContent = '⏳ Creating Card…';
+          const w = gradedResults[0];
+          const wild = gradedResults.length > 1 ? gradedResults[gradedResults.length - 1] : null;
+          const targetSrc = customTargetImg || target.asset || targetArt?.dataUrl;
+          await App.shareRoundRecap({
+            title: customTargetImg ? 'Custom Party Photo' : target.title,
+            targetSrc,
+            winner: w ? { name: w.player.name, avatar: w.player.avatar, score: w.score, prompt: w.prompt, imgSrc: w.aiDataUrl || w.sharedUrl || w.aiUrl || w.dataUrl } : null,
+            wild: wild ? { name: wild.player.name, avatar: wild.player.avatar, score: wild.score, prompt: wild.prompt, imgSrc: wild.aiDataUrl || wild.sharedUrl || wild.aiUrl || wild.dataUrl, label: gradedResults.length > 2 ? '😂 WILDEST REMIX' : '🥈 RUNNER-UP' } : null,
+            totalPlayers: gradedResults.length,
+          });
+          btn.textContent = '✅ Recap Ready!';
+          setTimeout(() => { btn.textContent = '📸 Share Round Recap'; }, 2400);
+        };
         document.getElementById('clone-resend').onclick = () => {
           SoundFX.pop();
           broadcastPhoneState();
@@ -7315,55 +7833,250 @@ const App = (() => {
     },
   ];
 
+  function loadImgForCanvas(src) {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function drawCoverImg(ctx, img, x, y, w, h, radius = 16) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.clip();
+    if (img && img.width && img.height) {
+      const scale = Math.max(w / img.width, h / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    } else {
+      ctx.fillStyle = '#EFE4D2';
+      ctx.fillRect(x, y, w, h);
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(217, 155, 38, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.stroke();
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxW, lineH, maxLines = 3) {
+    const words = String(text || '').split(/\s+/);
+    let line = '';
+    let lines = 0;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? `${line} ${words[i]}` : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        lines++;
+        if (lines >= maxLines) {
+          ctx.fillText(line.slice(0, -1) + '…', x, y);
+          return y + lineH;
+        }
+        ctx.fillText(line, x, y);
+        line = words[i];
+        y += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, y);
+    return y + lineH;
+  }
+
+  // Generate a crisp 900x1350 viral Round Recap image (Target + Winner + Wildest Entry) for iMessage/IG/TikTok!
+  async function shareRoundRecap({ title, targetSrc, winner, wild, totalPlayers }) {
+    const W = 900, H = 1350;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+
+    // Warm dark festive card background
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#231812');
+    bg.addColorStop(1, '#140E0B');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Top brand header
+    ctx.fillStyle = '#F5C451';
+    ctx.font = '800 34px system-ui, -apple-system, sans-serif';
+    ctx.fillText('✨ PROMPTCLONE', 46, 72);
+    ctx.fillStyle = '#C9B8A8';
+    ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('promptclone.party', W - 46, 70);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#FFF7EC';
+    ctx.font = '800 32px Georgia, serif';
+    ctx.fillText(`🎯 ${title || 'Reverse-Prompt Showdown'} (${totalPlayers || 1} Players)`, 46, 122);
+
+    // Load images concurrently
+    const [tImg, wImg, xImg] = await Promise.all([
+      loadImgForCanvas(targetSrc),
+      loadImgForCanvas(winner?.imgSrc),
+      loadImgForCanvas(wild?.imgSrc),
+    ]);
+
+    // Original Target Image (top big panel)
+    drawCoverImg(ctx, tImg, 46, 146, W - 92, 390, 20);
+    ctx.fillStyle = 'rgba(20, 14, 11, 0.78)';
+    ctx.beginPath(); ctx.roundRect(62, 162, 230, 38, 19); ctx.fill();
+    ctx.fillStyle = '#FFE082';
+    ctx.font = '800 18px system-ui, sans-serif';
+    ctx.fillText('ORIGINAL PICTURE', 82, 187);
+
+    // Two side-by-side result panels (Winner vs Wildest/Runner-Up)
+    const colW = wild ? 392 : (W - 92);
+    const panelY = 564;
+    if (winner) {
+      ctx.fillStyle = '#2E2119';
+      ctx.beginPath(); ctx.roundRect(46, panelY, colW, 630, 20); ctx.fill();
+      ctx.strokeStyle = '#F5C451'; ctx.lineWidth = 3; ctx.stroke();
+
+      ctx.fillStyle = '#F5C451';
+      ctx.font = '800 22px system-ui, sans-serif';
+      ctx.fillText(`👑 #1 WINNER · ${winner.score}%`, 66, panelY + 40);
+      ctx.fillStyle = '#FFF7EC';
+      ctx.font = '700 24px system-ui, sans-serif';
+      ctx.fillText(`${winner.avatar || '✨'} ${String(winner.name || '').slice(0, 18)}`, 66, panelY + 74);
+
+      drawCoverImg(ctx, wImg, 66, panelY + 94, colW - 40, 290, 14);
+      ctx.fillStyle = '#E8D8C8';
+      ctx.font = 'italic 20px system-ui, sans-serif';
+      wrapCanvasText(ctx, `"${winner.prompt || ''}"`, 66, panelY + 420, colW - 40, 28, 6);
+    }
+
+    if (wild) {
+      const rx = 46 + colW + 24;
+      ctx.fillStyle = '#2E2119';
+      ctx.beginPath(); ctx.roundRect(rx, panelY, colW, 630, 20); ctx.fill();
+      ctx.strokeStyle = 'rgba(232, 130, 75, 0.65)'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = '#FF9F68';
+      ctx.font = '800 22px system-ui, sans-serif';
+      ctx.fillText(`${wild.label || '😂 WILDEST'} · ${wild.score}%`, rx + 20, panelY + 40);
+      ctx.fillStyle = '#FFF7EC';
+      ctx.font = '700 24px system-ui, sans-serif';
+      ctx.fillText(`${wild.avatar || '✨'} ${String(wild.name || '').slice(0, 18)}`, rx + 20, panelY + 74);
+
+      drawCoverImg(ctx, xImg, rx + 20, panelY + 94, colW - 40, 290, 14);
+      ctx.fillStyle = '#E8D8C8';
+      ctx.font = 'italic 20px system-ui, sans-serif';
+      wrapCanvasText(ctx, `"${wild.prompt || ''}"`, rx + 20, panelY + 420, colW - 40, 28, 6);
+    }
+
+    // Footer viral watermark CTA
+    ctx.fillStyle = '#C85525';
+    ctx.beginPath(); ctx.roundRect(46, H - 122, W - 92, 82, 18); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 26px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🎉 Play Free at promptclone.party — Zero App Download!', W / 2, H - 72);
+    ctx.textAlign = 'left';
+
+    const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+    if (!blob) return;
+    const file = new File([blob], `promptclone-recap-${Date.now()}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: `PromptClone Recap — ${title}`,
+          text: `We played PromptClone! ${winner ? `${winner.name} won with ${winner.score}% Match!` : ''} Play free at promptclone.party`,
+          files: [file],
+        });
+        return;
+      } catch (_) {}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `promptclone-recap.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function submitWaitlistEmail(email, name = '') {
+    const clean = String(email || '').trim();
+    if (!clean || !clean.includes('@')) return { ok: false, msg: 'Please enter a valid email address.' };
+    try {
+      const saved = JSON.parse(localStorage.getItem('pc26_waitlist') || '[]');
+      saved.push({ email: clean, name, ts: Date.now() });
+      localStorage.setItem('pc26_waitlist', JSON.stringify(saved));
+    } catch (_) {}
+    // Relay to Host laptop over RoomSync so tomorrow's GitHub Pages Host captures every client party lead too!
+    try {
+      if (typeof RoomSync !== 'undefined' && RoomSync.getRoomCode && RoomSync.getRoomCode()) {
+        RoomSync.send({ type: 'WAITLIST_LEAD', email: clean, name });
+      }
+    } catch (_) {}
+    // Also send to Cloudflare Worker /api/waitlist if hosted on custom Worker backend!
+    try {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: clean, name, source: window.location.hostname, roomCode: RoomSync.getRoomCode() }),
+      });
+      if (res.ok) return { ok: true, msg: '✅ You\'re on the list! We\'ll send your Holiday Host Pass link.' };
+    } catch (_) {}
+    return { ok: true, msg: '✅ You\'re on the list! Bookmark promptclone.party for your holiday party!' };
+  }
+
   function renderHub() {
     const root = getStage();
     const sorted = [...players].sort((a, b) => b.score - a.score);
     const remoteCount = players.filter(p => p.remote).length;
+    const heroGame = GAMES_META[0];
+    const bonusGames = GAMES_META.slice(1);
     root.innerHTML = `
       <div class="stack fade-in">
-        <div class="hub-header">
-          <div>
-            <h1>Thanksgiving AI Game Night</h1>
-            <p class="hub-sub">Six interactive table games for <strong>2–12+ players</strong> (kids & adults). Play on one shared device or have everyone join on their own phone by scanning the QR barcode.</p>
+        <div class="card-warm stack" style="border:2px solid var(--gold);padding:20px;">
+          <div class="row-between" style="flex-wrap:wrap;gap:12px;">
+            <div class="stack-sm" style="max-width:600px;">
+              <div class="row" style="flex-wrap:wrap;gap:6px;">
+                <span class="tag tag-new">🎄 HOLIDAY &amp; PARTY EDITION</span>
+                <span class="tag tag-gold">✨ 40 Studio Artworks + Custom Photo Mode</span>
+              </div>
+              <h1 style="margin:2px 0 0;">PromptClone — The AI Reverse-Prompt Party Game</h1>
+              <p class="hub-sub" style="margin:0;">Everyone scans the QR code on their phone (zero app download!), studies the same artwork, and races to describe it in their own words. AI regenerates every guest's picture and crowns the closest match!</p>
+            </div>
+            <div class="stack-sm" style="min-width:210px;">
+              <button class="btn btn-primary btn-lg" data-open="promptClone">🚀 Play PromptClone →</button>
+              <div class="row" style="gap:6px;">
+                <button class="btn btn-sm" style="flex:1;" id="hub-open-qr">📱 Show QR Code</button>
+                <button class="btn btn-sm" style="flex:1;" id="hub-open-guide">📖 How to Play</button>
+              </div>
+            </div>
           </div>
-          <div class="row">
-            <button class="btn" id="hub-open-guide">📖 How to Play</button>
-            <button class="btn btn-primary" id="hub-open-qr">📱 Scan QR to Join</button>
+          <div class="grid-3">
+            <div class="card" style="padding:11px;">
+              <strong class="small">👥 2 to 20+ Players</strong>
+              <p class="xs muted" style="margin:3px 0 0;">Built for holiday parties, client mixers, offices &amp; families. Zero app install or login for guests!</p>
+            </div>
+            <div class="card" style="padding:11px;">
+              <strong class="small">📺 Step 1: Put on TV / Laptop</strong>
+              <p class="xs muted" style="margin:3px 0 0;">Open this Host screen on a TV or laptop with sound on for countdown warnings &amp; voice callouts.</p>
+            </div>
+            <div class="card" style="padding:11px;">
+              <strong class="small">📱 Step 2: Guests Scan QR</strong>
+              <p class="xs muted" style="margin:3px 0 0;">Guests point their phone camera at the QR code, enter their name, and play live in 4 seconds!</p>
+            </div>
           </div>
         </div>
 
-        <details class="card-warm" open>
-          <summary style="cursor:pointer;font-weight:800;font-size:0.98rem;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span>📋 Quick Start: How Many Can Play &amp; How to Join (30-Second Setup)</span>
-            <span class="xs muted">Tap to hide/show</span>
-          </summary>
-          <div class="stack-sm" style="margin-top:12px;">
-            <div class="grid-3">
-              <div class="card" style="padding:12px;">
-                <strong class="small">👥 2 to 12+ Players</strong>
-                <p class="xs muted" style="margin:4px 0 0;">Built for kids (6+) and adults together. Best with <strong>3–8 players</strong>; for bigger tables (9+), pair <strong>1 Kid + 1 Adult</strong> on the same team!</p>
-              </div>
-              <div class="card" style="padding:12px;">
-                <strong class="small">📺 Step 1: Pick 1 Host Screen</strong>
-                <p class="xs muted" style="margin:4px 0 0;">Keep this page open on one phone, iPad, laptop, or TV that everyone can see. Turn up volume for the AI Voice Host &amp; sound effects.</p>
-              </div>
-              <div class="card" style="padding:12px;">
-                <strong class="small">📱 Step 2: Scan QR (or Pass 1 Phone)</strong>
-                <p class="xs muted" style="margin:4px 0 0;">Tap <strong>📱 QR</strong> above. Guests point their phone's <strong>Camera app</strong> at the QR barcode, tap the link, and enter their name. No app or login needed!</p>
-              </div>
-            </div>
-            <div class="row-between">
-              <span class="xs muted">💡 <strong>No extra phones?</strong> Just add names below and play 100% Pass-and-Play on this single screen.</span>
-              <button class="btn btn-sm" id="qs-full-guide">📖 Full Rules &amp; Setup Guide</button>
-            </div>
-          </div>
-        </details>
-
         <div class="card stack-sm">
           <div class="row-between">
-            <h3>👨‍👩‍👧‍👦 Players at the Table (${players.length}${remoteCount ? ` · ${remoteCount} on 📱` : ''})</h3>
+            <h3>🎉 Players in Room (${players.length}${remoteCount ? ` · ${remoteCount} on 📱` : ''})</h3>
             <div class="row">
-              ${sorted[0]?.score > 0 ? `<button class="btn btn-sm" id="hub-reset-scores" style="color:var(--cranberry);border-color:var(--cranberry);">🔒 Reset Scores</button>` : `<span class="xs muted">Replace demo names or let guests scan QR to auto-add!</span>`}
+              ${sorted[0]?.score > 0 ? `<button class="btn btn-sm" id="hub-reset-scores" style="color:var(--cranberry);border-color:var(--cranberry);">🔒 Reset Scores</button>` : `<span class="xs muted">Guests appear here automatically as they scan the QR!</span>`}
             </div>
           </div>
           <div class="roster-bar">
@@ -7379,7 +8092,7 @@ const App = (() => {
             `).join('')}
           </div>
           <form class="row" id="add-player-form" style="margin-top:4px;">
-            <input class="input" id="new-p-name" placeholder="Add player name (e.g. Grandma, Sam)..." style="flex:1;min-width:170px;" maxlength="18" />
+            <input class="input" id="new-p-name" placeholder="Add pass-and-play guest name..." style="flex:1;min-width:170px;" maxlength="18" />
             <select class="select" id="new-p-age" style="width:auto;min-width:110px;">
               <option value="kid">🧒 Kid</option>
               <option value="teen">🧑 Teen</option>
@@ -7389,29 +8102,10 @@ const App = (() => {
           </form>
         </div>
 
-        <div class="game-grid">
-          ${GAMES_META.map(g => `
-            <button class="game-card" data-open="${g.key}">
-              <div class="stack-sm">
-                <div class="game-card-top">
-                  <div class="game-icon">${g.icon}</div>
-                  <span class="tag ${g.tagClass}">${g.tag}</span>
-                </div>
-                <h3 style="font-family:var(--font-display);font-size:1.25rem;margin-top:4px;">${g.title}</h3>
-                <p class="small muted" style="margin:0;">${g.desc}</p>
-              </div>
-              <div class="row-between" style="margin-top:6px;">
-                <span class="xs muted">👥 ${g.meta}</span>
-                <strong style="color:var(--pumpkin);font-size:0.9rem;">Play →</strong>
-              </div>
-            </button>
-          `).join('')}
-        </div>
-
         ${sorted[0]?.score > 0 ? `
           <div class="card-warm row-between">
             <div>
-              <strong>👑 Current Thanksgiving Leader: ${sorted[0].avatar} ${esc(sorted[0].name)}</strong>
+              <strong>👑 Current Party Leader: ${sorted[0].avatar} ${esc(sorted[0].name)}</strong>
               <span class="muted small"> with ${sorted[0].score} pts</span>
             </div>
             <div class="row">
@@ -7420,11 +8114,35 @@ const App = (() => {
             </div>
           </div>
         ` : ''}
+
+        <details class="card" id="bonus-games-drawer">
+          <summary style="cursor:pointer;font-weight:800;font-size:0.95rem;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span>🎮 Bonus Party Arcade (5 Extra Mini-Games)</span>
+            <span class="xs muted">Tap to expand ▾</span>
+          </summary>
+          <div class="game-grid" style="margin-top:12px;">
+            ${[heroGame, ...bonusGames].map(g => `
+              <button class="game-card" data-open="${g.key}">
+                <div class="stack-sm">
+                  <div class="game-card-top">
+                    <div class="game-icon">${g.icon}</div>
+                    <span class="tag ${g.tagClass}">${g.tag}</span>
+                  </div>
+                  <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-top:4px;">${g.title}</h3>
+                  <p class="small muted" style="margin:0;">${g.desc}</p>
+                </div>
+                <div class="row-between" style="margin-top:6px;">
+                  <span class="xs muted">👥 ${g.meta}</span>
+                  <strong style="color:var(--pumpkin);font-size:0.9rem;">Play →</strong>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </details>
       </div>`;
 
     document.getElementById('hub-open-qr').onclick = openQRModal;
     document.getElementById('hub-open-guide').onclick = openGuideModal;
-    document.getElementById('qs-full-guide').onclick = openGuideModal;
     const lb = document.getElementById('hub-view-lb');
     if (lb) lb.onclick = openLeaderboardModal;
     const doHubReset = () => {
@@ -7727,7 +8445,7 @@ const App = (() => {
         onSuccess();
       } else {
         SoundFX.wrong();
-        err.textContent = '❌ Wrong passcode — nice try! 🦃';
+        err.textContent = '❌ Wrong passcode — nice try! 🔒';
         inp.value = '';
         inp.focus();
       }
@@ -8171,7 +8889,7 @@ const App = (() => {
         rank: r.rk,
         playerId: r.id,
         playerName: r.n,
-        avatar: r.av || '🦃',
+        avatar: r.av || '✨',
         prompt: r.p || '',
         score: r.s,
         pointsAwarded: r.pts,
@@ -8320,7 +9038,7 @@ const App = (() => {
           </div>
           <div class="clone-card-body">
             <div class="row-between">
-              <strong>${rankIdx === 0 ? '👑 ' : `#${rankIdx + 1} `}${r.avatar || '🦃'} ${esc(r.playerName)} ${isMe ? '<span class="tag tag-new">YOU</span>' : ''}</strong>
+              <strong>${rankIdx === 0 ? '👑 ' : `#${rankIdx + 1} `}${r.avatar || '✨'} ${esc(r.playerName)} ${isMe ? '<span class="tag tag-new">YOU</span>' : ''}</strong>
               <span class="mono" style="font-weight:800;font-size:1.1rem;color:${r.score >= 70 ? 'var(--sage)' : 'var(--pumpkin)'};">${r.score}% Match</span>
             </div>
             <div class="meter-track"><div class="meter-fill" style="width:${r.score}%;background:${r.score >= 75 ? 'var(--sage)' : r.score >= 50 ? 'var(--gold)' : 'var(--cranberry)'};"></div></div>
@@ -8442,17 +9160,20 @@ const App = (() => {
         app.innerHTML = `
           <div class="controller-shell stack fade-in">
             <div class="center stack-sm" style="margin-top:12px;">
-              <div style="font-size:3rem;">🦃📱</div>
-              <h1>Join the Table!</h1>
-              <span class="tag tag-gold mono">ROOM CODE: ${esc(roomCode)}</span>
+              <div style="font-size:2.8rem;">✨🎨</div>
+              <h1 style="margin:0;">Join PromptClone!</h1>
+              <div class="row" style="justify-content:center;gap:6px;">
+                <span class="tag tag-gold mono">ROOM ${esc(roomCode)}</span>
+                <span class="tag">promptclone.party</span>
+              </div>
             </div>
             <form class="card stack" id="join-form">
               <div class="stack-sm">
                 <label class="small"><strong>Your Name</strong></label>
-                <input class="input" id="j-name" placeholder="e.g. Aunt Clara, Leo..." required maxlength="18" />
+                <input class="input" id="j-name" placeholder="e.g. Sarah, Alex..." required maxlength="18" />
               </div>
               <div class="stack-sm">
-                <label class="small"><strong>Age Group (for fair trivia!)</strong></label>
+                <label class="small"><strong>Age Group</strong></label>
                 <select class="select" id="j-age">
                   <option value="kid">🧒 Kid</option>
                   <option value="teen">🧑 Teen</option>
@@ -8465,7 +9186,7 @@ const App = (() => {
                   ${GAME_DATA.avatars.map((av, i) => `<button type="button" class="btn btn-sm ${i === 0 ? 'btn-primary' : ''}" data-av="${av}" style="font-size:1.3rem;">${av}</button>`).join('')}
                 </div>
               </div>
-              <button type="submit" class="btn btn-primary btn-lg">🚀 Join Game Night!</button>
+              <button type="submit" class="btn btn-primary btn-lg">🚀 Join the Party!</button>
             </form>
           </div>`;
 
@@ -8668,12 +9389,26 @@ const App = (() => {
         const myStandingSummary = myItem ? formatStandingText(myItem, myItem.rank, items, expectedTotal) : '';
         const myMath = myItem ? formatScoreMathLines(myItem, myItem.rank) : null;
         const wa = payload.winnerAnalysis || winnerAnalysisByRound[payload.roundId] || null;
+        const hostCtaCard = `
+          <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
+            <strong class="small">🎄 Want to Host PromptClone at Your Christmas or Office Party?</strong>
+            <p class="xs muted" style="margin:0;">Zero app download — guests join in 4 seconds via QR! Drop your email for a free early-access Host Pass link when public launch opens next week:</p>
+            <form class="row" id="p-waitlist-form" style="gap:6px;">
+              <input type="email" class="input" id="p-waitlist-email" placeholder="you@email.com" style="flex:1;min-width:160px;padding:8px 10px;font-size:0.86rem;" required />
+              <button type="submit" class="btn btn-primary btn-sm">📩 Get Host Link</button>
+            </form>
+            <div class="row-between" style="gap:6px;">
+              <span class="xs muted" id="p-waitlist-msg">Bookmark <strong>promptclone.party</strong></span>
+              <button type="button" class="btn btn-sm" id="p-share-app">🔗 Share Game Link</button>
+            </div>
+          </div>`;
         body = `
           <div class="stack fade-in">
             ${winner ? `
               <div class="card center stack-sm" style="border:2px solid var(--gold);">
                 <div style="font-size:2.1rem;">👑🏆</div>
-                <h2 style="margin:0;">Winner: ${winner.avatar || '🦃'} ${esc(winner.playerName)} (${winner.score}% Match!)</h2>
+                <h2 style="margin:0;">Winner: ${winner.avatar || '✨'} ${esc(winner.playerName)} (${winner.score}% Match!)</h2>
+                <button class="btn btn-primary btn-sm" id="p-share-recap" style="width:100%;">📸 Download / Share Round Recap Card</button>
                 ${wa ? `
                   <div class="winner-why-box" style="width:100%;">
                     <div class="why-title">🏅 Why ${esc(winner.playerName)} Got the Highest Score</div>
@@ -8736,6 +9471,8 @@ const App = (() => {
                 : `<div class="card center small muted">Loading everyone's AI creations... Tap 🔄 Sync above if needed!</div>`}
               ${expectedTotal > items.length ? `<div class="card-warm center xs muted">⏳ Syncing remaining participants (${items.length}/${expectedTotal})…</div>` : ''}
             </div>
+
+            ${hostCtaCard}
           </div>`;
       } else if (game === 'spotTheBot' && phase === 'submit') {
         body = botAlready ? `
@@ -8785,10 +9522,10 @@ const App = (() => {
         const isMe = payload.holderId === me.id;
         body = `
           <div class="card center stack">
-            <div style="font-size:3rem;">🦃💣</div>
+            <div style="font-size:3rem;">💣✨</div>
             <h3>${isMe ? 'YOU HAVE THE BOMB!' : `${esc(payload.holderName || 'Someone')} has the bomb!`}</h3>
             ${payload.word ? `<div class="twist-word-big">"${esc(payload.word)}"</div>` : ''}
-            <button class="btn btn-danger btn-xl" id="p-pass-bomb">👋 PASS THE TURKEY!</button>
+            <button class="btn btn-danger btn-xl" id="p-pass-bomb">👋 PASS THE BOMB!</button>
           </div>`;
       } else if (game === 'feastShowdown' && phase === 'pitch') {
         body = `
@@ -8802,10 +9539,23 @@ const App = (() => {
           </div>`;
       } else {
         body = `
-          <div class="card center stack" style="padding:36px 18px;">
-            <div style="font-size:3rem;">${me.avatar}</div>
-            <h2>You're Connected!</h2>
-            <p class="small muted" style="margin:0;">Look at the main screen—your phone controller will update automatically as soon as the Host starts a game!</p>
+          <div class="stack">
+            <div class="card center stack" style="padding:32px 18px;">
+              <div style="font-size:3rem;">${me.avatar}</div>
+              <h2 style="margin:0;">You're Connected!</h2>
+              <p class="small muted" style="margin:0;">Look at the main screen—your phone controller will update automatically as soon as the Host starts the round!</p>
+            </div>
+            <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
+              <strong class="small">🎄 Love PromptClone? Host It at Your Holiday or Office Party!</strong>
+              <form class="row" id="p-waitlist-form" style="gap:6px;">
+                <input type="email" class="input" id="p-waitlist-email" placeholder="Enter email for early-access Host Pass..." style="flex:1;min-width:155px;padding:8px 10px;font-size:0.85rem;" required />
+                <button type="submit" class="btn btn-primary btn-sm">📩 Notify Me</button>
+              </form>
+              <div class="row-between" style="gap:6px;">
+                <span class="xs muted" id="p-waitlist-msg"><strong>promptclone.party</strong></span>
+                <button type="button" class="btn btn-sm" id="p-share-app">🔗 Share Link</button>
+              </div>
+            </div>
           </div>`;
       }
 
@@ -8822,7 +9572,69 @@ const App = (() => {
         </div>`;
 
       const syncBtn = document.getElementById('p-sync-btn');
-      if (syncBtn) syncBtn.onclick = () => { SoundFX.pop(); RoomSync.pollNow(true); };
+      if (syncBtn) syncBtn.onclick = () => {
+        SoundFX.pop();
+        RoomSync.pollNow(true);
+        setTimeout(() => RoomSync.send({ type: 'SYNC_REQ', playerId: me?.id || '' }), 450);
+      };
+
+      const pShareRecap = document.getElementById('p-share-recap');
+      if (pShareRecap && game === 'promptClone' && phase === 'results') {
+        pShareRecap.onclick = async () => {
+          SoundFX.pop();
+          pShareRecap.textContent = '⏳ Creating Recap Card…';
+          const items = cloneResultItems;
+          const w = items[0] || null;
+          const wild = items.length > 1 ? items[items.length - 1] : null;
+          const targetKey = payload.roundId ? `target_${payload.roundId}` : '';
+          const ch = GAME_DATA.promptClone.challenges.find(c => (payload.challengeId && c.id === payload.challengeId) || (payload.title && c.title === payload.title));
+          const targetSrc = (targetKey && receivedImages[targetKey]) || payload.asset || ch?.asset || cachedTargetDataUrl;
+          await shareRoundRecap({
+            title: payload.title || 'PromptClone Showdown',
+            targetSrc,
+            winner: w ? { name: w.playerName, avatar: w.avatar, score: w.score, prompt: w.prompt, imgSrc: (w.imgKey && receivedImages[w.imgKey]) || w.imgUrl || getLocalArt(w.prompt) } : null,
+            wild: wild ? { name: wild.playerName, avatar: wild.avatar, score: wild.score, prompt: wild.prompt, imgSrc: (wild.imgKey && receivedImages[wild.imgKey]) || wild.imgUrl || getLocalArt(wild.prompt), label: items.length > 2 ? '😂 WILDEST REMIX' : '🥈 RUNNER-UP' } : null,
+            totalPlayers: Math.max(items.length, Number(payload.totalResults) || 0),
+          });
+          pShareRecap.textContent = '✅ Recap Ready!';
+          setTimeout(() => { pShareRecap.textContent = '📸 Download / Share Round Recap Card'; }, 2400);
+        };
+      }
+      const pWlForm = document.getElementById('p-waitlist-form');
+      if (pWlForm) {
+        pWlForm.onsubmit = async (e) => {
+          e.preventDefault();
+          const emailIn = document.getElementById('p-waitlist-email');
+          const msgEl = document.getElementById('p-waitlist-msg');
+          const res = await submitWaitlistEmail(emailIn?.value, me?.name || '');
+          SoundFX.ding();
+          if (msgEl) {
+            msgEl.style.color = res.ok ? 'var(--sage)' : 'var(--cranberry)';
+            msgEl.textContent = res.msg;
+          }
+          if (res.ok && emailIn) emailIn.value = '';
+        };
+      }
+      const pShareApp = document.getElementById('p-share-app');
+      if (pShareApp) {
+        pShareApp.onclick = async () => {
+          SoundFX.pop();
+          const shareUrl = window.location.origin + window.location.pathname;
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: 'PromptClone — AI Reverse-Prompt Party Game',
+                text: 'We just played PromptClone! Everyone scans a QR code and races to reverse-prompt AI pictures — hilarious for Christmas & office parties!',
+                url: shareUrl,
+              });
+              return;
+            } catch (_) {}
+          }
+          try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
+          pShareApp.textContent = '✅ Link Copied!';
+          setTimeout(() => { pShareApp.textContent = '🔗 Share Link'; }, 2200);
+        };
+      }
 
       if (game === 'promptClone' && phase === 'writing') syncPhoneCountdown(payload);
       else stopPhoneCountdown();
@@ -8994,6 +9806,22 @@ const App = (() => {
         else if (currentGame && currentGame.render) currentGame.render();
         // Live-refresh QR modal if currently open so Host sees guests pop in immediately
         if (document.getElementById('qr-copy')) openQRModal();
+      } else if (msg.type === 'SYNC_REQ') {
+        if (!joinSyncTimer) {
+          joinSyncTimer = setTimeout(() => {
+            joinSyncTimer = null;
+            broadcastHostState(lastHostBroadcast.game, lastHostBroadcast.phase, lastHostBroadcast.payload);
+            if (currentGame && currentGame.onPhoneAction) currentGame.onPhoneAction(msg);
+          }, 180);
+        }
+      } else if (msg.type === 'WAITLIST_LEAD' && msg.email) {
+        try {
+          const leads = JSON.parse(localStorage.getItem('pc26_host_leads') || '[]');
+          if (!leads.some(l => l.email === msg.email)) {
+            leads.push({ email: msg.email, name: msg.name || '', ts: Date.now() });
+            localStorage.setItem('pc26_host_leads', JSON.stringify(leads));
+          }
+        } catch (_) {}
       } else if (msg.type === 'ACTION' && currentGame && currentGame.onPhoneAction) {
         currentGame.onPhoneAction(msg);
       }
@@ -9004,9 +9832,10 @@ const App = (() => {
     app.innerHTML = `
       <div class="app-shell">
         <header class="topbar">
-          <button class="brand-btn" id="btn-home" title="All Games">
-            <span style="font-size:1.35rem;">🦃</span>
-            <span class="brand-title">Feast Night AI</span>
+          <button class="brand-btn" id="btn-home" title="PromptClone Home">
+            <span style="font-size:1.35rem;">✨</span>
+            <span class="brand-title">PromptClone</span>
+            <span class="tag tag-gold" style="font-size:0.72rem;padding:2px 7px;margin-left:2px;">promptclone.party</span>
           </button>
           <div class="topbar-actions">
             <button class="icon-pill qr-pill" id="btn-qr">📱 QR · ${esc(code)}</button>
@@ -9052,6 +9881,7 @@ const App = (() => {
   const publicApi = {
     getPlayers, addPlayer, removePlayer, addScore,
     getStage, broadcastHostState, openQRModal, openGuideModal, openSettingsModal, openGame,
+    shareRoundRecap,
   };
 
   if (typeof document !== 'undefined') {
