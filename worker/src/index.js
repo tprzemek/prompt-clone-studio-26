@@ -211,23 +211,33 @@ async function callGeminiVisionGrade(apiKey, body) {
   };
   const imgA = splitB64(targetDataUrl);
   const imgB = splitB64(playerDataUrl);
-  if (!imgA || !imgB) return null;
+  if (!imgA || !imgB) return { error: 'Invalid image data URL' };
 
   const rubricText = rubric
     ? `\nOFFICIAL GROUND-TRUTH VISUAL REFERENCE KEY FOR IMAGE 1:\n- Subject (30 pts): ${rubric.subject}\n- Setting (20 pts): ${rubric.setting}\n- Props (20 pts): ${rubric.props}\n- Style (15 pts): ${rubric.style}\n- Palette & Layout (15 pts): ${rubric.palette}\n`
     : `\nReference description of Image 1: "${refPrompt || ''}"\n`;
 
-  for (const model of ['gemini-2.5-flash', 'gemini-2.5-flash-lite']) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              {
-                text: `You are a strict, fair, highly quantified visual art judge for a competitive PromptClone game.
+  const models = [
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-3-flash-preview',
+    'gemini-3.1-flash-lite-preview',
+    'gemini-2.0-flash',
+  ];
+  let lastErr = 'No Vision model responded';
+
+  for (const model of models) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                {
+                  text: `You are a strict, fair, highly quantified visual art judge for a competitive PromptClone game.
 Image 1 is the ORIGINAL target artwork. Image 2 was AI-generated from ${playerName || 'Player'}'s prompt: "${playerPrompt || ''}".${rubricText}
 Grade Image 2 against Image 1 strictly and objectively across these 5 quantified axes (use exact discriminating integers across the full range — NEVER default to 70 or cluster scores!):
 - subject (0-30): exact species/character, pose, expression, count (wrong main subject = 0-8)
@@ -237,50 +247,60 @@ Grade Image 2 against Image 1 strictly and objectively across these 5 quantified
 - composition (0-15): color palette, lighting temperature, camera angle, framing
 Return ONLY valid JSON:
 {"subject": int, "setting": int, "props": int, "style": int, "composition": int, "notes": {"subject": "4-9 word reason", "setting": "4-9 word reason", "props": "4-9 word reason", "style": "4-9 word reason", "composition": "4-9 word reason"}, "comment": "2-3 concrete sentences: praise the strongest specific visual matches and explain the exact missing/different details that cost points."}`,
-              },
-              { inlineData: imgA },
-              { inlineData: imgB },
-            ],
-          }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.3 },
-        }),
+                },
+                { inlineData: imgA },
+                { inlineData: imgB },
+              ],
+            }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.3 },
+          }),
+        }
+      );
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        lastErr = `${model} HTTP ${res.status}: ${errBody.slice(0, 140)}`;
+        continue;
       }
-    );
-    if (!res.ok) continue;
-    const data = await res.json();
-    const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const txt = rawTxt.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-    if (!txt) continue;
-    const j = JSON.parse(txt);
-    const clamp = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
-    const sub = clamp(j.subject, 30);
-    const set = clamp(j.setting, 20);
-    const prp = clamp(j.props, 20);
-    const sty = clamp(j.style, 15);
-    const cmp = clamp(j.composition, 15);
-    const total = Math.max(5, Math.min(99, sub + set + prp + sty + cmp));
-    const notes = j.notes && typeof j.notes === 'object' ? j.notes : {};
-    return {
-      score: total,
-      visionScore: total,
-      axes: [
-        { k: 'Subject', s: sub, m: 30, n: String(notes.subject || '').slice(0, 72) },
-        { k: 'Setting', s: set, m: 20, n: String(notes.setting || '').slice(0, 72) },
-        { k: 'Props', s: prp, m: 20, n: String(notes.props || '').slice(0, 72) },
-        { k: 'Style', s: sty, m: 15, n: String(notes.style || '').slice(0, 72) },
-        { k: 'Palette', s: cmp, m: 15, n: String(notes.composition || '').slice(0, 72) },
-      ],
-      breakdown: [
-        { label: `Subject ${sub}/30`, hit: sub >= 23, partial: sub >= 14 && sub < 23 },
-        { label: `Setting ${set}/20`, hit: set >= 15, partial: set >= 9 && set < 15 },
-        { label: `Props ${prp}/20`, hit: prp >= 15, partial: prp >= 9 && prp < 15 },
-        { label: `Style ${sty}/15`, hit: sty >= 11, partial: sty >= 6 && sty < 11 },
-        { label: `Palette ${cmp}/15`, hit: cmp >= 11, partial: cmp >= 6 && cmp < 11 },
-      ],
-      comment: j.comment || '',
-    };
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const textPart = parts.filter(p => !p.thought && typeof p.text === 'string').pop() || parts[0];
+      const rawTxt = textPart?.text || '';
+      const txt = rawTxt.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+      if (!txt) { lastErr = `${model}: empty text`; continue; }
+      const j = JSON.parse(txt);
+      const clamp = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+      const sub = clamp(j.subject, 30);
+      const set = clamp(j.setting, 20);
+      const prp = clamp(j.props, 20);
+      const sty = clamp(j.style, 15);
+      const cmp = clamp(j.composition, 15);
+      const total = Math.max(5, Math.min(99, sub + set + prp + sty + cmp));
+      const notes = j.notes && typeof j.notes === 'object' ? j.notes : {};
+      return {
+        score: total,
+        visionScore: total,
+        model,
+        axes: [
+          { k: 'Subject', s: sub, m: 30, n: String(notes.subject || '').slice(0, 72) },
+          { k: 'Setting', s: set, m: 20, n: String(notes.setting || '').slice(0, 72) },
+          { k: 'Props', s: prp, m: 20, n: String(notes.props || '').slice(0, 72) },
+          { k: 'Style', s: sty, m: 15, n: String(notes.style || '').slice(0, 72) },
+          { k: 'Palette', s: cmp, m: 15, n: String(notes.composition || '').slice(0, 72) },
+        ],
+        breakdown: [
+          { label: `Subject ${sub}/30`, hit: sub >= 23, partial: sub >= 14 && sub < 23 },
+          { label: `Setting ${set}/20`, hit: set >= 15, partial: set >= 9 && set < 15 },
+          { label: `Props ${prp}/20`, hit: prp >= 15, partial: prp >= 9 && prp < 15 },
+          { label: `Style ${sty}/15`, hit: sty >= 11, partial: sty >= 6 && sty < 11 },
+          { label: `Palette ${cmp}/15`, hit: cmp >= 11, partial: cmp >= 6 && cmp < 11 },
+        ],
+        comment: j.comment || '',
+      };
+    } catch (e) {
+      lastErr = `${model}: ${e.message || 'parse error'}`;
+    }
   }
-  return null;
+  return { error: lastErr };
 }
 
 // ---- Hibernatable WebSocket Room Hub Durable Object ----
@@ -435,7 +455,7 @@ export default {
       if (!env.GEMINI_API_KEY) return json({ error: 'Managed AI not configured' }, 503);
       const body = await request.json().catch(() => ({}));
       const graded = await callGeminiVisionGrade(env.GEMINI_API_KEY, body);
-      if (!graded) return json({ error: 'Vision grading unavailable' }, 502);
+      if (!graded || graded.error) return json({ error: 'Vision grading unavailable', detail: graded?.error || 'unknown' }, 502);
       return json(graded);
     }
 
