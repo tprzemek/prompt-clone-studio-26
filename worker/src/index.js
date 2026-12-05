@@ -1,29 +1,59 @@
 // PromptClone Production Backend — Cloudflare Workers + Durable Objects + R2 + KV + Stripe Checkout
 // Zero external npm dependencies (100% Web Standards APIs).
 
+// Single source of truth for pricing — the Pass modal renders these via /api/info.
+// COGS reference: gemini-3.1-flash-image @1K ≈ $0.067/img + vision grade ≈ $0.003 → ~$0.07/credit.
 const PASS_TIERS = {
   night: {
     name: 'PromptClone Party Night Pass',
-    description: '100 AI image generations + 5-axis Vision judging for tonight (48h access)',
-    amountCents: 799,
-    credits: 100,
+    description: '80 AI image generations + 5-axis Vision judging for tonight (48h access)',
+    amountCents: 1299,
+    credits: 80,
     ttlSeconds: 48 * 3600,
+    badge: '🎉 TONIGHT',
+    title: 'Party Night Pass',
+    sub: 'One-time · 48 hours',
+    perks: ['80 live AI images (~8 rounds for 10 guests)', '5-axis AI Vision judging + recap cards', 'Up to 20 guests on phones via QR'],
+    featured: false,
   },
   season: {
     name: 'PromptClone Holiday Season Pass',
     description: '250 AI image generations + 5-axis Vision judging for all holiday parties (90d access)',
-    amountCents: 1499,
+    amountCents: 2999,
     credits: 250,
     ttlSeconds: 90 * 24 * 3600,
+    badge: '⭐ BEST VALUE',
+    title: 'Holiday Season Pass',
+    sub: 'One-time · 90 days',
+    perks: ['250 live AI images for every gathering', 'Christmas, NYE & family parties covered', 'All 40 artworks + Custom Photo Mode'],
+    featured: true,
   },
   team: {
     name: 'PromptClone Office / Client Event Pack',
-    description: '600 AI image generations + 5-axis Vision judging for up to 30+ guests (14d access)',
-    amountCents: 4900,
-    credits: 600,
+    description: '800 AI image generations + 5-axis Vision judging for up to 40 guests (14d access)',
+    amountCents: 14900,
+    credits: 800,
     ttlSeconds: 14 * 24 * 3600,
+    badge: '🏢 TEAMS & CLIENTS',
+    title: 'Office / Client Event Pack',
+    sub: 'One-time · 14 days · receipt for expensing',
+    perks: ['800 live AI images, up to 40 guests', 'Built for office parties & client mixers', '1-tap Shareable Round Recap Cards'],
+    featured: false,
   },
 };
+
+function publicTiers() {
+  return Object.entries(PASS_TIERS).map(([key, t]) => ({
+    key,
+    price: `$${(t.amountCents / 100).toFixed(2).replace(/\.00$/, '')}`,
+    credits: t.credits,
+    badge: t.badge,
+    title: t.title,
+    sub: t.sub,
+    perks: t.perks,
+    featured: t.featured,
+  }));
+}
 
 const BLOCKED_TERMS = /\b(nude|naked|nsfw|porn|gore|bloody|behead|suicide|terrorism|explicit|erotic)\b/i;
 
@@ -114,7 +144,7 @@ async function mintPaidPassForSession(env, session) {
   };
   if (env.STORE) {
     await env.STORE.put(`pass:${passToken}`, JSON.stringify(record), { expirationTtl: tier.ttlSeconds });
-    await env.STORE.put(`session:${session.id}`, passToken, { expirationTtl: 86400 });
+    await env.STORE.put(`session:${session.id}`, passToken, { expirationTtl: tier.ttlSeconds });
   }
   return { passToken, pass: record };
 }
@@ -160,7 +190,7 @@ async function checkAndConsumeCredit(env, request, passToken) {
     return {
       ok: false,
       status: 402,
-      error: `Free demo round complete (${free.limit}/${free.limit} AI images today). Unlock a Party Night Pass ($7.99) for 100 live AI images!`,
+      error: `Free demo round complete (${free.limit}/${free.limit} AI images today). Unlock a Party Night Pass ($12.99) for 80 more live AI images tonight!`,
     };
   }
   await env.STORE.put(free.key, String(free.used + 1), { expirationTtl: 86400 });
@@ -411,6 +441,7 @@ export default {
         vipEnabled: !!env.VIP_HOST_CODE,
         freeLimit: Number(env.FREE_DAILY_LIMIT || 6),
         publicUrl: env.PUBLIC_URL || url.origin,
+        tiers: publicTiers(),
       });
     }
 
@@ -491,7 +522,7 @@ export default {
       return new Response(obj.body, { headers });
     }
 
-    // 6. Stripe Checkout Session Creation ($7.99 Night / $14.99 Season / $49 Team)
+    // 6. Stripe Checkout Session Creation ($12.99 Night / $29.99 Season / $149 Team)
     if (pathname === '/api/checkout' && request.method === 'POST') {
       if (!env.STRIPE_SECRET_KEY) return json({ error: 'Stripe Checkout not configured yet' }, 503);
       const body = await request.json().catch(() => ({}));
@@ -510,6 +541,11 @@ export default {
         cancel_url: `${base}/?checkout=cancelled`,
         'metadata[tier]': tierKey,
         'metadata[roomCode]': String(body.roomCode || ''),
+        'payment_intent_data[description]': tier.name,
+        'payment_intent_data[metadata][tier]': tierKey,
+        allow_promotion_codes: 'true',
+        billing_address_collection: 'auto',
+        submit_type: 'pay',
       });
 
       const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {

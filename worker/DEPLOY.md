@@ -1,6 +1,6 @@
 # PromptClone (`promptclone.party`) — 5-Minute Commercial Production Deploy Guide
 
-Deploy the full commercial **Cloudflare Workers + Durable Objects + R2 + Stripe Checkout** version directly onto **`https://promptclone.party`** so every guest tonight sees the real, zero-API-key product (with a Free Demo Round, **\$7.99 / \$14.99 / \$49** Party Passes, and your private **VIP Host Code** for tonight's party!).
+Deploy the full commercial **Cloudflare Workers + Durable Objects + R2 + Stripe Checkout** version directly onto **`https://promptclone.party`** so every guest tonight sees the real, zero-API-key product (with a Free Demo Round, **\$12.99 / \$29.99 / \$149** Party Passes, and your private **VIP Host Code** for tonight's party!).
 
 ---
 

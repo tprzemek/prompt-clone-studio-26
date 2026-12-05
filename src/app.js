@@ -1106,38 +1106,42 @@ const App = (() => {
       ? `👑 <strong>VIP Host Pass Active</strong> · Unlimited Live AI Images &amp; 5-Axis Vision Judging!<br><span class="xs muted">⏳ No expiry — stays unlocked on this device &amp; browser until you tap “Remove VIP” below or change the VIP code in Cloudflare.</span>
          <div style="margin-top:6px;"><button type="button" class="btn btn-sm" id="vip-remove">🚪 Remove VIP from this device</button></div>`
       : status.active
-        ? `🎟️ <strong>${status.tier === 'team' ? 'Office Event Pack' : status.tier === 'season' ? 'Holiday Season Pass' : 'Party Night Pass'} Active</strong> · <strong>${status.creditsRemaining}</strong> AI credits remaining!`
-        : `✨ <strong>Free Demo Mode:</strong> ${status.freeRemaining ?? 6}/${status.freeLimit ?? 6} live AI images left today. Unlock a Party Pass for unlimited rounds with zero API key setup!`;
+        ? `🎟️ <strong>${status.tier === 'team' ? 'Office Event Pack' : status.tier === 'season' ? 'Holiday Season Pass' : 'Party Night Pass'} Active</strong> · <strong>${status.creditsRemaining}</strong> AI credits remaining!${status.expiresAt ? `<br><span class="xs muted">⏳ Valid until ${new Date(status.expiresAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>` : ''}
+         <div style="margin-top:6px;"><button type="button" class="btn btn-sm" id="pass-copy-link">🔗 Copy my pass link (use on another device)</button></div>`
+        : `✨ <strong>Free Demo Mode:</strong> ${status.freeRemaining ?? 6}/${status.freeLimit ?? 6} live AI images left today. Unlock a Party Pass for the whole party — zero API key setup!`;
 
-    const tiers = [
+    // Prices come from the worker (/api/info → tiers) so Stripe + UI never drift; local copy is a fallback.
+    const fallbackTiers = [
       {
         key: 'night',
         badge: '🎉 TONIGHT',
         title: 'Party Night Pass',
-        price: '$7.99',
+        price: '$12.99',
         sub: 'One-time · 48 hours',
-        perks: ['100 live AI images + 5-axis Vision judging', 'Zero API key or app download needed', 'Up to 15 guests on phones via QR'],
+        perks: ['80 live AI images (~8 rounds for 10 guests)', '5-axis AI Vision judging + recap cards', 'Up to 20 guests on phones via QR'],
         featured: false,
       },
       {
         key: 'season',
-        badge: '⭐ MOST POPULAR',
+        badge: '⭐ BEST VALUE',
         title: 'Holiday Season Pass',
-        price: '$14.99',
+        price: '$29.99',
         sub: 'One-time · 90 days',
-        perks: ['250 live AI images + 5-axis Vision judging', 'Covers Christmas, NYE & family gatherings', 'All 40 artworks + Custom Photo Mode'],
+        perks: ['250 live AI images for every gathering', 'Christmas, NYE &amp; family parties covered', 'All 40 artworks + Custom Photo Mode'],
         featured: true,
       },
       {
         key: 'team',
-        badge: '🏢 TEAMS & CLIENTS',
+        badge: '🏢 TEAMS &amp; CLIENTS',
         title: 'Office / Client Event Pack',
-        price: '$49',
-        sub: 'One-time · 14 days',
-        perks: ['600 live AI images + 5-axis Vision judging', 'Built for 15–30+ guests & client mixers', '1-tap Shareable Round Recap Cards'],
+        price: '$149',
+        sub: 'One-time · 14 days · receipt for expensing',
+        perks: ['800 live AI images, up to 40 guests', 'Built for office parties &amp; client mixers', '1-tap Shareable Round Recap Cards'],
         featured: false,
       },
     ];
+    const tiers = (Array.isArray(wInfo?.tiers) && wInfo.tiers.length ? wInfo.tiers : fallbackTiers)
+      .map(t => ({ ...t, perks: Array.isArray(t.perks) ? t.perks : [] }));
 
     m.innerHTML = `
       <div class="modal-backdrop" id="modal-bg">
@@ -1184,6 +1188,12 @@ const App = (() => {
       </div>`;
 
     document.getElementById('modal-close').onclick = closeModal;
+    const passCopy = document.getElementById('pass-copy-link');
+    if (passCopy) passCopy.onclick = async () => {
+      const link = `${window.location.origin}/?pass=${encodeURIComponent(LiveAI.getPassToken())}`;
+      try { await navigator.clipboard.writeText(link); passCopy.textContent = '✅ Copied! Keep it private — it unlocks your pass'; }
+      catch (_) { prompt('Copy your private pass link:', link); }
+    };
     const vipRemove = document.getElementById('vip-remove');
     if (vipRemove) vipRemove.onclick = async () => {
       if (!confirm('Remove the VIP Host Pass from this device? You can re-enter the code anytime.')) return;
@@ -2126,7 +2136,7 @@ const App = (() => {
           <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
             <strong class="small">🎄 Want to Host PromptClone at Your Christmas or Office Party?</strong>
             <p class="xs muted" style="margin:0;">${stripeLive
-              ? 'Zero app download &amp; zero API setup — guests join in 4 seconds via QR! Try a free demo round or grab a Party Pass starting at $7.99:'
+              ? 'Zero app download &amp; zero API setup — guests join in 4 seconds via QR! Try a free demo round or grab a Party Pass starting at $12.99:'
               : 'Zero app download — guests join in 4 seconds via QR! Drop your email for an early-access Host Pass link:'}</p>
             ${stripeLive ? `<a class="btn btn-primary btn-sm" href="${window.location.origin}/?open_pass=1" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">🎟️ Host Your Own Party — From $7.99 →</a>` : ''}
             <form class="row" id="p-waitlist-form" style="gap:6px;">
@@ -2625,13 +2635,25 @@ const App = (() => {
       refreshPassPill();
       const passSession = params.get('pass_session');
       if (passSession) {
-        const claimed = await LiveAI.claimPassSession(passSession);
-        try { window.history.replaceState({ view: 'hub' }, '', window.location.pathname); } catch (_) {}
+        let claimed = { ok: false };
+        for (let attempt = 0; attempt < 6 && !claimed.ok; attempt++) {
+          if (attempt) await new Promise(r => setTimeout(r, 1500));
+          claimed = await LiveAI.claimPassSession(passSession);
+        }
         if (claimed.ok) {
+          try { window.history.replaceState({ view: 'hub' }, '', window.location.pathname); } catch (_) {}
           SoundFX.fanfare();
           refreshPassPill();
           openPassModal(claimed.pass);
+        } else {
+          // Keep ?pass_session in the URL so a simple refresh retries the claim.
+          await openPassModal();
+          const err = document.getElementById('pass-err');
+          if (err) err.textContent = '⏳ Payment is still confirming with Stripe — refresh this page in a few seconds to activate your pass.';
         }
+      } else if (params.get('checkout') === 'cancelled') {
+        try { window.history.replaceState({ view: 'hub' }, '', window.location.pathname); } catch (_) {}
+        openPassModal();
       } else if (params.get('open_pass') === '1') {
         try { window.history.replaceState({ view: 'hub' }, '', window.location.pathname); } catch (_) {}
         openPassModal();
