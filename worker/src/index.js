@@ -198,36 +198,47 @@ async function checkAndConsumeCredit(env, request, passToken) {
 }
 
 async function callGeminiImage(apiKey, prompt) {
-  const models = [
-    'gemini-3.1-flash-image',
-    'gemini-2.5-flash-image',
-    'gemini-3.1-flash-lite-image',
+  // Nano Banana 3 ($0.0336/1K + ~$0.003 minimal thinking) & 2.1 ($0.0336/1K) cut COGS ~50% vs NB2 ($0.0672/1K).
+  // Try NB3 with IMAGE-only first (zero wasted text tokens), then TEXT+IMAGE if NB3 requires it, then fallbacks.
+  const attempts = [
+    { model: 'gemini-nano-banana-3', modalities: ['IMAGE'], imageSize: '1K', thinkingLevel: 'MINIMAL' },
+    { model: 'gemini-nano-banana-3', modalities: ['TEXT', 'IMAGE'], imageSize: '1K', thinkingLevel: 'MINIMAL' },
+    { model: 'gemini-nano-banana-2.1', modalities: ['IMAGE'], imageSize: '1K', thinkingLevel: 'MINIMAL' },
+    { model: 'gemini-3.1-flash-lite-image', modalities: ['IMAGE'] },
+    { model: 'gemini-3.1-flash-image', modalities: ['IMAGE'] },
+    { model: 'gemini-2.5-flash-image', modalities: ['IMAGE'] },
   ];
   let lastErr = 'Image generation failed';
-  for (const model of models) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseModalities: ['IMAGE'],
-          imageConfig: { aspectRatio: '4:3' },
-        },
-      }),
-    });
-    if (!res.ok) {
-      lastErr = `HTTP ${res.status}`;
-      continue;
-    }
-    const j = await res.json();
-    const parts = j?.candidates?.[0]?.content?.parts || [];
-    const imgPart = parts.find(p => (p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data));
-    if (imgPart) {
-      const idata = imgPart.inlineData || imgPart.inline_data;
-      const mime = idata.mimeType || idata.mime_type || 'image/png';
-      return { ok: true, mime, base64: idata.data, model };
+  for (const a of attempts) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${a.model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const imageConfig = { aspectRatio: '4:3' };
+    if (a.imageSize) imageConfig.imageSize = a.imageSize;
+    const generationConfig = { responseModalities: a.modalities, imageConfig };
+    if (a.thinkingLevel) generationConfig.thinkingConfig = { thinkingLevel: a.thinkingLevel };
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig,
+        }),
+      });
+      if (!res.ok) {
+        lastErr = `${a.model}: HTTP ${res.status}`;
+        continue;
+      }
+      const j = await res.json();
+      const parts = j?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find(p => !p.thought && ((p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data)));
+      if (imgPart) {
+        const idata = imgPart.inlineData || imgPart.inline_data;
+        const mime = idata.mimeType || idata.mime_type || 'image/png';
+        return { ok: true, mime, base64: idata.data, model: a.model };
+      }
+      lastErr = `${a.model}: no image part`;
+    } catch (e) {
+      lastErr = `${a.model}: ${e?.message || 'fetch error'}`;
     }
   }
   return { ok: false, error: lastErr };
@@ -340,6 +351,149 @@ Return ONLY valid JSON:
     }
   }
   return { error: lastErr };
+}
+
+function makeTicketId() {
+  const bytes = new Uint8Array(3);
+  crypto.getRandomValues(bytes);
+  const num = ((bytes[0] << 16) | (bytes[1] << 8) | bytes[2]) % 900000 + 100000;
+  return `PC-${num}`;
+}
+
+async function isOwnerAuthorized(env, request, url) {
+  if (!env.VIP_HOST_CODE) return false;
+  const vipParam = url.searchParams.get('vip') || '';
+  if (vipParam && safeEqual(vipParam, env.VIP_HOST_CODE)) return true;
+  const passHeader = request.headers.get('X-Pass-Token') || url.searchParams.get('passToken') || '';
+  if (passHeader && (await isValidVipToken(env, passHeader))) return true;
+  return false;
+}
+
+async function notifySupportEscalation(env, ticket) {
+  const hook = env.SUPPORT_WEBHOOK_URL;
+  if (!hook) return;
+  try {
+    const title = `🚨 PromptClone Support Escalation [${ticket.id}] (${ticket.priority}/${ticket.category})`;
+    const bodyText = [
+      title,
+      `Summary: ${ticket.aiSummary || '(none)'}`,
+      ticket.escalationReason ? `Reason: ${ticket.escalationReason}` : '',
+      ticket.contact ? `Contact: ${ticket.contact}` : 'Contact: (not provided yet)',
+      `Pass: ${ticket.context?.tier || 'free'} (${ticket.context?.creditsRemaining ?? '?'} cr) · Room: ${ticket.context?.roomCode || '-'}`,
+      `Customer said: "${((ticket.messages || []).filter(m => m.role === 'user').slice(-1)[0]?.text || '').slice(0, 260)}"`,
+    ].filter(Boolean).join('\n');
+
+    // Works with Slack (text), Discord (content), ntfy/generic webhooks
+    await fetch(hook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: bodyText,
+        content: bodyText,
+        ticketId: ticket.id,
+        status: ticket.status,
+        priority: ticket.priority,
+        category: ticket.category,
+        contact: ticket.contact || '',
+        summary: ticket.aiSummary || '',
+        reason: ticket.escalationReason || '',
+      }),
+    });
+  } catch (_) {}
+}
+
+async function callGeminiSupportTriage(apiKey, userMessage, history, passCtx) {
+  if (!apiKey) return null;
+  const tierLines = Object.values(PASS_TIERS)
+    .map(t => `- ${t.title}: $${(t.amountCents / 100).toFixed(2).replace(/\.00$/, '')} (${t.credits} AI images, ${t.sub})`)
+    .join('\n');
+
+  const convoText = (history || [])
+    .slice(-6)
+    .map(m => `${m.role === 'ai' ? 'Support AI' : 'Customer'}: ${m.text}`)
+    .join('\n');
+
+  const passSummary = passCtx
+    ? `Current user's live browser pass: tier=${passCtx.tier}, active=${passCtx.active}, creditsRemaining=${passCtx.creditsRemaining}, expiresAt=${passCtx.expiresAt ? new Date(passCtx.expiresAt).toISOString() : 'n/a'}, roomCode=${passCtx.roomCode || 'none'}.`
+    : 'Current user pass info unavailable.';
+
+  const systemPrompt = `You are the friendly, concise AI Support Specialist for PromptClone (https://promptclone.party), a browser-based AI reverse-prompt party game.
+
+PRODUCT FACTS (ground truth — never invent features):
+- How to play: Host opens promptclone.party on ANY device (phone, tablet, laptop, or TV — TV/laptop is completely optional!). Guests scan the QR code with their phone camera and join in 4 seconds with zero app download or account. Everyone studies the same studio picture, describes it in their own words, and AI generates each player's picture and judges who matched closest across 5 axes.
+- Free demo: ${passCtx?.freeLimit ?? 6} free live AI images per day per Wi-Fi/IP so hosts can try a full round before paying.
+- Paid passes (one-time, NO subscription, only the host pays, guests join free):
+${tierLines}
+- Payment & receipts: Powered by Stripe (Apple Pay, Google Pay, Card, Link). Promo codes are supported at checkout. Stripe emails an automatic receipt for expensing.
+- Moving a pass to another device: Open 🎟️ Pass → tap "🔗 Copy my pass link" and open that private link on the new device (or reopen the Stripe confirmation URL).
+- Duplicate names / fresh party: Guests who refresh auto-rejoin their slot; hosts can tap "🧹 New Party" to clear the roster (default Host PIN is 1234 if prompted).
+- Kid-safe filter: Built-in prompt safety gate blocks NSFW/inappropriate prompts automatically.
+- Refund policy: 100% satisfaction guarantee — unused passes or technical outages are refunded promptly. If the customer asks for a refund, ALWAYS escalate so the owner can issue the refund in Stripe.
+
+${passSummary}
+
+TRIAGE RULES (CRITICAL):
+- Set needsEscalation = FALSE if you can completely answer the question using the facts above (how to play, QR joining, pricing, credit counts, moving pass, audio/refresh tips, promo codes, kid-safety).
+- Set needsEscalation = TRUE ONLY when human action is truly needed:
+  1. Refund request, duplicate charge, or Stripe billing issue
+  2. Customer paid via Stripe and pass did NOT activate even after refreshing
+  3. Reproducible bug, outage, or repeated AI generation failure
+  4. Custom enterprise event (40+ guests), custom branding, press, or partnership inquiry
+  5. Customer explicitly asks for a human or says your previous answer didn't work
+
+Return ONLY valid JSON:
+{
+  "answer": "Warm, direct, helpful reply in 2-4 sentences (plain text, no markdown headers). If escalating, reassure them a real person will follow up and invite them to leave their email/phone below.",
+  "needsEscalation": true or false,
+  "category": "gameplay" | "billing" | "refund" | "pass_recovery" | "bug" | "enterprise" | "other",
+  "priority": "low" | "normal" | "high",
+  "summary": "Short 1-sentence ticket summary for the owner log (max 110 chars)",
+  "escalationReason": "Short reason why human review is needed, or empty string if needsEscalation is false"
+}`;
+
+  const attempts = [
+    { model: 'gemini-3-flash-preview', thinkingConfig: { thinkingLevel: 'low' } },
+    { model: 'gemini-2.5-flash', thinkingConfig: { thinkingBudget: 0 } },
+    { model: 'gemini-2.5-flash-lite' },
+  ];
+
+  for (const { model, thinkingConfig } of attempts) {
+    try {
+      const generationConfig = { responseMimeType: 'application/json', temperature: 0.25 };
+      if (thinkingConfig) generationConfig.thinkingConfig = thinkingConfig;
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `${systemPrompt}\n\n${convoText ? `Prior conversation:\n${convoText}\n\n` : ''}New customer message:\n${userMessage}`,
+              }],
+            }],
+            generationConfig,
+          }),
+        }
+      );
+      if (!res.ok) continue;
+      const data = await res.json();
+      const raw = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+      const clean = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+      const j = JSON.parse(clean);
+      if (j && typeof j.answer === 'string' && j.answer.trim()) {
+        return {
+          answer: j.answer.trim().slice(0, 1200),
+          needsEscalation: !!j.needsEscalation,
+          category: ['gameplay', 'billing', 'refund', 'pass_recovery', 'bug', 'enterprise', 'other'].includes(j.category) ? j.category : 'other',
+          priority: ['low', 'normal', 'high'].includes(j.priority) ? j.priority : (j.needsEscalation ? 'normal' : 'low'),
+          summary: String(j.summary || userMessage).slice(0, 140),
+          escalationReason: String(j.escalationReason || '').slice(0, 200),
+        };
+      }
+    } catch (_) {}
+  }
+  return null;
 }
 
 // ---- Hibernatable WebSocket Room Hub Durable Object ----
@@ -676,6 +830,220 @@ export default {
         if (v) { try { leads.push(JSON.parse(v)); } catch (_) {} }
       }
       return json({ count: leads.length, leads });
+    }
+
+    // 10b. AI-Triaged Support Desk (KV-backed DB — AI resolves routine questions, only escalates exceptions to owner)
+    if (pathname === '/api/support/ask' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const message = String(body.message || '').trim().slice(0, 1000);
+      if (!message) return json({ error: 'Please enter a question or issue.' }, 400);
+
+      // Soft per-IP rate limit (25 support messages/day) so bots cannot abuse Gemini
+      if (env.STORE) {
+        const ip = request.headers.get('CF-Connecting-IP') || 'anon';
+        const day = new Date().toISOString().slice(0, 10);
+        const rlKey = `sup_rl:${day}:${ip}`;
+        const used = Number((await env.STORE.get(rlKey)) || 0);
+        if (used >= 25) {
+          return json({ error: 'Daily support chat limit reached from this network. Please try again tomorrow.' }, 429);
+        }
+        await env.STORE.put(rlKey, String(used + 1), { expirationTtl: 86400 });
+      }
+
+      // Inspect user's live pass status read-only (never store raw passToken)
+      const passToken = String(body.passToken || '');
+      const free = await getFreeUsage(env, request);
+      let passCtx = {
+        tier: 'free',
+        active: false,
+        creditsRemaining: free.remaining,
+        freeLimit: free.limit,
+        expiresAt: null,
+        roomCode: String(body.roomCode || '').slice(0, 12),
+      };
+      if (await isValidVipToken(env, passToken)) {
+        passCtx = { ...passCtx, tier: 'vip', active: true, creditsRemaining: 999 };
+      } else if (passToken && env.STORE) {
+        const rawPass = await env.STORE.get(`pass:${passToken}`);
+        if (rawPass) {
+          try {
+            const rec = JSON.parse(rawPass);
+            passCtx = {
+              ...passCtx,
+              tier: rec.tier || 'night',
+              active: Date.now() < rec.expiresAt && rec.creditsRemaining > 0,
+              creditsRemaining: rec.creditsRemaining ?? 0,
+              expiresAt: rec.expiresAt || null,
+            };
+          } catch (_) {}
+        }
+      }
+
+      // Load existing ticket if continuing a thread
+      let ticket = null;
+      const incomingId = String(body.ticketId || '').trim();
+      if (incomingId && /^PC-\d{6}$/.test(incomingId) && env.STORE) {
+        const rawT = await env.STORE.get(`ticket:${incomingId}`);
+        if (rawT) { try { ticket = JSON.parse(rawT); } catch (_) {} }
+      }
+      const now = Date.now();
+      if (!ticket) {
+        ticket = {
+          id: makeTicketId(),
+          createdAt: now,
+          updatedAt: now,
+          status: 'resolved_by_ai',
+          category: 'other',
+          priority: 'low',
+          aiSummary: message.slice(0, 110),
+          escalationReason: '',
+          contact: String(body.contact || '').trim().slice(0, 120),
+          context: { tier: passCtx.tier, active: passCtx.active, creditsRemaining: passCtx.creditsRemaining, roomCode: passCtx.roomCode },
+          messages: [],
+          ownerNote: '',
+        };
+      }
+      if (body.contact && String(body.contact).trim()) {
+        ticket.contact = String(body.contact).trim().slice(0, 120);
+      }
+
+      const triage = await callGeminiSupportTriage(env.GEMINI_API_KEY, message, ticket.messages, passCtx);
+      const result = triage || {
+        answer: 'Thanks for reaching out! Our AI helper is momentarily busy, so I have logged this directly for a human to review. Leave your email or phone below so we can get right back to you.',
+        needsEscalation: true,
+        category: 'other',
+        priority: 'normal',
+        summary: message.slice(0, 110),
+        escalationReason: 'AI triage unavailable — auto-escalated for human review',
+      };
+
+      ticket.messages.push({ role: 'user', text: message, ts: now });
+      ticket.messages.push({ role: 'ai', text: result.answer, ts: Date.now() });
+      if (ticket.messages.length > 20) ticket.messages = ticket.messages.slice(-20);
+      ticket.updatedAt = Date.now();
+      ticket.category = result.category;
+      ticket.priority = result.priority;
+      ticket.aiSummary = result.summary;
+      ticket.context = { tier: passCtx.tier, active: passCtx.active, creditsRemaining: passCtx.creditsRemaining, roomCode: passCtx.roomCode };
+
+      const newlyEscalated = result.needsEscalation && ticket.status !== 'escalated';
+      if (result.needsEscalation) {
+        ticket.status = 'escalated';
+        ticket.escalationReason = result.escalationReason || ticket.escalationReason || 'Escalated by AI triage';
+      } else if (ticket.status !== 'escalated') {
+        ticket.status = 'resolved_by_ai';
+      }
+
+      if (env.STORE) {
+        await env.STORE.put(`ticket:${ticket.id}`, JSON.stringify(ticket), { expirationTtl: 180 * 86400 });
+      }
+      if (newlyEscalated && env.SUPPORT_WEBHOOK_URL) {
+        const p = notifySupportEscalation(env, ticket);
+        if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
+        else await p;
+      }
+
+      return json({
+        ok: true,
+        ticketId: ticket.id,
+        answer: result.answer,
+        status: ticket.status,
+        category: ticket.category,
+        priority: ticket.priority,
+        needsEscalation: ticket.status === 'escalated',
+      });
+    }
+
+    if (pathname === '/api/support/escalate' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const ticketId = String(body.ticketId || '').trim();
+      const contact = String(body.contact || '').trim().slice(0, 120);
+      const note = String(body.note || '').trim().slice(0, 600);
+      if (!contact) return json({ error: 'Please provide an email or phone number so we can reply.' }, 400);
+
+      let ticket = null;
+      if (ticketId && /^PC-\d{6}$/.test(ticketId) && env.STORE) {
+        const raw = await env.STORE.get(`ticket:${ticketId}`);
+        if (raw) { try { ticket = JSON.parse(raw); } catch (_) {} }
+      }
+      const now = Date.now();
+      if (!ticket) {
+        ticket = {
+          id: makeTicketId(),
+          createdAt: now,
+          updatedAt: now,
+          status: 'escalated',
+          category: 'other',
+          priority: 'normal',
+          aiSummary: (note || 'Customer requested human follow-up').slice(0, 110),
+          escalationReason: 'Customer requested human follow-up',
+          contact,
+          context: { tier: 'unknown', roomCode: String(body.roomCode || '').slice(0, 12) },
+          messages: [],
+          ownerNote: '',
+        };
+      }
+      ticket.contact = contact;
+      ticket.status = 'escalated';
+      if (!ticket.escalationReason) ticket.escalationReason = 'Customer requested human follow-up';
+      if (note) ticket.messages.push({ role: 'user', text: `[Escalation note] ${note}`, ts: now });
+      ticket.updatedAt = now;
+
+      if (env.STORE) {
+        await env.STORE.put(`ticket:${ticket.id}`, JSON.stringify(ticket), { expirationTtl: 180 * 86400 });
+      }
+      if (env.SUPPORT_WEBHOOK_URL) {
+        const p = notifySupportEscalation(env, ticket);
+        if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
+        else await p;
+      }
+      return json({ ok: true, ticketId: ticket.id, status: 'escalated' });
+    }
+
+    if (pathname === '/api/support/tickets' && request.method === 'GET') {
+      if (!(await isOwnerAuthorized(env, request, url))) {
+        return json({ error: 'Unauthorized' }, 401);
+      }
+      const filter = url.searchParams.get('status') || 'escalated';
+      if (!env.STORE) return json({ counts: { escalated: 0, resolved_by_ai: 0, closed: 0, total: 0 }, tickets: [] });
+      const listed = await env.STORE.list({ prefix: 'ticket:' });
+      const all = [];
+      for (const k of listed.keys) {
+        const v = await env.STORE.get(k.name);
+        if (v) { try { all.push(JSON.parse(v)); } catch (_) {} }
+      }
+      all.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+      const counts = {
+        escalated: all.filter(t => t.status === 'escalated').length,
+        resolved_by_ai: all.filter(t => t.status === 'resolved_by_ai').length,
+        closed: all.filter(t => t.status === 'closed').length,
+        total: all.length,
+      };
+      const tickets = filter === 'all' ? all : all.filter(t => t.status === filter);
+      return json({ counts, tickets });
+    }
+
+    if (pathname === '/api/support/tickets/update' && request.method === 'POST') {
+      if (!(await isOwnerAuthorized(env, request, url))) {
+        return json({ error: 'Unauthorized' }, 401);
+      }
+      const body = await request.json().catch(() => ({}));
+      const ticketId = String(body.ticketId || '').trim();
+      if (!ticketId || !/^PC-\d{6}$/.test(ticketId) || !env.STORE) {
+        return json({ error: 'Invalid ticket ID' }, 400);
+      }
+      const raw = await env.STORE.get(`ticket:${ticketId}`);
+      if (!raw) return json({ error: 'Ticket not found' }, 404);
+      const ticket = JSON.parse(raw);
+      if (['escalated', 'resolved_by_ai', 'closed'].includes(body.status)) {
+        ticket.status = body.status;
+      }
+      if (typeof body.ownerNote === 'string') {
+        ticket.ownerNote = body.ownerNote.slice(0, 500);
+      }
+      ticket.updatedAt = Date.now();
+      await env.STORE.put(`ticket:${ticket.id}`, JSON.stringify(ticket), { expirationTtl: 180 * 86400 });
+      return json({ ok: true, ticket });
     }
 
     // 11. Static Frontend Assets (index.html + assets/*)

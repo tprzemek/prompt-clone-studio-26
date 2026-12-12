@@ -8499,10 +8499,25 @@ const App = (() => {
             `).join('')}
           </div>
         </details>
+
+        <footer class="row-between" style="padding:8px 4px 16px;flex-wrap:wrap;gap:8px;opacity:0.9;">
+          <span class="xs muted">🎄 PromptClone · Zero-install AI party game</span>
+          <div class="row" style="gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="hub-open-support">💬 Help &amp; AI Support</button>
+            <button type="button" class="btn btn-sm" id="hub-open-terms">📜 Terms &amp; Refunds</button>
+            ${String(LiveAI.getPassToken() || '').startsWith('vip_') ? `<button type="button" class="btn btn-sm" id="hub-open-support-admin" style="border-color:var(--gold);color:var(--ink);">👑 Support Queue</button>` : ''}
+          </div>
+        </footer>
       </div>`;
 
     document.getElementById('hub-open-qr').onclick = openQRModal;
     document.getElementById('hub-open-guide').onclick = openGuideModal;
+    const supBtn = document.getElementById('hub-open-support');
+    if (supBtn) supBtn.onclick = () => { SoundFX.pop(); openSupportModal(false); };
+    const termsBtn = document.getElementById('hub-open-terms');
+    if (termsBtn) termsBtn.onclick = () => { SoundFX.pop(); openSupportModal(true); };
+    const supAdminBtn = document.getElementById('hub-open-support-admin');
+    if (supAdminBtn) supAdminBtn.onclick = () => { SoundFX.pop(); openSupportAdminModal('escalated'); };
     const lb = document.getElementById('hub-view-lb');
     if (lb) lb.onclick = openLeaderboardModal;
     const doHubReset = () => {
@@ -8900,7 +8915,10 @@ const App = (() => {
     const stripeOn = !!status.stripeEnabled;
     const statusLine = status.tier === 'vip'
       ? `👑 <strong>VIP Host Pass Active</strong> · Unlimited Live AI Images &amp; 5-Axis Vision Judging!<br><span class="xs muted">⏳ No expiry — stays unlocked on this device &amp; browser until you tap “Remove VIP” below or change the VIP code in Cloudflare.</span>
-         <div style="margin-top:6px;"><button type="button" class="btn btn-sm" id="vip-remove">🚪 Remove VIP from this device</button></div>`
+         <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap;">
+           <button type="button" class="btn btn-sm" id="vip-support-admin" style="border-color:var(--gold);">👑 Support Queue</button>
+           <button type="button" class="btn btn-sm" id="vip-remove">🚪 Remove VIP from this device</button>
+         </div>`
       : status.active
         ? `🎟️ <strong>${status.tier === 'team' ? 'Office Event Pack' : status.tier === 'season' ? 'Holiday Season Pass' : 'Party Night Pass'} Active</strong> · <strong>${status.creditsRemaining}</strong> AI credits remaining!${status.expiresAt ? `<br><span class="xs muted">⏳ Valid until ${new Date(status.expiresAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>` : ''}
          <div style="margin-top:6px;"><button type="button" class="btn btn-sm" id="pass-copy-link">🔗 Copy my pass link (use on another device)</button></div>`
@@ -8979,23 +8997,31 @@ const App = (() => {
             </form>
             <div id="vip-msg" class="xs muted" style="margin-top:6px;"></div>
           </details>
-          <p class="xs muted center" style="margin:0;">Instant activation via Apple Pay, Google Pay, or Card · Powered by Stripe · 100% browser-based</p>
+          <p class="xs muted center" style="margin:0;">
+            Instant activation via Apple Pay, Google Pay, or Card · Powered by Stripe · 100% browser-based<br>
+            <button type="button" id="pass-open-support" style="background:none;border:none;color:var(--sage);font-weight:700;cursor:pointer;text-decoration:underline;padding:4px 0;font-size:inherit;">💬 Questions, receipts, or refund help? Ask AI Support →</button>
+          </p>
         </div>
       </div>`;
 
     document.getElementById('modal-close').onclick = closeModal;
+    const passSupport = document.getElementById('pass-open-support');
+    if (passSupport) passSupport.onclick = () => { SoundFX.pop(); openSupportModal(false); };
     const passCopy = document.getElementById('pass-copy-link');
     if (passCopy) passCopy.onclick = async () => {
       const link = `${window.location.origin}/?pass=${encodeURIComponent(LiveAI.getPassToken())}`;
       try { await navigator.clipboard.writeText(link); passCopy.textContent = '✅ Copied! Keep it private — it unlocks your pass'; }
       catch (_) { prompt('Copy your private pass link:', link); }
     };
+    const vipSupAdmin = document.getElementById('vip-support-admin');
+    if (vipSupAdmin) vipSupAdmin.onclick = () => { SoundFX.pop(); openSupportAdminModal('escalated'); };
     const vipRemove = document.getElementById('vip-remove');
     if (vipRemove) vipRemove.onclick = async () => {
       if (!confirm('Remove the VIP Host Pass from this device? You can re-enter the code anytime.')) return;
       LiveAI.setPassToken('');
       SoundFX.pop();
       await refreshPassPill();
+      if (!currentGameKey) renderHub();
       openPassModal();
     };
     document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
@@ -9024,6 +9050,7 @@ const App = (() => {
         if (res.ok) {
           SoundFX.fanfare();
           refreshPassPill();
+          if (!currentGameKey) renderHub();
           openPassModal(res.pass);
         } else {
           SoundFX.wrong();
@@ -9041,6 +9068,299 @@ const App = (() => {
     if (st.tier === 'vip') pill.textContent = '👑 VIP Pass';
     else if (st.active) pill.textContent = `🎟️ ${st.creditsRemaining} Credits`;
     else pill.textContent = `🎟️ Pass (${st.freeRemaining ?? 6} free)`;
+  }
+
+  function openSupportModal(expandPolicies = false) {
+    const m = document.getElementById('modal-root');
+    let ticketId = '';
+    const thread = [];
+    let escalated = false;
+    let escalatedSaved = false;
+
+    const starters = [
+      'How do guests join without downloading an app?',
+      'How do I move my Party Pass to another device?',
+      'I need help with a payment or refund',
+      'Planning an office party for 40+ guests',
+    ];
+
+    function renderSupport() {
+      m.innerHTML = `
+        <div class="modal-backdrop" id="modal-bg">
+          <div class="modal stack" style="max-width:580px;">
+            <div class="row-between" style="flex-wrap:nowrap;align-items:flex-start;">
+              <div>
+                <h2 style="margin:0;">💬 PromptClone Support</h2>
+                <div class="xs muted">Instant AI help 24/7 — complex or billing issues escalate directly to our team.</div>
+              </div>
+              <button class="btn btn-sm" id="modal-close" style="flex:0 0 auto;">✕</button>
+            </div>
+
+            ${!thread.length ? `
+              <div class="stack-sm">
+                <div class="xs muted" style="font-weight:700;">Quick questions:</div>
+                <div class="row" style="flex-wrap:wrap;gap:6px;">
+                  ${starters.map((q, i) => `<button type="button" class="btn btn-sm" data-starter="${i}" style="font-size:0.78rem;">${esc(q)}</button>`).join('')}
+                </div>
+              </div>
+            ` : `
+              <div id="sup-thread" class="stack-sm" style="max-height:260px;overflow-y:auto;padding:4px 2px;">
+                ${thread.map(msg => `
+                  <div style="padding:10px 12px;border-radius:12px;font-size:0.88rem;line-height:1.45;${msg.role === 'user'
+                    ? 'background:var(--pine-800);color:#fff;align-self:flex-end;max-width:88%;'
+                    : 'background:var(--surface-alt);border:1px solid var(--border);color:var(--ink);align-self:flex-start;max-width:94%;'}">
+                    <div class="xs" style="opacity:0.7;margin-bottom:2px;font-weight:700;">${msg.role === 'user' ? 'You' : '🎄 PromptClone AI'}</div>
+                    <div>${esc(msg.text).replace(/\n/g, '<br>')}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+
+            <form class="row" id="sup-ask-form" style="gap:6px;">
+              <input class="input" id="sup-input" placeholder="Ask anything or describe an issue..." style="flex:1;padding:9px 12px;font-size:0.9rem;" maxlength="900" required />
+              <button type="submit" class="btn btn-primary btn-sm" id="sup-send">Send</button>
+            </form>
+            <div id="sup-status" class="xs muted" style="min-height:16px;">
+              ${ticketId ? (escalated
+                ? `🚨 <strong>Ticket ${esc(ticketId)} escalated</strong> for human follow-up.`
+                : `✅ Logged as <strong>${esc(ticketId)}</strong> · Answered by AI. <button type="button" id="sup-want-human" style="background:none;border:none;color:var(--pumpkin);font-weight:700;cursor:pointer;text-decoration:underline;padding:0;font-size:inherit;">Still need a human?</button>`)
+                : ''}
+            </div>
+
+            ${escalated ? `
+              <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
+                ${escalatedSaved
+                  ? `<div class="small" style="color:var(--sage);font-weight:700;">✅ Got it! Ticket <strong>${esc(ticketId)}</strong> is in the priority human queue — we'll follow up shortly.</div>`
+                  : `<div class="small"><strong>🙋 Human follow-up (${esc(ticketId || 'New Ticket')})</strong><br><span class="xs muted">Leave your email or phone so the host/owner can reply or process your refund.</span></div>
+                     <form class="stack-sm" id="sup-esc-form">
+                       <input class="input" id="sup-contact" placeholder="Your email or phone number..." required style="padding:8px 10px;font-size:0.86rem;" />
+                       <input class="input" id="sup-note" placeholder="Optional extra details (e.g., Stripe receipt time or room code)..." style="padding:8px 10px;font-size:0.86rem;" />
+                       <button type="submit" class="btn btn-primary btn-sm">🚨 Send to Human Queue</button>
+                     </form>`}
+              </div>
+            ` : ''}
+
+            <details ${expandPolicies ? 'open' : ''} style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+              <summary class="xs" style="cursor:pointer;font-weight:800;">📜 Terms of Service, Privacy &amp; Refund Policy</summary>
+              <div class="xs muted stack-sm" style="margin-top:8px;line-height:1.5;">
+                <div><strong>Refund Policy (100% Satisfaction):</strong> Party Passes are one-time purchases (no recurring subscriptions). Unused passes or passes disrupted by a technical outage are refunded promptly — just type <em>"I need a refund"</em> above and leave your checkout email so we can issue it in Stripe.</div>
+                <div><strong>Privacy:</strong> Guests never create accounts. Game prompts are sent to Google Gemini solely to generate and score live round artwork; payments are processed securely by Stripe (PromptClone never sees or stores card numbers). Support messages are logged in our ticket database so AI can assist and escalate unresolved issues.</div>
+                <div><strong>Acceptable Use:</strong> PromptClone is designed for all-ages family, friend, and workplace parties. Built-in moderation blocks NSFW/abusive prompts.</div>
+              </div>
+            </details>
+          </div>
+        </div>`;
+
+      document.getElementById('modal-close').onclick = closeModal;
+      document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
+
+      const thEl = document.getElementById('sup-thread');
+      if (thEl) thEl.scrollTop = thEl.scrollHeight;
+
+      const sendQuestion = async (text) => {
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        thread.push({ role: 'user', text: clean });
+        renderSupport();
+        const sendBtn = document.getElementById('sup-send');
+        const stEl = document.getElementById('sup-status');
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '⏳'; }
+        if (stEl) stEl.textContent = '🤖 Checking your pass & drafting an answer…';
+        try {
+          const res = await fetch('/api/support/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ticketId: ticketId || undefined,
+              message: clean,
+              passToken: LiveAI.getPassToken(),
+              roomCode: RoomSync.getRoomCode ? RoomSync.getRoomCode() : '',
+            }),
+          });
+          const j = await res.json().catch(() => ({}));
+          if (res.ok && j.ok) {
+            ticketId = j.ticketId || ticketId;
+            thread.push({ role: 'ai', text: j.answer });
+            if (j.needsEscalation) escalated = true;
+          } else {
+            thread.push({ role: 'ai', text: j.error || 'Support AI is offline on local preview. On promptclone.party this answers instantly and logs to the support database.' });
+          }
+        } catch (_) {
+          thread.push({ role: 'ai', text: 'Could not reach the support server right now — check your connection and try again.' });
+        }
+        renderSupport();
+      };
+
+      m.querySelectorAll('[data-starter]').forEach(btn => {
+        btn.onclick = () => { SoundFX.pop(); sendQuestion(starters[Number(btn.dataset.starter)]); };
+      });
+
+      const askForm = document.getElementById('sup-ask-form');
+      if (askForm) {
+        askForm.onsubmit = (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('sup-input');
+          sendQuestion(inp?.value || '');
+        };
+      }
+
+      const wantHuman = document.getElementById('sup-want-human');
+      if (wantHuman) {
+        wantHuman.onclick = () => { escalated = true; renderSupport(); };
+      }
+
+      const escForm = document.getElementById('sup-esc-form');
+      if (escForm) {
+        escForm.onsubmit = async (e) => {
+          e.preventDefault();
+          const contact = document.getElementById('sup-contact')?.value.trim();
+          const note = document.getElementById('sup-note')?.value.trim();
+          if (!contact) return;
+          const btn = escForm.querySelector('button[type="submit"]');
+          if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving…'; }
+          try {
+            const res = await fetch('/api/support/escalate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                ticketId: ticketId || undefined,
+                contact,
+                note,
+                roomCode: RoomSync.getRoomCode ? RoomSync.getRoomCode() : '',
+              }),
+            });
+            const j = await res.json().catch(() => ({}));
+            if (res.ok && j.ok) {
+              ticketId = j.ticketId || ticketId;
+              escalatedSaved = true;
+              SoundFX.correct();
+              renderSupport();
+            } else {
+              if (btn) { btn.disabled = false; btn.textContent = '🚨 Send to Human Queue'; }
+              alert(j.error || 'Could not submit escalation.');
+            }
+          } catch (_) {
+            if (btn) { btn.disabled = false; btn.textContent = '🚨 Send to Human Queue'; }
+          }
+        };
+      }
+    }
+
+    renderSupport();
+  }
+
+  async function openSupportAdminModal(filter = 'escalated') {
+    const m = document.getElementById('modal-root');
+    const tok = LiveAI.getPassToken();
+    m.innerHTML = `
+      <div class="modal-backdrop" id="modal-bg">
+        <div class="modal stack" style="max-width:680px;">
+          <div class="row-between">
+            <h2 style="margin:0;">👑 AI Support Triage Queue</h2>
+            <button class="btn btn-sm" id="modal-close">✕</button>
+          </div>
+          <div class="muted small">⏳ Loading support database…</div>
+        </div>
+      </div>`;
+    document.getElementById('modal-close').onclick = closeModal;
+    document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
+
+    let data = null;
+    try {
+      const res = await fetch(`/api/support/tickets?status=${encodeURIComponent(filter)}`, {
+        headers: { 'X-Pass-Token': tok },
+        cache: 'no-store',
+      });
+      if (res.ok) data = await res.json();
+      else data = { error: res.status === 401 ? 'VIP Host Pass required to view the support queue.' : `HTTP ${res.status}` };
+    } catch (_) {
+      data = { error: 'Support database unavailable on local static preview.' };
+    }
+
+    const c = data?.counts || { escalated: 0, resolved_by_ai: 0, closed: 0, total: 0 };
+    const tickets = data?.tickets || [];
+    const aiRate = c.total ? Math.round((c.resolved_by_ai / c.total) * 100) : 0;
+
+    m.innerHTML = `
+      <div class="modal-backdrop" id="modal-bg">
+        <div class="modal stack" style="max-width:680px;">
+          <div class="row-between" style="flex-wrap:nowrap;align-items:flex-start;">
+            <div>
+              <h2 style="margin:0;">👑 AI Support Triage Queue</h2>
+              <div class="xs muted">AI auto-resolved <strong>${c.resolved_by_ai}/${c.total}</strong> (${aiRate}%) · <strong>${c.escalated}</strong> waiting on you</div>
+            </div>
+            <button class="btn btn-sm" id="modal-close" style="flex:0 0 auto;">✕</button>
+          </div>
+
+          <div class="row" style="gap:6px;flex-wrap:wrap;">
+            ${[
+              ['escalated', `🚨 Escalated (${c.escalated})`],
+              ['resolved_by_ai', `🤖 AI Resolved (${c.resolved_by_ai})`],
+              ['closed', `✅ Closed (${c.closed})`],
+              ['all', `📋 All (${c.total})`],
+            ].map(([k, label]) => `
+              <button type="button" class="btn btn-sm ${filter === k ? 'btn-primary' : ''}" data-sfilter="${k}">${label}</button>
+            `).join('')}
+          </div>
+
+          ${data?.error ? `<div class="card-warm small" style="color:var(--cranberry);">⚠️ ${esc(data.error)}</div>` : ''}
+
+          ${!data?.error && !tickets.length ? `
+            <div class="card center muted small" style="padding:24px;">
+              ${filter === 'escalated' ? '🎉 Inbox zero! No escalated tickets need your attention.' : 'No tickets in this view yet.'}
+            </div>
+          ` : `
+            <div class="stack-sm">
+              ${tickets.map(t => `
+                <div class="card stack-sm" style="padding:12px;border-left:4px solid ${t.status === 'escalated' ? 'var(--cranberry)' : t.status === 'closed' ? 'var(--sage)' : 'var(--gold)'};">
+                  <div class="row-between" style="flex-wrap:wrap;gap:6px;">
+                    <div class="row" style="gap:6px;flex-wrap:wrap;">
+                      <strong>${esc(t.id)}</strong>
+                      <span class="tag ${t.priority === 'high' ? 'tag-new' : 'tag-gold'}">${esc(t.category)} · ${esc(t.priority)}</span>
+                      <span class="xs muted">${new Date(t.updatedAt || t.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
+                    </div>
+                    ${t.status === 'escalated'
+                      ? `<button type="button" class="btn btn-primary btn-sm" data-tclose="${esc(t.id)}">✅ Mark Resolved</button>`
+                      : t.status === 'closed'
+                        ? `<button type="button" class="btn btn-sm" data-treopen="${esc(t.id)}">↩️ Reopen</button>`
+                        : `<span class="xs" style="color:var(--sage);font-weight:700;">🤖 Handled by AI</span>`}
+                  </div>
+                  <div class="small"><strong>${esc(t.aiSummary || '')}</strong></div>
+                  ${t.escalationReason ? `<div class="xs" style="color:var(--cranberry);">🚨 ${esc(t.escalationReason)}</div>` : ''}
+                  <div class="xs muted">
+                    Contact: <strong>${esc(t.contact || 'none provided')}</strong> · Pass: ${esc(t.context?.tier || 'free')} (${t.context?.creditsRemaining ?? '?'} cr)
+                  </div>
+                  <details style="margin-top:2px;">
+                    <summary class="xs" style="cursor:pointer;font-weight:700;">View full transcript (${(t.messages || []).length} messages)</summary>
+                    <div class="stack-sm" style="margin-top:6px;padding:8px;background:var(--surface-alt);border-radius:8px;">
+                      ${(t.messages || []).map(msg => `
+                        <div class="xs"><strong>${msg.role === 'ai' ? '🤖 AI' : '👤 User'}:</strong> ${esc(msg.text)}</div>
+                      `).join('')}
+                    </div>
+                  </details>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      </div>`;
+
+    document.getElementById('modal-close').onclick = closeModal;
+    document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
+    m.querySelectorAll('[data-sfilter]').forEach(btn => {
+      btn.onclick = () => openSupportAdminModal(btn.dataset.sfilter);
+    });
+    const updateTicket = async (id, status) => {
+      await fetch('/api/support/tickets/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Pass-Token': tok },
+        body: JSON.stringify({ ticketId: id, status }),
+      });
+      SoundFX.pop();
+      openSupportAdminModal(filter);
+    };
+    m.querySelectorAll('[data-tclose]').forEach(btn => { btn.onclick = () => updateTicket(btn.dataset.tclose, 'closed'); });
+    m.querySelectorAll('[data-treopen]').forEach(btn => { btn.onclick = () => updateTicket(btn.dataset.treopen, 'escalated'); });
   }
 
   function openSettingsModal() {
@@ -10453,13 +10773,19 @@ const App = (() => {
       } else if (params.get('open_pass') === '1') {
         try { window.history.replaceState({ view: 'hub' }, '', window.location.pathname); } catch (_) {}
         openPassModal();
+      } else if (params.get('open_support') === '1') {
+        try { window.history.replaceState({ view: 'hub' }, '', window.location.pathname); } catch (_) {}
+        openSupportModal(false);
       }
+    } else if (params.get('open_support') === '1') {
+      try { window.history.replaceState({ view: 'hub' }, '', window.location.pathname); } catch (_) {}
+      openSupportModal(false);
     }
   }
 
   const publicApi = {
     getPlayers, addPlayer, removePlayer, addScore,
-    getStage, broadcastHostState, openQRModal, openGuideModal, openSettingsModal, openPassModal, refreshPassPill, openGame,
+    getStage, broadcastHostState, openQRModal, openGuideModal, openSettingsModal, openPassModal, openSupportModal, openSupportAdminModal, refreshPassPill, openGame,
     shareRoundRecap,
   };
 
