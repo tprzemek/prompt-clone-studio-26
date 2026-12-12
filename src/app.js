@@ -1103,20 +1103,22 @@ const App = (() => {
     };
   }
 
-  async function openPassModal(justActivated = null) {
+  async function openPassModal(justActivated = null, opts = {}) {
     const m = document.getElementById('modal-root');
     const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
     const status = (await LiveAI.getPassStatus()) || {
       active: false,
       tier: 'free',
-      creditsRemaining: wInfo?.freeLimit ?? 6,
-      creditsTotal: wInfo?.freeLimit ?? 6,
-      freeRemaining: wInfo?.freeLimit ?? 6,
-      freeLimit: wInfo?.freeLimit ?? 6,
+      creditsRemaining: wInfo?.freeLimit ?? 4,
+      creditsTotal: wInfo?.freeLimit ?? 4,
+      freeRemaining: wInfo?.freeLimit ?? 4,
+      freeLimit: wInfo?.freeLimit ?? 4,
+      trialUsed: false,
       stripeEnabled: !!wInfo?.stripeEnabled,
       managedAI: !!wInfo?.managedAI,
     };
     const stripeOn = !!status.stripeEnabled;
+    const trialEnded = !status.active && status.tier !== 'vip' && (!!opts?.trialEnded || !!status.trialUsed || status.freeRemaining === 0);
     const statusLine = status.tier === 'vip'
       ? `👑 <strong>VIP Host Pass Active</strong> · Unlimited Live AI Images &amp; 5-Axis Vision Judging!<br><span class="xs muted">⏳ No expiry — stays unlocked on this device &amp; browser until you tap “Remove VIP” below or change the VIP code in Cloudflare.</span>
          <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap;">
@@ -1126,7 +1128,9 @@ const App = (() => {
       : status.active
         ? `🎟️ <strong>${status.tier === 'team' ? 'Office Event Pack' : status.tier === 'season' ? 'Holiday Season Pass' : 'Party Night Pass'} Active</strong> · <strong>${status.creditsRemaining}</strong> AI credits remaining!${status.expiresAt ? `<br><span class="xs muted">⏳ Valid until ${new Date(status.expiresAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>` : ''}
          <div style="margin-top:6px;"><button type="button" class="btn btn-sm" id="pass-copy-link">🔗 Copy my pass link (use on another device)</button></div>`
-        : `✨ <strong>Free Demo Mode:</strong> ${status.freeRemaining ?? 6}/${status.freeLimit ?? 6} live AI images left today. Unlock a Party Pass for the whole party — zero API key setup!`;
+        : trialEnded
+          ? `🎉 <strong>Free Trial Round Complete!</strong> Pick a one-time Party Pass below to continue playing — instant unlock, zero subscription, and all guests join free!`
+          : `✨ <strong>1 Free Trial Round Included</strong> (up to ${status.freeLimit ?? 4} live AI images). Unlock a one-time Party Pass anytime for the whole party — zero API key setup!`;
 
     // Prices come from the worker (/api/info → tiers) so Stripe + UI never drift; local copy is a fallback.
     const fallbackTiers = [
@@ -1271,7 +1275,8 @@ const App = (() => {
     if (!st) return;
     if (st.tier === 'vip') pill.textContent = '👑 VIP Pass';
     else if (st.active) pill.textContent = `🎟️ ${st.creditsRemaining} Credits`;
-    else pill.textContent = `🎟️ Pass (${st.freeRemaining ?? 6} free)`;
+    else if (st.trialUsed || st.freeRemaining === 0) pill.textContent = '🔒 Unlock Pass';
+    else pill.textContent = '🎟️ 1 Free Trial';
   }
 
   function openSupportModal(expandPolicies = false) {
@@ -1347,7 +1352,7 @@ const App = (() => {
             <details ${expandPolicies ? 'open' : ''} style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
               <summary class="xs" style="cursor:pointer;font-weight:800;">📜 Terms of Service, Privacy &amp; Refund Policy</summary>
               <div class="xs muted stack-sm" style="margin-top:8px;line-height:1.5;">
-                <div><strong>Refund Policy (100% Satisfaction):</strong> Party Passes are one-time purchases (no recurring subscriptions). Unused passes or passes disrupted by a technical outage are refunded promptly — just type <em>"I need a refund"</em> above and leave your checkout email so we can issue it in Stripe.</div>
+                <div><strong>Refund Policy (100% Satisfaction):</strong> Party Passes are one-time purchases (no recurring subscriptions). Unused passes (&lt;20% credits used) or passes disrupted by a technical outage are refunded promptly and deactivated — just type <em>"I need a refund"</em> above and leave your checkout email so we can issue it in Stripe.</div>
                 <div><strong>Privacy:</strong> Guests never create accounts. Game prompts are sent to Google Gemini solely to generate and score live round artwork; payments are processed securely by Stripe (PromptClone never sees or stores card numbers). Support messages are logged in our ticket database so AI can assist and escalate unresolved issues.</div>
                 <div><strong>Acceptable Use:</strong> PromptClone is designed for all-ages family, friend, and workplace parties. Built-in moderation blocks NSFW/abusive prompts.</div>
               </div>
@@ -1546,11 +1551,41 @@ const App = (() => {
               `).join('')}
             </div>
           `}
+
+          <details style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+            <summary class="xs" style="cursor:pointer;font-weight:800;">🚫 Revoke a Refunded Pass (by Email, Session ID, or Token)</summary>
+            <form class="row" id="sup-revoke-form" style="margin-top:8px;gap:6px;">
+              <input class="input" id="sup-revoke-in" placeholder="buyer@email.com or cs_... or pass_..." required style="flex:1;padding:7px 10px;font-size:0.85rem;" />
+              <button type="submit" class="btn btn-sm" style="color:var(--cranberry);border-color:var(--cranberry);">Revoke Pass</button>
+            </form>
+            <div id="sup-revoke-msg" class="xs muted" style="margin-top:6px;"></div>
+          </details>
         </div>
       </div>`;
 
     document.getElementById('modal-close').onclick = closeModal;
     document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
+    const revForm = document.getElementById('sup-revoke-form');
+    if (revForm) {
+      revForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const q = document.getElementById('sup-revoke-in')?.value.trim();
+        const msg = document.getElementById('sup-revoke-msg');
+        if (!q) return;
+        const res = await fetch('/api/support/revoke-pass', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Pass-Token': tok },
+          body: JSON.stringify({ query: q }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (msg) {
+          msg.style.color = res.ok && j.revoked > 0 ? 'var(--sage)' : 'var(--cranberry)';
+          msg.textContent = res.ok
+            ? (j.revoked > 0 ? `✅ Revoked ${j.revoked} pass(es) matching "${q}".` : `No active pass found for "${q}".`)
+            : `❌ ${j.error || 'Failed'}`;
+        }
+      };
+    }
     m.querySelectorAll('[data-sfilter]').forEach(btn => {
       btn.onclick = () => openSupportAdminModal(btn.dataset.sfilter);
     });

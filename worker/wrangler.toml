@@ -38,4 +38,5 @@ id = "9cf51f82998e4ee2a530838e32f445ac"
 
 [vars]
 PUBLIC_URL = "https://promptclone.party"
-FREE_DAILY_LIMIT = "6"
+FREE_DAILY_LIMIT = "4"
+FREE_GLOBAL_DAILY_LIMIT = "500"

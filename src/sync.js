@@ -771,6 +771,7 @@ const LiveAI = (() => {
     return !!(info && info.managedAI);
   }
   let cachedPassStatus = null;
+  function getCachedPassStatus() { return cachedPassStatus; }
   async function getPassStatus() {
     if (!isManagedCloudAI()) return null;
     try {
@@ -782,6 +783,24 @@ const LiveAI = (() => {
       }
     } catch (_) {}
     return cachedPassStatus;
+  }
+  async function markTrialComplete(roundId = '') {
+    if (!isManagedCloudAI()) return null;
+    try {
+      const res = await fetch('/api/trial/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passToken: getPassToken(), roundId }),
+      });
+      if (res.ok) {
+        const j = await res.json().catch(() => ({}));
+        if (j.trialUsed) {
+          cachedPassStatus = { ...(cachedPassStatus || {}), active: false, tier: 'free', freeRemaining: 0, trialUsed: true };
+        }
+        return j;
+      }
+    } catch (_) {}
+    return null;
   }
   async function claimPassSession(sessionId) {
     if (!sessionId) return { ok: false };
@@ -1102,7 +1121,7 @@ Return ONLY valid JSON:
   }
 
   // Generate a real AI image using BYO key, Managed PromptClone Cloud AI, or Pollinations
-  async function generateImage(prompt, seed = 42) {
+  async function generateImage(prompt, seed = 42, roundId = '') {
     const cfg = loadSettings();
     const fullPrompt = `${prompt}. High-quality, vibrant, detailed illustration, clear composition, no text.`;
 
@@ -1160,6 +1179,7 @@ Return ONLY valid JSON:
             rawPrompt: prompt,
             roomCode: RoomSync.getRoomCode(),
             passToken: getPassToken(),
+            roundId: String(roundId || ''),
           }),
         });
         const j = await res.json().catch(() => ({}));
@@ -1167,7 +1187,8 @@ Return ONLY valid JSON:
           return { url: j.url || null, dataUrl: j.dataUrl || null, source: 'banana', model: j.model || 'cloud', error: null };
         }
         if (res.status === 402 || res.status === 429) {
-          return { url: null, dataUrl: null, source: 'builtin', error: j.error || 'Party Pass limit reached' };
+          if (j.trialUsed) cachedPassStatus = { ...(cachedPassStatus || {}), active: false, tier: 'free', freeRemaining: 0, trialUsed: true };
+          return { url: null, dataUrl: null, source: 'builtin', trialUsed: !!j.trialUsed, error: j.error || 'Party Pass limit reached' };
         }
       } catch (_) {}
     }
@@ -1198,7 +1219,7 @@ Return ONLY valid JSON:
   return {
     BANANA_MODELS,
     loadSettings, saveSettings, hasRealImageAI, getActiveImageLabel,
-    getPassToken, setPassToken, isManagedCloudAI, getPassStatus, claimPassSession, redeemVipCode, startCheckout,
+    getPassToken, setPassToken, isManagedCloudAI, getPassStatus, getCachedPassStatus, markTrialComplete, claimPassSession, redeemVipCode, startCheckout,
     askJSON, gradeImagesWithVision, testBananaKey, getLiveImageUrl, generateImage,
   };
 })();

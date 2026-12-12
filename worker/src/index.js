@@ -134,42 +134,97 @@ async function mintPaidPassForSession(env, session) {
   const tierKey = PASS_TIERS[session?.metadata?.tier] ? session.metadata.tier : 'night';
   const tier = PASS_TIERS[tierKey];
   const passToken = randomToken('pass', 24);
+  const paymentIntent = typeof session.payment_intent === 'string'
+    ? session.payment_intent
+    : (session.payment_intent?.id || '');
   const record = {
     tier: tierKey,
     creditsRemaining: tier.credits,
     creditsTotal: tier.credits,
     expiresAt: Date.now() + tier.ttlSeconds * 1000,
-    email: session?.customer_details?.email || '',
+    email: String(session?.customer_details?.email || '').toLowerCase(),
+    sessionId: session.id,
+    paymentIntent,
+    revoked: false,
     createdAt: Date.now(),
   };
   if (env.STORE) {
     await env.STORE.put(`pass:${passToken}`, JSON.stringify(record), { expirationTtl: tier.ttlSeconds });
     await env.STORE.put(`session:${session.id}`, passToken, { expirationTtl: tier.ttlSeconds });
+    if (paymentIntent) {
+      await env.STORE.put(`pi:${paymentIntent}`, passToken, { expirationTtl: tier.ttlSeconds });
+    }
   }
   return { passToken, pass: record };
 }
 
-async function getFreeUsage(env, request) {
-  const limit = Number(env.FREE_DAILY_LIMIT || 6);
-  if (!env.STORE) return { used: 0, limit, remaining: limit, key: null };
-  const ip = request.headers.get('CF-Connecting-IP') || 'anon';
-  const day = new Date().toISOString().slice(0, 10);
-  const key = `free:${day}:${ip}`;
-  const used = Number((await env.STORE.get(key)) || 0);
-  return { used, limit, remaining: Math.max(0, limit - used), key };
+async function revokePassToken(env, passToken, reason = 'refunded') {
+  if (!env.STORE || !passToken) return false;
+  const raw = await env.STORE.get(`pass:${passToken}`);
+  if (!raw) return false;
+  try {
+    const rec = JSON.parse(raw);
+    rec.revoked = true;
+    rec.revokedReason = reason;
+    rec.revokedAt = Date.now();
+    rec.creditsRemaining = 0;
+    const ttl = Math.max(86400, Math.floor(((rec.expiresAt || Date.now() + 86400000) - Date.now()) / 1000));
+    await env.STORE.put(`pass:${passToken}`, JSON.stringify(rec), { expirationTtl: ttl });
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
 
-async function checkAndConsumeCredit(env, request, passToken) {
+const TRIAL_TTL_SECONDS = 30 * 86400; // 1 free trial round per IP per 30 days
+const TRIAL_ROUND_WINDOW_MS = 15 * 60 * 1000; // 15 min max for a single trial round
+
+async function getFreeUsage(env, request) {
+  const limit = Number(env.FREE_DAILY_LIMIT || 4);
+  const globalLimit = Number(env.FREE_GLOBAL_DAILY_LIMIT || 500);
+  if (!env.STORE) {
+    return { used: 0, limit, remaining: limit, trialUsed: false, globalExhausted: false, key: null, globalKey: null, record: null };
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'anon';
+  const day = new Date().toISOString().slice(0, 10);
+  const key = `trial30:${ip}`;
+  const globalKey = `free_global:${day}`;
+  const [rawTrial, rawGlobal] = await Promise.all([
+    env.STORE.get(key),
+    env.STORE.get(globalKey),
+  ]);
+  let rec = { used: 0, roundId: '', firstAt: 0, completed: false };
+  if (rawTrial) {
+    try {
+      const parsed = JSON.parse(rawTrial);
+      if (typeof parsed === 'number') rec.used = parsed;
+      else if (parsed && typeof parsed === 'object') rec = { ...rec, ...parsed };
+    } catch (_) {
+      rec.used = Number(rawTrial) || 0;
+    }
+  }
+  const globalUsed = Number(rawGlobal || 0);
+  const windowExpired = rec.used > 0 && rec.firstAt && (Date.now() - rec.firstAt > TRIAL_ROUND_WINDOW_MS);
+  const trialUsed = !!rec.completed || rec.used >= limit || !!windowExpired;
+  const globalExhausted = globalUsed >= globalLimit;
+  const remaining = (trialUsed || globalExhausted) ? 0 : Math.max(0, limit - rec.used);
+  return { used: rec.used, limit, remaining, trialUsed, globalUsed, globalLimit, globalExhausted, key, globalKey, record: rec };
+}
+
+async function checkAndConsumeCredit(env, request, passToken, roundId = '') {
   // 0. Host VIP Token (unlimited managed AI for the site owner's own parties!)
   if (await isValidVipToken(env, passToken)) {
     return { ok: true, tier: 'vip', remaining: 999 };
   }
 
-  // 1. Paid Party Pass in KV
+  // 1. Paid Party Pass in KV (NEVER throttled by free-trial caps!)
   if (passToken && env.STORE) {
     const raw = await env.STORE.get(`pass:${passToken}`);
     if (raw) {
       const rec = JSON.parse(raw);
+      if (rec.revoked) {
+        return { ok: false, status: 402, error: 'This Party Pass was refunded and deactivated. Grab a fresh pass to keep playing!' };
+      }
       if (rec.expiresAt && Date.now() > rec.expiresAt) {
         return { ok: false, status: 402, error: 'Your Party Pass has expired. Grab a fresh pass to keep generating!' };
       }
@@ -183,18 +238,38 @@ async function checkAndConsumeCredit(env, request, passToken) {
     }
   }
 
-  // 2. Free Demo Trial (1 full 6-player round per IP per day so hosts can try before buying!)
+  // 2. Free Trial: strictly 1 trial round (up to 4 AI images) per IP per 30 days + global daily ceiling
   const free = await getFreeUsage(env, request);
   if (!env.STORE) return { ok: true, tier: 'dev', remaining: 99 };
-  if (free.used >= free.limit) {
+  if (free.globalExhausted) {
     return {
       ok: false,
       status: 402,
-      error: `Free demo round complete (${free.limit}/${free.limit} AI images today). Unlock a Party Night Pass ($12.99) for 80 more live AI images tonight!`,
+      trialUsed: true,
+      error: 'Free trial slots are full for today! Unlock a Party Night Pass ($12.99) for instant access.',
     };
   }
-  await env.STORE.put(free.key, String(free.used + 1), { expirationTtl: 86400 });
-  return { ok: true, tier: 'free', remaining: free.limit - free.used - 1 };
+  const cleanRound = String(roundId || '').trim().slice(0, 48);
+  const differentRound = !!(free.record?.roundId && cleanRound && free.record.roundId !== cleanRound);
+  if (free.trialUsed || differentRound) {
+    return {
+      ok: false,
+      status: 402,
+      trialUsed: true,
+      error: `Your free trial round is complete! Unlock a Party Night Pass ($12.99) for 80 live AI images to continue playing.`,
+    };
+  }
+  const nextRec = {
+    used: (free.record?.used || 0) + 1,
+    roundId: free.record?.roundId || cleanRound,
+    firstAt: free.record?.firstAt || Date.now(),
+    completed: false,
+  };
+  await Promise.all([
+    env.STORE.put(free.key, JSON.stringify(nextRec), { expirationTtl: TRIAL_TTL_SECONDS }),
+    env.STORE.put(free.globalKey, String((free.globalUsed || 0) + 1), { expirationTtl: 86400 }),
+  ]);
+  return { ok: true, tier: 'free', remaining: Math.max(0, free.limit - nextRec.used) };
 }
 
 async function callGeminiImage(apiKey, prompt) {
@@ -421,14 +496,14 @@ async function callGeminiSupportTriage(apiKey, userMessage, history, passCtx) {
 
 PRODUCT FACTS (ground truth — never invent features):
 - How to play: Host opens promptclone.party on ANY device (phone, tablet, laptop, or TV — TV/laptop is completely optional!). Guests scan the QR code with their phone camera and join in 4 seconds with zero app download or account. Everyone studies the same studio picture, describes it in their own words, and AI generates each player's picture and judges who matched closest across 5 axes.
-- Free demo: ${passCtx?.freeLimit ?? 6} free live AI images per day per Wi-Fi/IP so hosts can try a full round before paying.
+- Free demo: 1 free trial round (up to ${passCtx?.freeLimit ?? 4} live AI images) per Wi-Fi/IP so hosts can test the game before paying. After the trial round finishes, a one-time Party Pass unlocks full play.
 - Paid passes (one-time, NO subscription, only the host pays, guests join free):
 ${tierLines}
 - Payment & receipts: Powered by Stripe (Apple Pay, Google Pay, Card, Link). Promo codes are supported at checkout. Stripe emails an automatic receipt for expensing.
 - Moving a pass to another device: Open 🎟️ Pass → tap "🔗 Copy my pass link" and open that private link on the new device (or reopen the Stripe confirmation URL).
 - Duplicate names / fresh party: Guests who refresh auto-rejoin their slot; hosts can tap "🧹 New Party" to clear the roster (default Host PIN is 1234 if prompted).
 - Kid-safe filter: Built-in prompt safety gate blocks NSFW/inappropriate prompts automatically.
-- Refund policy: 100% satisfaction guarantee — unused passes or technical outages are refunded promptly. If the customer asks for a refund, ALWAYS escalate so the owner can issue the refund in Stripe.
+- Refund policy: 100% satisfaction guarantee — unused passes (<20% credits used) or passes disrupted by a technical outage are refunded promptly (and deactivated once refunded). If the customer asks for a refund, ALWAYS escalate so the owner can issue the refund in Stripe.
 
 ${passSummary}
 
@@ -593,7 +668,7 @@ export default {
         managedAI: !!env.GEMINI_API_KEY,
         stripeEnabled: !!env.STRIPE_SECRET_KEY,
         vipEnabled: !!env.VIP_HOST_CODE,
-        freeLimit: Number(env.FREE_DAILY_LIMIT || 6),
+        freeLimit: Number(env.FREE_DAILY_LIMIT || 4),
         publicUrl: env.PUBLIC_URL || url.origin,
         tiers: publicTiers(),
       });
@@ -617,8 +692,8 @@ export default {
         return json({ error: 'Please keep prompts party-friendly and safe for all ages!' }, 400);
       }
 
-      const gate = await checkAndConsumeCredit(env, request, body.passToken);
-      if (!gate.ok) return json({ error: gate.error }, gate.status);
+      const gate = await checkAndConsumeCredit(env, request, body.passToken, body.roundId);
+      if (!gate.ok) return json({ error: gate.error, trialUsed: !!gate.trialUsed }, gate.status);
 
       const gen = await callGeminiImage(env.GEMINI_API_KEY, prompt);
       if (!gen.ok) return json({ error: gen.error }, 502);
@@ -725,6 +800,13 @@ export default {
       const event = JSON.parse(rawBody);
       if (event.type === 'checkout.session.completed') {
         await mintPaidPassForSession(env, event.data?.object);
+      } else if (event.type === 'charge.refunded' || event.type === 'charge.dispute.created') {
+        const obj = event.data?.object || {};
+        const pi = typeof obj.payment_intent === 'string' ? obj.payment_intent : (obj.payment_intent?.id || '');
+        if (pi && env.STORE) {
+          const tok = await env.STORE.get(`pi:${pi}`);
+          if (tok) await revokePassToken(env, tok, event.type);
+        }
       }
       return json({ received: true });
     }
@@ -743,6 +825,34 @@ export default {
         passToken,
         pass: { tier: 'vip', creditsRemaining: 999, creditsTotal: 999, active: true },
       });
+    }
+
+    // 8b. Mark the 1 free trial round complete for this IP (so Round 2 immediately prompts for a Pass)
+    if (pathname === '/api/trial/complete' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      if (await isValidVipToken(env, body.passToken)) return json({ ok: true, tier: 'vip' });
+      if (body.passToken && env.STORE) {
+        const rawPass = await env.STORE.get(`pass:${body.passToken}`);
+        if (rawPass) {
+          try {
+            const p = JSON.parse(rawPass);
+            if (!p.revoked && Date.now() < p.expiresAt && p.creditsRemaining > 0) {
+              return json({ ok: true, tier: p.tier });
+            }
+          } catch (_) {}
+        }
+      }
+      const free = await getFreeUsage(env, request);
+      if (env.STORE && free.key) {
+        const nextRec = {
+          used: Math.max(1, free.record?.used || 0),
+          roundId: free.record?.roundId || String(body.roundId || '').slice(0, 48),
+          firstAt: free.record?.firstAt || Date.now(),
+          completed: true,
+        };
+        await env.STORE.put(free.key, JSON.stringify(nextRec), { expirationTtl: TRIAL_TTL_SECONDS });
+      }
+      return json({ ok: true, trialUsed: true });
     }
 
     // 9. Claim & Status Endpoints for Party Passes (with instant Stripe fallback if webhook hasn't arrived yet!)
@@ -780,17 +890,19 @@ export default {
       const baseMeta = {
         freeRemaining: free.remaining,
         freeLimit: free.limit,
+        trialUsed: !!(free.trialUsed || free.globalExhausted),
+        globalExhausted: !!free.globalExhausted,
         managedAI: !!env.GEMINI_API_KEY,
         stripeEnabled: !!env.STRIPE_SECRET_KEY,
       };
       if (await isValidVipToken(env, token)) {
-        return json({ active: true, tier: 'vip', creditsRemaining: 999, creditsTotal: 999, ...baseMeta });
+        return json({ active: true, tier: 'vip', creditsRemaining: 999, creditsTotal: 999, ...baseMeta, trialUsed: false });
       }
       if (token && env.STORE) {
         const raw = await env.STORE.get(`pass:${token}`);
         if (raw) {
           const rec = JSON.parse(raw);
-          const active = Date.now() < rec.expiresAt && rec.creditsRemaining > 0;
+          const active = !rec.revoked && Date.now() < rec.expiresAt && rec.creditsRemaining > 0;
           return json({ active, ...rec, ...baseMeta });
         }
       }
@@ -1044,6 +1156,37 @@ export default {
       ticket.updatedAt = Date.now();
       await env.STORE.put(`ticket:${ticket.id}`, JSON.stringify(ticket), { expirationTtl: 180 * 86400 });
       return json({ ok: true, ticket });
+    }
+
+    if (pathname === '/api/support/revoke-pass' && request.method === 'POST') {
+      if (!(await isOwnerAuthorized(env, request, url))) {
+        return json({ error: 'Unauthorized' }, 401);
+      }
+      if (!env.STORE) return json({ error: 'Store unavailable' }, 503);
+      const body = await request.json().catch(() => ({}));
+      const query = String(body.query || body.email || body.passToken || '').trim().toLowerCase();
+      if (!query) return json({ error: 'Enter a buyer email, Stripe session ID (cs_...), or pass token.' }, 400);
+
+      let revoked = 0;
+      if (query.startsWith('pass_')) {
+        if (await revokePassToken(env, query, 'owner_revoked')) revoked += 1;
+      } else if (query.startsWith('cs_')) {
+        const tok = await env.STORE.get(`session:${query}`);
+        if (tok && (await revokePassToken(env, tok, 'owner_revoked'))) revoked += 1;
+      } else {
+        const listed = await env.STORE.list({ prefix: 'pass:' });
+        for (const k of listed.keys) {
+          const raw = await env.STORE.get(k.name);
+          if (!raw) continue;
+          try {
+            const rec = JSON.parse(raw);
+            if (!rec.revoked && String(rec.email || '').toLowerCase() === query) {
+              if (await revokePassToken(env, k.name.slice(5), 'owner_revoked')) revoked += 1;
+            }
+          } catch (_) {}
+        }
+      }
+      return json({ ok: true, revoked });
     }
 
     // 11. Static Frontend Assets (index.html + assets/*)

@@ -472,7 +472,7 @@ const Games = (() => {
 
       try {
         // 1. Generate real AI image (Google Nano Banana / OpenAI DALL-E 3 / Pollinations)
-        aiImg = await LiveAI.generateImage(sub.text, idx * 31 + p.name.length + slotIdx);
+        aiImg = await LiveAI.generateImage(sub.text, idx * 31 + p.name.length + slotIdx, roundId);
         if (aiImg.error && warnCb) warnCb(aiImg.error);
 
         // 2. Share crisp 560px JPEG immediately to all 10+ phones (LAN upload OR retained WSS MQTT!)
@@ -776,7 +776,79 @@ const Games = (() => {
       gradingQueue = null;
       gradingSeen = null;
 
+      // Seal the 1 free trial round server-side immediately after Round 1 finishes (for non-paid, non-BYOK hosts)
+      const hasByokKey = !!(liveCfg.apiKey || liveCfg.openaiKey || liveCfg.pollinationsKey);
+      if (LiveAI.isManagedCloudAI() && !hasByokKey) {
+        const curSt = LiveAI.getCachedPassStatus ? LiveAI.getCachedPassStatus() : null;
+        if (!curSt?.active && curSt?.tier !== 'vip') {
+          await LiveAI.markTrialComplete(roundId);
+        }
+      }
+
       await finalizeAndPublishResults(finalResults, aiWarning, true);
+    }
+
+    function needsPassToContinue() {
+      if (!LiveAI.isManagedCloudAI()) return false;
+      const cfg = LiveAI.loadSettings();
+      if (cfg.apiKey || cfg.openaiKey || cfg.pollinationsKey) return false;
+      const st = LiveAI.getCachedPassStatus ? LiveAI.getCachedPassStatus() : null;
+      if (!st) return false;
+      if (st.tier === 'vip' || st.active) return false;
+      return !!(st.trialUsed || st.freeRemaining === 0);
+    }
+
+    function renderTrialPaywallCard(headline, subline) {
+      const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
+      const stripeOn = !!wInfo?.stripeEnabled;
+      const tiers = (Array.isArray(wInfo?.tiers) && wInfo.tiers.length) ? wInfo.tiers : [
+        { key: 'night', badge: '🎉 TONIGHT', title: 'Party Night Pass', price: '$12.99', credits: 80, sub: '48 hours' },
+        { key: 'season', badge: '⭐ BEST VALUE', title: 'Holiday Season Pass', price: '$29.99', credits: 250, sub: '90 days', featured: true },
+        { key: 'team', badge: '🏢 TEAMS', title: 'Office / Client Pack', price: '$149', credits: 800, sub: '14 days' },
+      ];
+      return `
+        <div class="card stack-sm" style="border:2px solid var(--pumpkin);background:linear-gradient(180deg,#FFFDF7 0%,#FFF5F6 100%);box-shadow:0 10px 28px rgba(200,16,46,0.12);">
+          <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+            <div>
+              <span class="tag tag-new">🎟️ FREE TRIAL COMPLETE</span>
+              <h3 style="margin:6px 0 2px;">${headline}</h3>
+              <p class="small muted" style="margin:0;">${subline}</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-paywall-open="1">🎟️ Unlock Party Pass →</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:4px;">
+            ${tiers.map(t => `
+              <button type="button" class="card stack-sm" data-paywall-tier="${esc(t.key)}" style="text-align:left;cursor:pointer;padding:10px 12px;${t.featured ? 'border:2px solid var(--pumpkin);background:#fff;' : 'background:#fff;'}">
+                <span class="xs" style="font-weight:800;color:var(--sage);">${t.badge}</span>
+                <strong style="font-size:0.94rem;">${esc(t.title)}</strong>
+                <div style="font-size:1.3rem;font-weight:900;color:var(--ink);line-height:1.1;">${esc(t.price)} <span class="xs muted" style="font-weight:600;">· ${t.credits} imgs</span></div>
+                <span class="xs" style="color:var(--pumpkin);font-weight:800;">${stripeOn ? '💳 Unlock Instantly →' : 'View Pass →'}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    function wirePaywallCard(rootEl) {
+      rootEl.querySelectorAll('[data-paywall-open]').forEach(btn => {
+        btn.onclick = () => { SoundFX.pop(); App.openPassModal && App.openPassModal(null, { trialEnded: true }); };
+      });
+      rootEl.querySelectorAll('[data-paywall-tier]').forEach(btn => {
+        btn.onclick = async () => {
+          SoundFX.pop();
+          const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
+          if (!wInfo?.stripeEnabled) {
+            App.openPassModal && App.openPassModal(null, { trialEnded: true });
+            return;
+          }
+          btn.style.opacity = '0.6';
+          const res = await LiveAI.startCheckout(btn.dataset.paywallTier);
+          if (!res.ok) {
+            btn.style.opacity = '1';
+            App.openPassModal && App.openPassModal(null, { trialEnded: true });
+          }
+        };
+      });
     }
 
     function render() {
@@ -789,6 +861,7 @@ const Games = (() => {
       if (phase === 'lobby') {
         const holCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'holiday').length;
         const stuCount = GAME_DATA.promptClone.challenges.length - holCount;
+        const paywallLocked = needsPassToContinue();
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
@@ -803,6 +876,11 @@ const Games = (() => {
               </div>
               <button class="btn btn-sm" id="clone-next-scene">🎲 New Image</button>
             </div>
+
+            ${paywallLocked ? renderTrialPaywallCard(
+              'Unlock a Party Pass to Keep Playing!',
+              'Your free trial round is complete. One-time pass, zero subscription — only the host pays and all guests join free!'
+            ) : ''}
 
             <div class="card stack">
               <div class="row-between" style="flex-wrap:wrap;gap:8px;">
@@ -825,7 +903,7 @@ const Games = (() => {
                   <button class="btn btn-sm ${durationSec === 120 ? 'btn-primary' : ''}" data-dur="120">2 min</button>
                   <button class="btn btn-sm ${durationSec === 180 ? 'btn-primary' : ''}" data-dur="180">3 min</button>
                 </div>
-                <button class="btn btn-primary btn-lg" id="clone-start">🚀 Start Challenge!</button>
+                <button class="btn btn-primary btn-lg" id="clone-start">${paywallLocked ? '🎟️ Unlock Pass to Play' : '🚀 Start Challenge!'}</button>
               </div>
               ${!LiveAI.hasRealImageAI() ? `
                 <div class="card-warm row-between" style="padding:10px 12px;">
@@ -844,6 +922,7 @@ const Games = (() => {
             </div>
           </div>`;
 
+        if (paywallLocked) wirePaywallCard(root);
         const aiBtn = document.getElementById('clone-open-ai');
         if (aiBtn) aiBtn.onclick = () => App.openSettingsModal && App.openSettingsModal();
 
@@ -880,7 +959,14 @@ const Games = (() => {
           reader.readAsDataURL(f);
         };
         document.getElementById('clone-custom-desc').oninput = (e) => { customTargetDesc = e.target.value; };
-        document.getElementById('clone-start').onclick = startWriting;
+        document.getElementById('clone-start').onclick = () => {
+          if (needsPassToContinue()) {
+            SoundFX.pop();
+            App.openPassModal && App.openPassModal(null, { trialEnded: true });
+            return;
+          }
+          startWriting();
+        };
         return;
       }
 
@@ -1042,6 +1128,7 @@ const Games = (() => {
               }).join('')}
             </div>`;
         };
+        const paywallNext = needsPassToContinue();
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
@@ -1052,7 +1139,7 @@ const Games = (() => {
               <div class="row" style="flex-wrap:wrap;gap:6px;">
                 <button class="btn btn-sm" id="clone-share-recap">📸 Share Round Recap</button>
                 <button class="btn btn-sm" id="clone-resend">📱 Resend to Phones</button>
-                <button class="btn btn-primary" id="clone-play-again">Next Round →</button>
+                <button class="btn btn-primary" id="clone-play-again">${paywallNext ? '🎟️ Unlock Pass to Continue →' : 'Next Round →'}</button>
               </div>
             </div>
 
@@ -1065,6 +1152,11 @@ const Games = (() => {
                 ` : ''}
               </div>
             ` : ''}
+
+            ${paywallNext ? renderTrialPaywallCard(
+              'Loved that round? Unlock a Party Pass to Keep Playing!',
+              'Your free trial round is complete. Grab a one-time pass (no subscription — guests join free!) for instant next rounds.'
+            ) : ''}
 
             <div class="card-warm stack-sm">
               <div class="row-between">
@@ -1174,9 +1266,10 @@ const Games = (() => {
             </div>
           </div>`;
 
+        if (paywallNext) wirePaywallCard(root);
         if (App.refreshPassPill) App.refreshPassPill();
         const openPassBtn = document.getElementById('clone-open-pass');
-        if (openPassBtn) openPassBtn.onclick = () => { SoundFX.pop(); App.openPassModal && App.openPassModal(); };
+        if (openPassBtn) openPassBtn.onclick = () => { SoundFX.pop(); App.openPassModal && App.openPassModal(null, { trialEnded: paywallNext }); };
 
         document.getElementById('clone-share-recap').onclick = async () => {
           const btn = document.getElementById('clone-share-recap');
@@ -1202,6 +1295,11 @@ const Games = (() => {
           document.getElementById('clone-resend').textContent = '✅ Sent to Phones!';
         };
         document.getElementById('clone-play-again').onclick = () => {
+          if (needsPassToContinue()) {
+            SoundFX.pop();
+            App.openPassModal && App.openPassModal(null, { trialEnded: true });
+            return;
+          }
           customTargetImg = null;
           customTargetThumb = null;
           customTargetUrl = null;
