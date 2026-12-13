@@ -8,20 +8,21 @@ const App = (() => {
   const STORAGE_PLAYERS = 'tg26_players_v1';
   const STORAGE_ROOM = 'tg26_room_v1';
   const STORAGE_ADMIN_PIN = 'tg26_admin_pin_v1';
-  const DEFAULT_ADMIN_PIN = '2026';
 
   function getAdminPin() {
     try {
       const saved = localStorage.getItem(STORAGE_ADMIN_PIN);
       if (saved && saved.trim()) return saved.trim();
     } catch (_) {}
-    return DEFAULT_ADMIN_PIN;
+    return '';
   }
 
   function setAdminPin(pin) {
     const clean = String(pin || '').trim();
-    if (!clean) return;
-    try { localStorage.setItem(STORAGE_ADMIN_PIN, clean); } catch (_) {}
+    try {
+      if (clean) localStorage.setItem(STORAGE_ADMIN_PIN, clean);
+      else localStorage.removeItem(STORAGE_ADMIN_PIN);
+    } catch (_) {}
   }
 
   let players = loadPlayers();
@@ -971,14 +972,15 @@ const App = (() => {
 
   function requireAdminPin(actionLabel, onSuccess, onCancel) {
     const m = document.getElementById('modal-root');
-    m.innerHTML = `
+    const currentPin = getAdminPin();
+    m.innerHTML = currentPin ? `
       <div class="modal-backdrop" id="modal-bg">
         <div class="modal stack" style="max-width:400px;">
           <div class="row-between">
-            <h2>🔒 Host Admin Passcode</h2>
+            <h2>🔒 Host Passcode</h2>
             <button class="btn btn-sm" id="pin-close">✕</button>
           </div>
-          <p class="small muted" style="margin:0;">Enter the Host passcode to confirm: <strong>${esc(actionLabel)}</strong></p>
+          <p class="small muted" style="margin:0;">Enter your Host PIN to confirm: <strong>${esc(actionLabel)}</strong></p>
           <form class="stack" id="pin-form">
             <input type="password" inputmode="numeric" autocomplete="off" class="input mono center" id="pin-input" placeholder="••••" style="font-size:1.6rem;letter-spacing:0.35em;" maxlength="12" required />
             <div id="pin-err" class="xs center" style="color:var(--cranberry);font-weight:700;min-height:18px;"></div>
@@ -988,11 +990,31 @@ const App = (() => {
             </div>
           </form>
         </div>
+      </div>` : `
+      <div class="modal-backdrop" id="modal-bg">
+        <div class="modal stack" style="max-width:420px;">
+          <div class="row-between">
+            <h2>⚠️ Confirm Host Action</h2>
+            <button class="btn btn-sm" id="pin-close">✕</button>
+          </div>
+          <p class="small muted" style="margin:0;">Are you sure you want to: <strong>${esc(actionLabel)}</strong>?</p>
+          <form class="stack" id="pin-form">
+            <div class="stack-sm">
+              <label class="xs muted" for="pin-input"><strong>Optional:</strong> Set your own Host PIN to lock future resets (you can also set or change it anytime in ⚙️ Settings):</label>
+              <input type="password" inputmode="numeric" autocomplete="off" class="input mono center" id="pin-input" placeholder="Leave blank or enter new PIN" style="font-size:1.1rem;letter-spacing:0.15em;" maxlength="12" />
+            </div>
+            <div id="pin-err" class="xs center" style="color:var(--cranberry);font-weight:700;min-height:14px;"></div>
+            <div class="row">
+              <button type="button" class="btn" style="flex:1;" id="pin-cancel">Cancel</button>
+              <button type="submit" class="btn btn-danger" style="flex:1;">✅ Confirm</button>
+            </div>
+          </form>
+        </div>
       </div>`;
 
     const inp = document.getElementById('pin-input');
     const err = document.getElementById('pin-err');
-    setTimeout(() => { try { inp.focus(); } catch (_) {} }, 30);
+    if (currentPin) setTimeout(() => { try { inp.focus(); } catch (_) {} }, 30);
 
     const cancel = () => {
       closeModal();
@@ -1004,7 +1026,15 @@ const App = (() => {
 
     document.getElementById('pin-form').onsubmit = (e) => {
       e.preventDefault();
-      if (inp.value.trim() === getAdminPin()) {
+      const entered = inp.value.trim();
+      if (!currentPin) {
+        if (entered) setAdminPin(entered);
+        SoundFX.ding();
+        closeModal();
+        onSuccess();
+        return;
+      }
+      if (entered === currentPin) {
         SoundFX.ding();
         closeModal();
         onSuccess();
@@ -1583,6 +1613,59 @@ const App = (() => {
   function openSettingsModal() {
     const m = document.getElementById('modal-root');
     const cfg = LiveAI.loadSettings();
+    const hasPin = !!getAdminPin();
+    const pinBlockHtml = `
+      <div class="card stack-sm">
+        <div class="row-between">
+          <strong class="small">🔒 Host Passcode ${hasPin ? '(Active)' : '(Optional)'}</strong>
+          ${hasPin ? `<button type="button" class="btn btn-sm" id="pin-clear" style="color:var(--cranberry);border-color:var(--cranberry);">🔓 Remove PIN</button>` : ''}
+        </div>
+        <p class="xs muted" style="margin:0;">Protects score resets and starting a new party so guests can't accidentally clear the scoreboard.</p>
+        ${hasPin ? `
+          <div class="grid-2">
+            <input type="password" inputmode="numeric" class="input" id="pin-cur" placeholder="Current PIN" maxlength="12" />
+            <input type="password" inputmode="numeric" class="input" id="pin-new" placeholder="New PIN (e.g. 4 digits)" maxlength="12" />
+          </div>
+          <div id="pin-save-msg" class="xs muted">Enter your current PIN to change or remove it.</div>
+        ` : `
+          <input type="password" inputmode="numeric" class="input" id="pin-new" placeholder="Choose your own PIN (e.g. 4 digits)" maxlength="12" />
+          <div id="pin-save-msg" class="xs muted">No PIN set yet — choose any PIN you like, or leave blank.</div>
+        `}
+      </div>`;
+
+    function applyPinSave() {
+      const curEl = document.getElementById('pin-cur');
+      const newPin = (document.getElementById('pin-new')?.value || '').trim();
+      const msgEl = document.getElementById('pin-save-msg');
+      if (!newPin) return true;
+      if (hasPin) {
+        const curPin = (curEl?.value || '').trim();
+        if (curPin !== getAdminPin()) {
+          SoundFX.wrong();
+          if (msgEl) { msgEl.style.color = 'var(--cranberry)'; msgEl.textContent = '❌ Current PIN is incorrect — passcode not changed.'; }
+          return false;
+        }
+      }
+      setAdminPin(newPin);
+      return true;
+    }
+
+    function wirePinClear() {
+      const clr = document.getElementById('pin-clear');
+      if (!clr) return;
+      clr.onclick = () => {
+        const curPin = (document.getElementById('pin-cur')?.value || '').trim();
+        const msgEl = document.getElementById('pin-save-msg');
+        if (curPin !== getAdminPin()) {
+          SoundFX.wrong();
+          if (msgEl) { msgEl.style.color = 'var(--cranberry)'; msgEl.textContent = '❌ Enter your Current PIN above first to remove it.'; }
+          return;
+        }
+        setAdminPin('');
+        SoundFX.pop();
+        openSettingsModal();
+      };
+    }
 
     // On managed cloud (promptclone.party), never show API key setup to end-users — show clean Host Settings only.
     if (LiveAI.isManagedCloudAI()) {
@@ -1594,15 +1677,7 @@ const App = (() => {
               <button class="btn btn-sm" id="modal-close">✕</button>
             </div>
 
-            <div class="card stack-sm">
-              <strong class="small">🔒 Host Admin Passcode</strong>
-              <p class="xs muted" style="margin:0;">Protects score resets and starting a new party so guests can't accidentally clear the scoreboard.</p>
-              <div class="grid-2">
-                <input type="password" inputmode="numeric" class="input" id="pin-cur" placeholder="Current PIN (default 1234)" maxlength="12" />
-                <input type="password" inputmode="numeric" class="input" id="pin-new" placeholder="New PIN (e.g. 4 digits)" maxlength="12" />
-              </div>
-              <div id="pin-save-msg" class="xs muted">Leave blank to keep your current passcode.</div>
-            </div>
+            ${pinBlockHtml}
 
             <div class="row" style="gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm" id="set-open-pass">🎟️ Manage Party Pass</button>
@@ -1617,19 +1692,9 @@ const App = (() => {
       document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
       document.getElementById('set-open-pass').onclick = () => { SoundFX.pop(); openPassModal(); };
       document.getElementById('set-open-support').onclick = () => { SoundFX.pop(); openSupportModal(false); };
+      wirePinClear();
       document.getElementById('ai-save').onclick = () => {
-        const curPin = document.getElementById('pin-cur').value.trim();
-        const newPin = document.getElementById('pin-new').value.trim();
-        const msgEl = document.getElementById('pin-save-msg');
-        if (newPin) {
-          if (curPin !== getAdminPin()) {
-            SoundFX.wrong();
-            msgEl.style.color = 'var(--cranberry)';
-            msgEl.textContent = '❌ Current PIN is incorrect — passcode not changed.';
-            return;
-          }
-          setAdminPin(newPin);
-        }
+        if (!applyPinSave()) return;
         SoundFX.ding();
         closeModal();
       };
@@ -1688,14 +1753,7 @@ const App = (() => {
             </div>
           </details>
 
-          <div class="card stack-sm">
-            <strong class="small">🔒 Change Host Admin Passcode (Protects Score Resets)</strong>
-            <div class="grid-2">
-              <input type="password" inputmode="numeric" class="input" id="pin-cur" placeholder="Current PIN" maxlength="12" />
-              <input type="password" inputmode="numeric" class="input" id="pin-new" placeholder="New PIN (e.g. 4 digits)" maxlength="12" />
-            </div>
-            <div id="pin-save-msg" class="xs muted">Leave blank to keep your current passcode.</div>
-          </div>
+          ${pinBlockHtml}
 
           <button class="btn btn-primary btn-lg" id="ai-save">Save Settings</button>
         </div>
@@ -1730,20 +1788,9 @@ const App = (() => {
 
     document.getElementById('modal-close').onclick = closeModal;
     document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
+    wirePinClear();
     document.getElementById('ai-save').onclick = () => {
-      const curPin = document.getElementById('pin-cur').value.trim();
-      const newPin = document.getElementById('pin-new').value.trim();
-      const msgEl = document.getElementById('pin-save-msg');
-      if (newPin) {
-        if (curPin !== getAdminPin()) {
-          SoundFX.wrong();
-          msgEl.style.color = 'var(--cranberry)';
-          msgEl.textContent = '❌ Current PIN is incorrect — passcode not changed.';
-          return;
-        }
-        setAdminPin(newPin);
-      }
-
+      if (!applyPinSave()) return;
       LiveAI.saveSettings({
         provider: document.getElementById('ai-provider').value,
         apiKey: document.getElementById('ai-key').value.trim(),
@@ -2981,7 +3028,7 @@ const App = (() => {
             <button class="icon-pill" id="btn-leaderboard">🏆 Scores</button>
             <button class="icon-pill" id="btn-voice" title="Toggle AI Voice Host">🗣️ Voice</button>
             <button class="icon-pill" id="btn-sound" title="Mute Sound Effects">🔊</button>
-            <button class="icon-pill" id="btn-ai" title="AI Settings">⚙️</button>
+            <button class="icon-pill" id="btn-ai" title="Host Settings">⚙️</button>
           </div>
         </header>
         <nav id="game-nav" class="row-between" style="display:none;margin-bottom:14px;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;"></nav>

@@ -244,13 +244,21 @@ async function main() {
     const fetchRes = await fetch(`${BASE_URL}${uploadedUrl}`);
     assert(fetchRes.ok && (fetchRes.headers.get('content-type') || '').startsWith('image/'), `Uploaded image served cleanly over HTTP (${fetchRes.status}, ${fetchRes.headers.get('content-type')})`);
 
-    // 4. Back Arrow & Admin Passcode Lock QA
-    console.log('\n4️⃣  Testing Back Arrow Navigation & Admin Passcode (2026)...');
+    // 4. Back Arrow & Host-Chosen Admin Passcode Lock QA
+    console.log('\n4️⃣  Testing Back Arrow Navigation & Host-Chosen Passcode...');
     await host.click('#btn-back-menu');
     await host.waitFor(`document.body.innerText.includes('PromptClone') && !!document.querySelector('[data-open="promptClone"]')`);
     assert(true, 'Back Arrow (← Main Menu) cleanly returned from Prompt Clone to Main Menu');
 
-    // Test Reset Scores PIN protection
+    // Host chooses their own custom PIN (7788) in Settings — no hardcoded default PIN!
+    await host.click('#btn-ai');
+    await host.waitFor(`!!document.getElementById('pin-new') && !document.getElementById('pin-cur')`);
+    await host.type('#pin-new', '7788');
+    await host.click('#ai-save');
+    await host.waitFor(`!document.getElementById('pin-new')`);
+    assert(true, 'Host created their own custom PIN (7788) with no hardcoded default!');
+
+    // Test Reset Scores PIN protection with the host-chosen PIN
     await host.click('#hub-reset-scores');
     await host.waitFor(`!!document.getElementById('pin-input')`);
     await host.type('#pin-input', '9999');
@@ -258,11 +266,11 @@ async function main() {
     await host.waitFor(`document.getElementById('pin-err').textContent.includes('Wrong passcode')`);
     assert(true, 'Wrong PIN (9999) rejected — kids cannot wipe scores!');
 
-    await host.type('#pin-input', '2026');
+    await host.type('#pin-input', '7788');
     await host.click('#pin-form button[type="submit"]');
     await host.waitFor(`!document.getElementById('hub-reset-scores') && document.getElementById('btn-leaderboard').textContent.includes('Scores')`);
     await g1.waitFor(`document.getElementById('phone-score-pts')?.textContent === '0 pts'`);
-    assert(true, 'Correct PIN (2026) reset all scores to 0 on Host AND synced 0 pts to Guest Phones!');
+    assert(true, 'Host-chosen PIN (7788) reset all scores to 0 on Host AND synced 0 pts to Guest Phones!');
 
     // 5. Verify Bonus Party Arcade drawer is removed from Hub + Mid-Round Exit Guard
     console.log('\n5️⃣  Verifying clean PromptClone-only Hub + Mid-Round Exit Guard...');

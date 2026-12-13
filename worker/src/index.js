@@ -532,7 +532,7 @@ PRODUCT FACTS (ground truth — never invent features):
 ${tierLines}
 - Payment & receipts: Powered by Stripe (Apple Pay, Google Pay, Card, Link). Promo codes are supported at checkout. Stripe emails an automatic receipt for expensing.
 - Moving a pass to another device: Open 🎟️ Pass → tap "🔗 Copy my pass link" and open that private link on the new device (or reopen the Stripe confirmation URL).
-- Duplicate names / fresh party: Guests who refresh auto-rejoin their slot; hosts can tap "🧹 New Party" to clear the roster (default Host PIN is 1234 if prompted).
+- Duplicate names / fresh party: Guests who refresh auto-rejoin their slot; hosts can tap "🧹 New Party" to clear the roster and can optionally set their own Host PIN in ⚙️ Settings to lock score resets.
 - Kid-safe filter: Built-in safety filter blocks NSFW/inappropriate prompts automatically.
 - Purchase policy (ALL SALES FINAL — NO REFUNDS): Every host gets a free trial round to test PromptClone before purchasing. Because Party Passes unlock instant digital access immediately, all Party Pass purchases are final and non-refundable. Never offer or promise a refund. Politely explain this policy if someone asks for a refund.
 
