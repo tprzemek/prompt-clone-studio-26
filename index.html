@@ -8630,8 +8630,8 @@ const App = (() => {
         <footer class="row-between" style="padding:8px 4px 16px;flex-wrap:wrap;gap:8px;opacity:0.9;">
           <span class="xs muted">🎄 PromptClone · Zero-install AI party game</span>
           <div class="row" style="gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" id="hub-open-support">💬 Help &amp; AI Support</button>
-            <button type="button" class="btn btn-sm" id="hub-open-terms">📜 Terms &amp; Refunds</button>
+            <button type="button" class="btn btn-sm" id="hub-open-support">💬 Help &amp; Support</button>
+            <button type="button" class="btn btn-sm" id="hub-open-terms">📜 Terms &amp; Privacy</button>
             ${String(LiveAI.getPassToken() || '').startsWith('vip_') ? `<button type="button" class="btn btn-sm" id="hub-open-support-admin" style="border-color:var(--gold);color:var(--ink);">👑 Support Queue</button>` : ''}
           </div>
         </footer>
@@ -9056,7 +9056,7 @@ const App = (() => {
           ? `🔥 <strong>Today's free trial spots are full!</strong> High holiday party demand — pick a one-time Party Pass below for instant access right now (zero subscription, and all guests join free!).`
           : trialEnded
             ? `🎉 <strong>Free Trial Round Complete!</strong> Pick a one-time Party Pass below to continue playing — instant unlock, zero subscription, and all guests join free!`
-            : `✨ <strong>1 Free Trial Round Included</strong> (up to ${status.freeLimit ?? 4} live AI images). Unlock a one-time Party Pass anytime for the whole party — zero API key setup!`;
+            : `✨ <strong>1 Free Trial Round Included</strong> (up to ${status.freeLimit ?? 4} live AI images). Unlock a one-time Party Pass anytime for the whole party — play instantly in your browser!`;
 
     // Prices come from the worker (/api/info → tiers) so Stripe + UI never drift; local copy is a fallback.
     const fallbackTiers = [
@@ -9133,7 +9133,7 @@ const App = (() => {
           </details>
           <p class="xs muted center" style="margin:0;">
             Instant activation via Apple Pay, Google Pay, or Card · Powered by Stripe · 100% browser-based<br>
-            <button type="button" id="pass-open-support" style="background:none;border:none;color:var(--sage);font-weight:700;cursor:pointer;text-decoration:underline;padding:4px 0;font-size:inherit;">💬 Questions, receipts, or refund help? Ask AI Support →</button>
+            <button type="button" id="pass-open-support" style="background:none;border:none;color:var(--sage);font-weight:700;cursor:pointer;text-decoration:underline;padding:4px 0;font-size:inherit;">💬 Have a question or need help? Contact Support →</button>
           </p>
         </div>
       </div>`;
@@ -9216,7 +9216,7 @@ const App = (() => {
     const starters = [
       'How do guests join without downloading an app?',
       'How do I move my Party Pass to another device?',
-      'I need help with a payment or refund',
+      'I have a question about my payment or receipt',
       'Planning an office party for 40+ guests',
     ];
 
@@ -9227,14 +9227,14 @@ const App = (() => {
             <div class="row-between" style="flex-wrap:nowrap;align-items:flex-start;">
               <div>
                 <h2 style="margin:0;">💬 PromptClone Support</h2>
-                <div class="xs muted">Instant AI help 24/7 — complex or billing issues escalate directly to our team.</div>
+                <div class="xs muted">We're here to help 24/7 — ask a question anytime and our team will take care of you.</div>
               </div>
               <button class="btn btn-sm" id="modal-close" style="flex:0 0 auto;">✕</button>
             </div>
 
             ${!thread.length ? `
               <div class="stack-sm">
-                <div class="xs muted" style="font-weight:700;">Quick questions:</div>
+                <div class="xs muted" style="font-weight:700;">Popular questions:</div>
                 <div class="row" style="flex-wrap:wrap;gap:6px;">
                   ${starters.map((q, i) => `<button type="button" class="btn btn-sm" data-starter="${i}" style="font-size:0.78rem;">${esc(q)}</button>`).join('')}
                 </div>
@@ -9245,7 +9245,7 @@ const App = (() => {
                   <div style="padding:10px 12px;border-radius:12px;font-size:0.88rem;line-height:1.45;${msg.role === 'user'
                     ? 'background:var(--pine-800);color:#fff;align-self:flex-end;max-width:88%;'
                     : 'background:var(--surface-alt);border:1px solid var(--border);color:var(--ink);align-self:flex-start;max-width:94%;'}">
-                    <div class="xs" style="opacity:0.7;margin-bottom:2px;font-weight:700;">${msg.role === 'user' ? 'You' : '🎄 PromptClone AI'}</div>
+                    <div class="xs" style="opacity:0.7;margin-bottom:2px;font-weight:700;">${msg.role === 'user' ? 'You' : '🎄 PromptClone Support'}</div>
                     <div>${esc(msg.text).replace(/\n/g, '<br>')}</div>
                   </div>
                 `).join('')}
@@ -9253,34 +9253,34 @@ const App = (() => {
             `}
 
             <form class="row" id="sup-ask-form" style="gap:6px;">
-              <input class="input" id="sup-input" placeholder="Ask anything or describe an issue..." style="flex:1;padding:9px 12px;font-size:0.9rem;" maxlength="900" required />
+              <input class="input" id="sup-input" placeholder="Ask a question or tell us how we can help..." style="flex:1;padding:9px 12px;font-size:0.9rem;" maxlength="900" required />
               <button type="submit" class="btn btn-primary btn-sm" id="sup-send">Send</button>
             </form>
             <div id="sup-status" class="xs muted" style="min-height:16px;">
               ${ticketId ? (escalated
-                ? `🚨 <strong>Ticket ${esc(ticketId)} escalated</strong> for human follow-up.`
-                : `✅ Logged as <strong>${esc(ticketId)}</strong> · Answered by AI. <button type="button" id="sup-want-human" style="background:none;border:none;color:var(--pumpkin);font-weight:700;cursor:pointer;text-decoration:underline;padding:0;font-size:inherit;">Still need a human?</button>`)
+                ? `📩 <strong>Ticket ${esc(ticketId)}</strong> has been sent to our team for follow-up.`
+                : `✅ Ticket <strong>${esc(ticketId)}</strong> · <button type="button" id="sup-want-human" style="background:none;border:none;color:var(--pumpkin);font-weight:700;cursor:pointer;text-decoration:underline;padding:0;font-size:inherit;">Need more help from our team?</button>`)
                 : ''}
             </div>
 
             ${escalated ? `
               <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
                 ${escalatedSaved
-                  ? `<div class="small" style="color:var(--sage);font-weight:700;">✅ Got it! Ticket <strong>${esc(ticketId)}</strong> is in the priority human queue — we'll follow up shortly.</div>`
-                  : `<div class="small"><strong>🙋 Human follow-up (${esc(ticketId || 'New Ticket')})</strong><br><span class="xs muted">Leave your email or phone so the host/owner can reply or process your refund.</span></div>
+                  ? `<div class="small" style="color:var(--sage);font-weight:700;">✅ Got it! Ticket <strong>${esc(ticketId)}</strong> is with our team — we'll get back to you shortly.</div>`
+                  : `<div class="small"><strong>📩 Follow-up from our team (${esc(ticketId || 'New Request')})</strong><br><span class="xs muted">Leave your email or phone number and someone from our team will get right back to you.</span></div>
                      <form class="stack-sm" id="sup-esc-form">
                        <input class="input" id="sup-contact" placeholder="Your email or phone number..." required style="padding:8px 10px;font-size:0.86rem;" />
-                       <input class="input" id="sup-note" placeholder="Optional extra details (e.g., Stripe receipt time or room code)..." style="padding:8px 10px;font-size:0.86rem;" />
-                       <button type="submit" class="btn btn-primary btn-sm">🚨 Send to Human Queue</button>
+                       <input class="input" id="sup-note" placeholder="Optional extra details (e.g., checkout email or room code)..." style="padding:8px 10px;font-size:0.86rem;" />
+                       <button type="submit" class="btn btn-primary btn-sm">📩 Send to Our Team</button>
                      </form>`}
               </div>
             ` : ''}
 
             <details ${expandPolicies ? 'open' : ''} style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
-              <summary class="xs" style="cursor:pointer;font-weight:800;">📜 Terms of Service, Privacy &amp; Refund Policy</summary>
+              <summary class="xs" style="cursor:pointer;font-weight:800;">📜 Terms of Service, Privacy &amp; Purchase Policy</summary>
               <div class="xs muted stack-sm" style="margin-top:8px;line-height:1.5;">
-                <div><strong>Refund Policy (100% Satisfaction):</strong> Party Passes are one-time purchases (no recurring subscriptions). Unused passes (&lt;20% credits used) or passes disrupted by a technical outage are refunded promptly and deactivated — just type <em>"I need a refund"</em> above and leave your checkout email so we can issue it in Stripe.</div>
-                <div><strong>Privacy:</strong> Guests never create accounts. Game prompts are sent to Google Gemini solely to generate and score live round artwork; payments are processed securely by Stripe (PromptClone never sees or stores card numbers). Support messages are logged in our ticket database so AI can assist and escalate unresolved issues.</div>
+                <div><strong>Purchase Policy (All Sales Final):</strong> Every host gets a free trial round to try PromptClone before buying. Because Party Passes unlock instant digital access right away, all Party Pass purchases are one-time (no subscriptions) and <strong>non-refundable</strong>.</div>
+                <div><strong>Privacy:</strong> Guests never create accounts. Game prompts are used solely to generate and score live round artwork; payments are processed securely by Stripe (PromptClone never sees or stores card numbers). Support messages are saved in our help desk so our team can assist you.</div>
                 <div><strong>Acceptable Use:</strong> PromptClone is designed for all-ages family, friend, and workplace parties. Built-in moderation blocks NSFW/abusive prompts.</div>
               </div>
             </details>
@@ -9301,7 +9301,7 @@ const App = (() => {
         const sendBtn = document.getElementById('sup-send');
         const stEl = document.getElementById('sup-status');
         if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '⏳'; }
-        if (stEl) stEl.textContent = '🤖 Checking your pass & drafting an answer…';
+        if (stEl) stEl.textContent = '⏳ Looking into your question…';
         try {
           const res = await fetch('/api/support/ask', {
             method: 'POST',
@@ -9319,10 +9319,10 @@ const App = (() => {
             thread.push({ role: 'ai', text: j.answer });
             if (j.needsEscalation) escalated = true;
           } else {
-            thread.push({ role: 'ai', text: j.error || 'Support AI is offline on local preview. On promptclone.party this answers instantly and logs to the support database.' });
+            thread.push({ role: 'ai', text: j.error || 'Support chat is available live on promptclone.party.' });
           }
         } catch (_) {
-          thread.push({ role: 'ai', text: 'Could not reach the support server right now — check your connection and try again.' });
+          thread.push({ role: 'ai', text: 'Could not reach support right now — please check your connection and try again.' });
         }
         renderSupport();
       };
@@ -9353,7 +9353,7 @@ const App = (() => {
           const note = document.getElementById('sup-note')?.value.trim();
           if (!contact) return;
           const btn = escForm.querySelector('button[type="submit"]');
-          if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving…'; }
+          if (btn) { btn.disabled = true; btn.textContent = '⏳ Sending…'; }
           try {
             const res = await fetch('/api/support/escalate', {
               method: 'POST',
@@ -9372,11 +9372,11 @@ const App = (() => {
               SoundFX.correct();
               renderSupport();
             } else {
-              if (btn) { btn.disabled = false; btn.textContent = '🚨 Send to Human Queue'; }
-              alert(j.error || 'Could not submit escalation.');
+              if (btn) { btn.disabled = false; btn.textContent = '📩 Send to Our Team'; }
+              alert(j.error || 'Could not send request.');
             }
           } catch (_) {
-            if (btn) { btn.disabled = false; btn.textContent = '🚨 Send to Human Queue'; }
+            if (btn) { btn.disabled = false; btn.textContent = '📩 Send to Our Team'; }
           }
         };
       }
@@ -9392,7 +9392,7 @@ const App = (() => {
       <div class="modal-backdrop" id="modal-bg">
         <div class="modal stack" style="max-width:680px;">
           <div class="row-between">
-            <h2 style="margin:0;">👑 AI Support Triage Queue</h2>
+            <h2 style="margin:0;">👑 Support Queue</h2>
             <button class="btn btn-sm" id="modal-close">✕</button>
           </div>
           <div class="muted small">⏳ Loading support database…</div>
@@ -9422,7 +9422,7 @@ const App = (() => {
         <div class="modal stack" style="max-width:680px;">
           <div class="row-between" style="flex-wrap:nowrap;align-items:flex-start;">
             <div>
-              <h2 style="margin:0;">👑 AI Support Triage Queue</h2>
+              <h2 style="margin:0;">👑 Support Queue</h2>
               <div class="xs muted">AI auto-resolved <strong>${c.resolved_by_ai}/${c.total}</strong> (${aiRate}%) · <strong>${c.escalated}</strong> waiting on you</div>
             </div>
             <button class="btn btn-sm" id="modal-close" style="flex:0 0 auto;">✕</button>
@@ -9532,6 +9532,59 @@ const App = (() => {
   function openSettingsModal() {
     const m = document.getElementById('modal-root');
     const cfg = LiveAI.loadSettings();
+
+    // On managed cloud (promptclone.party), never show API key setup to end-users — show clean Host Settings only.
+    if (LiveAI.isManagedCloudAI()) {
+      m.innerHTML = `
+        <div class="modal-backdrop" id="modal-bg">
+          <div class="modal stack">
+            <div class="row-between">
+              <h2 style="margin:0;">⚙️ Host Settings</h2>
+              <button class="btn btn-sm" id="modal-close">✕</button>
+            </div>
+
+            <div class="card stack-sm">
+              <strong class="small">🔒 Host Admin Passcode</strong>
+              <p class="xs muted" style="margin:0;">Protects score resets and starting a new party so guests can't accidentally clear the scoreboard.</p>
+              <div class="grid-2">
+                <input type="password" inputmode="numeric" class="input" id="pin-cur" placeholder="Current PIN (default 1234)" maxlength="12" />
+                <input type="password" inputmode="numeric" class="input" id="pin-new" placeholder="New PIN (e.g. 4 digits)" maxlength="12" />
+              </div>
+              <div id="pin-save-msg" class="xs muted">Leave blank to keep your current passcode.</div>
+            </div>
+
+            <div class="row" style="gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="set-open-pass">🎟️ Manage Party Pass</button>
+              <button type="button" class="btn btn-sm" id="set-open-support">💬 Help &amp; Support</button>
+            </div>
+
+            <button class="btn btn-primary btn-lg" id="ai-save">Save Settings</button>
+          </div>
+        </div>`;
+
+      document.getElementById('modal-close').onclick = closeModal;
+      document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
+      document.getElementById('set-open-pass').onclick = () => { SoundFX.pop(); openPassModal(); };
+      document.getElementById('set-open-support').onclick = () => { SoundFX.pop(); openSupportModal(false); };
+      document.getElementById('ai-save').onclick = () => {
+        const curPin = document.getElementById('pin-cur').value.trim();
+        const newPin = document.getElementById('pin-new').value.trim();
+        const msgEl = document.getElementById('pin-save-msg');
+        if (newPin) {
+          if (curPin !== getAdminPin()) {
+            SoundFX.wrong();
+            msgEl.style.color = 'var(--cranberry)';
+            msgEl.textContent = '❌ Current PIN is incorrect — passcode not changed.';
+            return;
+          }
+          setAdminPin(newPin);
+        }
+        SoundFX.ding();
+        closeModal();
+      };
+      return;
+    }
+
     m.innerHTML = `
       <div class="modal-backdrop" id="modal-bg">
         <div class="modal stack">
@@ -10418,9 +10471,9 @@ const App = (() => {
           <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
             <strong class="small">🎄 Want to Host PromptClone at Your Christmas or Office Party?</strong>
             <p class="xs muted" style="margin:0;">${stripeLive
-              ? 'Zero app download &amp; zero API setup — guests join in 4 seconds via QR! Try a free demo round or grab a Party Pass starting at $12.99:'
+              ? 'Zero app download or signup — guests join in 4 seconds via QR! Try a free round or grab a Party Pass starting at $12.99:'
               : 'Zero app download — guests join in 4 seconds via QR! Drop your email for an early-access Host Pass link:'}</p>
-            ${stripeLive ? `<a class="btn btn-primary btn-sm" href="${window.location.origin}/?open_pass=1" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">🎟️ Host Your Own Party — From $7.99 →</a>` : ''}
+            ${stripeLive ? `<a class="btn btn-primary btn-sm" href="${window.location.origin}/?open_pass=1" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">🎟️ Host Your Own Party — From $12.99 →</a>` : ''}
             <form class="row" id="p-waitlist-form" style="gap:6px;">
               <input type="email" class="input" id="p-waitlist-email" placeholder="you@email.com" style="flex:1;min-width:160px;padding:8px 10px;font-size:0.86rem;" required />
               <button type="submit" class="btn ${stripeLive ? '' : 'btn-primary'} btn-sm">📩 Get Host Link</button>
