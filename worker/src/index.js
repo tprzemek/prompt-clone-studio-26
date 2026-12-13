@@ -372,21 +372,32 @@ async function callGeminiVisionGrade(apiKey, body) {
           body: JSON.stringify({
             contents: [{
               parts: [
-                {
-                  text: `You are a strict, fair, highly quantified visual art judge for a competitive PromptClone game.
-Image 1 is the ORIGINAL target artwork. Image 2 was AI-generated from ${playerName || 'Player'}'s prompt: "${playerPrompt || ''}".${rubricText}
-Grade Image 2 against Image 1 strictly and objectively across these 5 quantified axes (use exact discriminating integers across the full range — NEVER default to 70 or cluster scores!):
-- subject (0-30): exact species/character, pose, expression, count (wrong main subject = 0-8)
-- setting (0-20): exact environment, background landmarks, time of day, weather
-- props (0-20): clothing, hats, held items, secondary characters/objects (deduct clearly for missing or invented props)
-- style (0-15): exact art medium & rendering technique (wrong medium = 0-5)
-- composition (0-15): color palette, lighting temperature, camera angle, framing
-CALIBRATION (use the FULL range): visually near-identical to Image 1 = 92-99 total; strong clone with the right subject, setting, style and most props = 75-90; right subject but wrong style or setting = 45-70; loosely related theme only = 20-40; unrelated image = 3-15. Award each axis its full max when that aspect genuinely matches — do not hold back points out of strictness.
-Return ONLY valid JSON:
-{"subject": int, "setting": int, "props": int, "style": int, "composition": int, "notes": {"subject": "4-9 word reason", "setting": "4-9 word reason", "props": "4-9 word reason", "style": "4-9 word reason", "composition": "4-9 word reason"}, "comment": "2-3 concrete sentences: praise the strongest specific visual matches and explain the exact missing/different details that cost points."}`,
-                },
+                { text: 'IMAGE 1 (ORIGINAL TARGET ARTWORK):' },
                 { inlineData: imgA },
+                { text: `IMAGE 2 (AI CLONE GENERATED FROM ${playerName || 'Player'}'s PROMPT: "${playerPrompt || ''}"):` },
                 { inlineData: imgB },
+                {
+                  text: `You are an enthusiastic, accurate visual art judge for the party game PromptClone.
+Compare IMAGE 2 directly against IMAGE 1 visually.${rubricText}
+Score EACH of the 5 visual axes independently as an integer percentage from 0 to 100:
+- subjectPct (0-100): species/character, pose, expression, count
+- settingPct (0-100): environment, background landmarks, time of day, weather
+- propsPct (0-100): clothing, hats, held items, secondary objects/characters
+- stylePct (0-100): art medium & rendering technique
+- compositionPct (0-100): color palette, lighting, camera angle, framing
+
+SCORING SCALE FOR EVERY AXIS (use the FULL 0-100 range honestly):
+- 95-100: Visually identical or virtually indistinguishable on this axis — award 98-100 when there are no visible differences!
+- 80-94: Strong match — clearly the same subject/setting/style with only minor differences
+- 55-79: Partial match — right general idea, noticeable missing details or style drift
+- 25-54: Loose/weak match — only vaguely related
+- 0-24: Missing or completely different
+
+IMPORTANT: Do NOT dock points out of caution when IMAGE 2 genuinely matches IMAGE 1. If IMAGE 2 looks identical to IMAGE 1, every axis MUST be 96-100.
+
+Return ONLY valid JSON:
+{"subjectPct": int, "settingPct": int, "propsPct": int, "stylePct": int, "compositionPct": int, "notes": {"subject": "4-9 word visual note", "setting": "4-9 word visual note", "props": "4-9 word visual note", "style": "4-9 word visual note", "composition": "4-9 word visual note"}, "comment": "2-3 concrete sentences: celebrate the strongest visual matches and note any specific differences."}`,
+                },
               ],
             }],
             generationConfig,
@@ -406,11 +417,18 @@ Return ONLY valid JSON:
       if (!txt) { lastErr = `${model}: empty text`; continue; }
       const j = JSON.parse(txt);
       const clamp = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
-      const sub = clamp(j.subject, 30);
-      const set = clamp(j.setting, 20);
-      const prp = clamp(j.props, 20);
-      const sty = clamp(j.style, 15);
-      const cmp = clamp(j.composition, 15);
+      const fromPctOrRaw = (pctVal, rawVal, max) => {
+        if (pctVal !== undefined && pctVal !== null && Number.isFinite(Number(pctVal))) {
+          const pct = Math.max(0, Math.min(100, Number(pctVal)));
+          return Math.max(0, Math.min(max, Math.round((pct / 100) * max)));
+        }
+        return clamp(rawVal, max);
+      };
+      const sub = fromPctOrRaw(j.subjectPct, j.subject, 30);
+      const set = fromPctOrRaw(j.settingPct, j.setting, 20);
+      const prp = fromPctOrRaw(j.propsPct, j.props, 20);
+      const sty = fromPctOrRaw(j.stylePct, j.style, 15);
+      const cmp = fromPctOrRaw(j.compositionPct, j.composition, 15);
       const total = Math.max(5, Math.min(99, sub + set + prp + sty + cmp));
       const notes = j.notes && typeof j.notes === 'object' ? j.notes : {};
       return {
