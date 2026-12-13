@@ -580,16 +580,25 @@ const App = (() => {
         RoomSync.send({ type: 'WAITLIST_LEAD', email: clean, name });
       }
     } catch (_) {}
-    // Also send to Cloudflare Worker /api/waitlist if hosted on custom Worker backend!
+    // Also send to Cloudflare Worker /api/waitlist (saves subscriber + emails host link via Resend)
     try {
       const res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: clean, name, source: window.location.hostname, roomCode: RoomSync.getRoomCode() }),
       });
-      if (res.ok) return { ok: true, msg: '✅ You\'re on the list! We\'ll send your Holiday Host Pass link.' };
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        return {
+          ok: true,
+          msg: data.emailed
+            ? '✅ Host link sent to your inbox! We\'ll also let you know when new party themes drop.'
+            : '✅ Saved! We\'ll email you when new party themes drop — bookmark promptclone.party to host anytime.',
+        };
+      }
+      if (data.error) return { ok: false, msg: data.error };
     } catch (_) {}
-    return { ok: true, msg: '✅ You\'re on the list! Bookmark promptclone.party for your holiday party!' };
+    return { ok: true, msg: '✅ Saved! Bookmark promptclone.party to host your own party anytime!' };
   }
 
   function renderHub() {
@@ -601,17 +610,23 @@ const App = (() => {
     root.innerHTML = `
       <div class="stack fade-in">
         <div class="card-warm stack hero-xmas" style="padding:22px;">
-          <div class="row-between" style="flex-wrap:wrap;gap:12px;">
-            <div class="stack-sm" style="max-width:600px;">
+          <div class="row-between" style="flex-wrap:wrap;gap:14px;">
+            <div class="stack-sm" style="max-width:580px;">
               <div class="row" style="flex-wrap:wrap;gap:6px;">
-                <span class="tag tag-new">🎄 HOLIDAY PARTY EDITION</span>
+                <span class="tag tag-new">🎅 CHRISTMAS &amp; HOLIDAY EDITION</span>
                 <span class="tag tag-gold">✨ 40 Studio Artworks + Custom Photo Mode</span>
               </div>
-              <h1 style="margin:2px 0 0;"><span class="hero-accent">PromptClone</span> — The AI Reverse-Prompt Party Game</h1>
-              <p class="hub-sub" style="margin:0;">Everyone scans the QR code on their phone (zero app download!), studies the same artwork, and races to describe it in their own words. AI regenerates every guest's picture and crowns the closest match!</p>
+              <h1 style="margin:2px 0 0;"><span class="hero-accent">PromptClone</span> — The AI Christmas &amp; Holiday Party Game</h1>
+              <p class="hub-sub" style="margin:0;">Everyone scans a QR code on their phone (zero app download!), studies the same festive artwork, and races to describe it in their own words. AI recreates every guest's picture live and crowns the closest match!</p>
             </div>
-            <div class="stack-sm" style="min-width:260px;">
-              <div class="hero-tree" aria-hidden="true">🎄</div>
+            <div class="stack-sm" style="min-width:260px;width:100%;max-width:340px;">
+              <div class="hero-scene-wrap">
+                <img class="hero-scene-img" src="assets/hero-xmas.jpg?v=xmas3" alt="Santa Claus riding his reindeer sleigh over a glowing Christmas tree and wrapped presents" loading="eager" />
+                <div class="hero-scene-caption">
+                  <span class="hero-scene-pill">🎅 Holiday Pack Live</span>
+                  <span class="hero-scene-pill red">🎁 1 Free Trial Round</span>
+                </div>
+              </div>
               <button class="btn btn-primary btn-lg" data-open="promptClone">🚀 Play PromptClone →</button>
               <div class="row" style="gap:6px;">
                 <button class="btn btn-sm" style="flex:1;" id="hub-open-qr">📱 Show QR Code</button>
@@ -622,7 +637,7 @@ const App = (() => {
           <div class="grid-3">
             <div class="card" style="padding:11px;">
               <strong class="small">👥 2 to 20+ Players</strong>
-              <p class="xs muted" style="margin:3px 0 0;">Built for holiday parties, client mixers, offices &amp; families. Zero app install or login for guests!</p>
+              <p class="xs muted" style="margin:3px 0 0;">Built for Christmas parties, office holiday mixers &amp; families. Zero app install or login for guests!</p>
             </div>
             <div class="card" style="padding:11px;">
               <strong class="small">📱 Step 1: Open on Any Device</strong>
@@ -680,8 +695,77 @@ const App = (() => {
           </div>
         ` : ''}
 
-        <footer class="row-between" style="padding:8px 4px 16px;flex-wrap:wrap;gap:8px;opacity:0.9;">
-          <span class="xs muted">🎄 PromptClone · Zero-install AI party game</span>
+        <section class="card stack-sm" aria-label="Holiday artwork preview">
+          <div class="row-between" style="flex-wrap:wrap;gap:6px;">
+            <div>
+              <h3 style="margin:0;">🎁 Peek Inside the Holiday Pack</h3>
+              <p class="xs muted" style="margin:2px 0 0;">Every round shows one studio target picture — guests race to describe it in 60 seconds and see whose clone lands closest!</p>
+            </div>
+            <span class="tag tag-gold">40 Artworks + Upload Any Photo</span>
+          </div>
+          <div class="showcase-grid">
+            <article class="showcase-card">
+              <div class="showcase-img-wrap">
+                <img src="assets/holiday-3.jpg" alt="Cyberpunk Hover-Santa Christmas party artwork" loading="lazy" />
+                <span class="showcase-badge">🏆 92% Match</span>
+              </div>
+              <div class="showcase-body">
+                <strong class="small">🎅 Cyberpunk Hover-Santa</strong>
+                <div class="showcase-prompt">"Neon Santa riding a glowing hover-sleigh over a snowy futuristic city at night…"</div>
+              </div>
+            </article>
+            <article class="showcase-card">
+              <div class="showcase-img-wrap">
+                <img src="assets/holiday-5.jpg" alt="Claymation Penguin Tree Chaos holiday artwork" loading="lazy" />
+                <span class="showcase-badge">🏆 88% Match</span>
+              </div>
+              <div class="showcase-body">
+                <strong class="small">🐧 Claymation Penguin Chaos</strong>
+                <div class="showcase-prompt">"Stop-motion clay penguins tangled in twinkling Christmas lights by a leaning tree…"</div>
+              </div>
+            </article>
+            <article class="showcase-card">
+              <div class="showcase-img-wrap">
+                <img src="assets/holiday-1.jpg" alt="Gingerbread Ski Resort holiday artwork" loading="lazy" />
+                <span class="showcase-badge">🏆 90% Match</span>
+              </div>
+              <div class="showcase-body">
+                <strong class="small">🎿 Gingerbread Ski Resort</strong>
+                <div class="showcase-prompt">"Candy-cane ski lift over a frosting mountain with gingerbread skiers and gumdrops…"</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="card stack-sm hub-faq" aria-label="Frequently Asked Questions">
+          <h3 style="margin:0;">❓ Quick Party FAQ</h3>
+          <details>
+            <summary>Do guests need to download an app or create an account?</summary>
+            <p>No! Guests scan the QR code with their normal phone camera, type their name, and play right in Safari or Chrome in under 5 seconds.</p>
+          </details>
+          <details>
+            <summary>Do I need a TV or laptop to host?</summary>
+            <p>No—a single phone is all you need to host and play! Connecting a laptop or TV is completely optional if you want everyone to see the side-by-side reveal on a big screen.</p>
+          </details>
+          <details>
+            <summary>How many people can play at a Christmas or office party?</summary>
+            <p>PromptClone works great for 2 to 20+ players (and up to 40 guests with the Corporate Event Pass). It is kid-safe with automatic family-friendly filtering.</p>
+          </details>
+          <details>
+            <summary>How much does it cost?</summary>
+            <p>You get 1 free trial round to test everything first. One-time Party Passes start at $12.99 (no subscription)—only the host needs a pass, and all guests play free.</p>
+          </details>
+        </section>
+
+        <footer class="row-between" style="padding:8px 4px 16px;flex-wrap:wrap;gap:8px;opacity:0.92;">
+          <div class="stack-sm" style="gap:3px;">
+            <span class="xs muted">🎄 PromptClone · Zero-install Christmas &amp; holiday party game</span>
+            <span class="xs muted" style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a href="/christmas-party-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Christmas Party Game</a> ·
+              <a href="/office-holiday-party-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Office Holiday Party</a> ·
+              <a href="/jackbox-alternative" style="color:var(--sage);text-decoration:none;font-weight:700;">Browser Jackbox Alternative</a>
+            </span>
+          </div>
           <div class="row" style="gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" id="hub-open-support">💬 Help &amp; Support</button>
             <button type="button" class="btn btn-sm" id="hub-open-terms">📜 Terms &amp; Privacy</button>
@@ -1568,11 +1652,44 @@ const App = (() => {
             </form>
             <div id="sup-revoke-msg" class="xs muted" style="margin-top:6px;"></div>
           </details>
+
+          <details style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+            <summary class="xs" style="cursor:pointer;font-weight:800;">📧 Theme &amp; Host Email Subscribers (Export List)</summary>
+            <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-sm btn-primary" id="sup-export-csv">⬇️ Download Subscribers CSV</button>
+              <span id="sup-export-msg" class="xs muted">All emails collected for future theme drops.</span>
+            </div>
+          </details>
         </div>
       </div>`;
 
     document.getElementById('modal-close').onclick = closeModal;
     document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
+    const csvBtn = document.getElementById('sup-export-csv');
+    if (csvBtn) {
+      csvBtn.onclick = async () => {
+        const msg = document.getElementById('sup-export-msg');
+        if (msg) msg.textContent = '⏳ Loading subscribers…';
+        try {
+          const r = await fetch('/api/waitlist/export?format=csv', { headers: { 'X-Pass-Token': tok } });
+          if (!r.ok) throw new Error('Could not export');
+          const csv = await r.text();
+          const rows = Math.max(0, csv.trim().split('\n').length - 1);
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+          const u = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = u;
+          a.download = `promptclone-subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(u), 3000);
+          if (msg) msg.textContent = `✅ Downloaded ${rows} unique subscriber(s).`;
+        } catch (err) {
+          if (msg) msg.textContent = `❌ ${err.message || 'Export failed'}`;
+        }
+      };
+    }
     const revForm = document.getElementById('sup-revoke-form');
     if (revForm) {
       revForm.onsubmit = async (e) => {
@@ -2568,13 +2685,12 @@ const App = (() => {
         const hostCtaCard = `
           <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
             <strong class="small">🎄 Want to Host PromptClone at Your Christmas or Office Party?</strong>
-            <p class="xs muted" style="margin:0;">${stripeLive
-              ? 'Zero app download or signup — guests join in 4 seconds via QR! Try a free round or grab a Party Pass starting at $12.99:'
-              : 'Zero app download — guests join in 4 seconds via QR! Drop your email for an early-access Host Pass link:'}</p>
-            ${stripeLive ? `<a class="btn btn-primary btn-sm" href="${window.location.origin}/?open_pass=1" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">🎟️ Host Your Own Party — From $12.99 →</a>` : ''}
+            <p class="xs muted" style="margin:0;">Zero app download or signup — guests join in 4 seconds via QR! Start with a free trial round or grab a Party Pass from $12.99:</p>
+            <a class="btn btn-primary btn-sm" href="${window.location.origin}/?open_pass=1" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">🎟️ Host Your Own Party — From $12.99 →</a>
+            <p class="xs muted" style="margin:2px 0 0;">Want the host link emailed to you + alerts when new seasonal themes drop?</p>
             <form class="row" id="p-waitlist-form" style="gap:6px;">
               <input type="email" class="input" id="p-waitlist-email" placeholder="you@email.com" style="flex:1;min-width:160px;padding:8px 10px;font-size:0.86rem;" required />
-              <button type="submit" class="btn ${stripeLive ? '' : 'btn-primary'} btn-sm">📩 Get Host Link</button>
+              <button type="submit" class="btn btn-sm">📩 Email Me Link</button>
             </form>
             <div class="row-between" style="gap:6px;">
               <span class="xs muted" id="p-waitlist-msg">Bookmark <strong>promptclone.party</strong></span>
@@ -2726,9 +2842,12 @@ const App = (() => {
             </div>
             <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
               <strong class="small">🎄 Love PromptClone? Host It at Your Holiday or Office Party!</strong>
+              <p class="xs muted" style="margin:0;">Start with a free trial round or unlock a Party Pass from $12.99 — zero app download for guests:</p>
+              <a class="btn btn-primary btn-sm" href="${window.location.origin}/?open_pass=1" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">🎟️ Host Your Own Party — From $12.99 →</a>
+              <p class="xs muted" style="margin:2px 0 0;">Want the host link emailed to you + alerts when new seasonal themes drop?</p>
               <form class="row" id="p-waitlist-form" style="gap:6px;">
-                <input type="email" class="input" id="p-waitlist-email" placeholder="Enter email for early-access Host Pass..." style="flex:1;min-width:155px;padding:8px 10px;font-size:0.85rem;" required />
-                <button type="submit" class="btn btn-primary btn-sm">📩 Notify Me</button>
+                <input type="email" class="input" id="p-waitlist-email" placeholder="you@email.com" style="flex:1;min-width:155px;padding:8px 10px;font-size:0.85rem;" required />
+                <button type="submit" class="btn btn-sm">📩 Email Me Link</button>
               </form>
               <div class="row-between" style="gap:6px;">
                 <span class="xs muted" id="p-waitlist-msg"><strong>promptclone.party</strong></span>

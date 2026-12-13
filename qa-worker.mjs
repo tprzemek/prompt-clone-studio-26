@@ -65,15 +65,32 @@ async function main() {
     STRIPE_SECRET_KEY: 'sk_test_12345',
     STRIPE_WEBHOOK_SECRET: 'whsec_test_secret_999',
     VIP_HOST_CODE: 'HolidayVIP2026',
+    RESEND_API_KEY: 're_test_12345',
+    RESEND_AUDIENCE_ID: 'aud_test_123',
     PUBLIC_URL: 'https://promptclone.party',
     FREE_DAILY_LIMIT: '2', // Use 2 for fast exhaustion test
   };
 
-  // Mock outbound Gemini & Stripe API calls cleanly
+  let resendEmailsSent = 0;
+  let resendContactsAdded = 0;
+
+  // Mock outbound Gemini, Stripe & Resend API calls cleanly
   const origFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
     const u = String(url);
-    if (u.includes('generativelanguage.googleapis.com') && u.includes('flash-image')) {
+    if (u.includes('api.resend.com/emails')) {
+      resendEmailsSent += 1;
+      return new Response(JSON.stringify({ id: 'email_test_001' }), {
+        status: 200, headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (u.includes('api.resend.com/audiences/')) {
+      resendContactsAdded += 1;
+      return new Response(JSON.stringify({ id: 'contact_test_001' }), {
+        status: 200, headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (u.includes('generativelanguage.googleapis.com') && (u.includes('flash-image') || u.includes('nano-banana'))) {
       return new Response(JSON.stringify({
         candidates: [{
           content: {
@@ -82,7 +99,7 @@ async function main() {
         }],
       }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
-    if (u.includes('generativelanguage.googleapis.com') && u.includes('gemini-2.5-flash')) {
+    if (u.includes('generativelanguage.googleapis.com') && (u.includes('gemini-2.5-flash') || u.includes('gemini-3-flash'))) {
       return new Response(JSON.stringify({
         candidates: [{
           content: {
@@ -221,18 +238,40 @@ async function main() {
   }), env)).json();
   assert(vRes.score === 89 && vRes.axes.length === 5, `Managed 5-axis Vision grader returned exact score (${vRes.score}% across 5 axes)`);
 
-  // 8. Waitlist Capture & Protected Owner Export
+  // 8. Waitlist Capture, Resend Email Delivery & Protected Owner Export (JSON + CSV)
   const wl = await (await worker.fetch(req('/api/waitlist', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: 'sarah.client@company.com', name: 'Sarah', roomCode: 'XMAS' }),
   }), env)).json();
-  assert(wl.ok, 'Waitlist captured guest email into KV');
+  assert(wl.ok && wl.emailed === true && resendEmailsSent === 1 && resendContactsAdded === 1,
+    'Waitlist captured guest email into KV, sent host link via Resend, and synced Audience contact');
 
   const unauthExp = await worker.fetch(req('/api/waitlist/export?vip=wrong'), env);
   assert(unauthExp.status === 401, 'Waitlist export protected by VIP_HOST_CODE (401 on bad code)');
 
   const exp = await (await worker.fetch(req('/api/waitlist/export?vip=HolidayVIP2026'), env)).json();
   assert(exp.count === 1 && exp.leads[0].email === 'sarah.client@company.com', 'Owner exported captured guest waitlist leads cleanly');
+
+  const csvExp = await worker.fetch(req('/api/waitlist/export?vip=HolidayVIP2026&format=csv'), env);
+  const csvTxt = await csvExp.text();
+  assert(csvExp.status === 200 && csvTxt.includes('sarah.client@company.com'), 'Owner exported subscribers CSV cleanly');
+
+  // 9. SEO & AI-Search Discovery (/robots.txt, /sitemap.xml, /llms.txt, static landing pages)
+  const robotsTxt = await (await worker.fetch(req('/robots.txt'), env)).text();
+  assert(robotsTxt.includes('Sitemap: https://promptclone.party/sitemap.xml'), '/robots.txt serves valid sitemap pointer');
+
+  const sitemapXml = await (await worker.fetch(req('/sitemap.xml'), env)).text();
+  assert(sitemapXml.includes('/christmas-party-game') && sitemapXml.includes('/jackbox-alternative'), '/sitemap.xml lists all SEO landing pages');
+
+  const llmsTxt = await (await worker.fetch(req('/llms.txt'), env)).text();
+  assert(llmsTxt.includes('PromptClone') && llmsTxt.includes('$12.99') && !/api key/i.test(llmsTxt), '/llms.txt serves clean AI-discovery brief (zero API key mentions)');
+
+  for (const slug of ['/christmas-party-game', '/office-holiday-party-game', '/jackbox-alternative']) {
+    const r = await worker.fetch(req(slug), env);
+    const html = await r.text();
+    assert(r.status === 200 && html.includes('application/ld+json') && html.includes(`https://promptclone.party${slug}`) && !/api key/i.test(html),
+      `SEO landing page ${slug} returns 200 with canonical + JSON-LD`);
+  }
 
   console.log('\n🎉 ALL COMMERCIAL WORKER BACKEND QA TESTS PASSED 100%!\n');
 }

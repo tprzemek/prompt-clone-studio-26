@@ -475,37 +475,150 @@ async function isOwnerAuthorized(env, request, url) {
   return false;
 }
 
-async function notifySupportEscalation(env, ticket) {
-  const hook = env.SUPPORT_WEBHOOK_URL;
-  if (!hook) return;
-  try {
-    const title = `🚨 PromptClone Support Escalation [${ticket.id}] (${ticket.priority}/${ticket.category})`;
-    const bodyText = [
-      title,
-      `Summary: ${ticket.aiSummary || '(none)'}`,
-      ticket.escalationReason ? `Reason: ${ticket.escalationReason}` : '',
-      ticket.contact ? `Contact: ${ticket.contact}` : 'Contact: (not provided yet)',
-      `Pass: ${ticket.context?.tier || 'free'} (${ticket.context?.creditsRemaining ?? '?'} cr) · Room: ${ticket.context?.roomCode || '-'}`,
-      `Customer said: "${((ticket.messages || []).filter(m => m.role === 'user').slice(-1)[0]?.text || '').slice(0, 260)}"`,
-    ].filter(Boolean).join('\n');
+function escapeHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
-    // Works with Slack (text), Discord (content), ntfy/generic webhooks
-    await fetch(hook, {
+async function sendResendEmail(env, { to, subject, html, text, replyTo }) {
+  if (!env.RESEND_API_KEY) return { ok: false, skipped: true };
+  try {
+    const payload = {
+      from: env.RESEND_FROM || 'PromptClone <hello@promptclone.party>',
+      to: Array.isArray(to) ? to : [to],
+      subject,
+      html,
+      text,
+    };
+    if (replyTo) payload.reply_to = replyTo;
+    const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, status: res.status, error: data.message || 'Resend error' };
+    return { ok: true, id: data.id || '' };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Resend network error' };
+  }
+}
+
+async function addResendContact(env, { email, firstName }) {
+  if (!env.RESEND_API_KEY || !env.RESEND_AUDIENCE_ID) return;
+  try {
+    await fetch(`https://api.resend.com/audiences/${encodeURIComponent(env.RESEND_AUDIENCE_ID)}/contacts`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify({
-        text: bodyText,
-        content: bodyText,
-        ticketId: ticket.id,
-        status: ticket.status,
-        priority: ticket.priority,
-        category: ticket.category,
-        contact: ticket.contact || '',
-        summary: ticket.aiSummary || '',
-        reason: ticket.escalationReason || '',
+        email,
+        first_name: String(firstName || '').slice(0, 40),
+        unsubscribed: false,
       }),
     });
   } catch (_) {}
+}
+
+function buildHostWelcomeEmail(baseUrl, name) {
+  const safeName = escapeHtml(String(name || '').trim());
+  const greeting = safeName ? `Hey ${safeName}!` : 'Hey there!';
+  const playUrl = `${baseUrl}/`;
+  const passUrl = `${baseUrl}/?open_pass=1`;
+  const subject = '🎄 Your PromptClone Host Link (Plus Future Theme Drops!)';
+  const html = `<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:0;background:#F6F8F5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#14261C;">
+  <div style="max-width:560px;margin:24px auto;background:#FFFFFF;border-radius:18px;overflow:hidden;border:2px solid #C9A227;">
+    <div style="background:linear-gradient(135deg,#0A2B1C,#0F3D29,#155237);padding:26px 24px;color:#FFFFFF;text-align:center;">
+      <div style="display:inline-block;background:#C8102E;color:#FFFFFF;font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:0.04em;">🎅 HOLIDAY PARTY EDITION</div>
+      <h1 style="margin:12px 0 6px;font-size:28px;color:#F7DE8A;">PromptClone</h1>
+      <p style="margin:0;font-size:15px;color:#E6F1EA;">The AI Christmas &amp; Holiday Party Game on Your Phones</p>
+    </div>
+    <div style="padding:24px;">
+      <p style="margin:0 0 12px;font-size:16px;font-weight:700;">${greeting}</p>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#2E4638;">
+        Here is your link to host <strong>PromptClone</strong> at your own Christmas party, family gathering, or office holiday mixer — zero app downloads for your guests!
+      </p>
+      <div style="text-align:center;margin:20px 0;">
+        <a href="${playUrl}" style="display:inline-block;background:#C8102E;color:#FFFFFF;text-decoration:none;font-weight:800;font-size:16px;padding:13px 24px;border-radius:12px;">🚀 Start Your Free Trial Round →</a>
+      </div>
+      <div style="text-align:center;margin:0 0 20px;">
+        <a href="${passUrl}" style="display:inline-block;background:#F4FAF6;color:#0F3D29;border:1.5px solid #0F3D29;text-decoration:none;font-weight:700;font-size:14px;padding:9px 18px;border-radius:10px;">🎟️ View Party Passes (From $12.99 — One-Time)</a>
+      </div>
+      <div style="background:#F8FBF9;border:1px solid #DCE8E0;border-radius:12px;padding:14px 16px;margin-bottom:16px;">
+        <div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#0F3D29;">How to host in 10 seconds:</div>
+        <ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:#2E4638;">
+          <li>Open <strong>promptclone.party</strong> on your phone (a TV or laptop is optional!).</li>
+          <li>Tap <strong>Show QR Code</strong> — guests scan and join in 4 seconds.</li>
+          <li>Pick a Holiday artwork (or upload your own photo) and watch everyone's AI clones battle!</li>
+        </ol>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#5A6E63;">
+        ✨ <strong>Coming soon:</strong> You're also on our seasonal list — we'll send a quick heads-up when we release our next party theme (New Year's, Valentine's, Summer &amp; more)!
+      </p>
+    </div>
+    <div style="background:#F2F6F3;padding:14px 20px;text-align:center;font-size:12px;color:#5A6E63;">
+      🎄 PromptClone · <a href="${playUrl}" style="color:#0F3D29;font-weight:700;text-decoration:none;">promptclone.party</a>
+    </div>
+  </div>
+</body>
+</html>`;
+  const text = `${greeting}\n\nHere is your link to host PromptClone at your own Christmas party, family night, or office holiday mixer (zero app downloads for guests):\n\nStart your free trial round: ${playUrl}\nView Party Passes (from $12.99, one-time): ${passUrl}\n\nHow to host:\n1. Open promptclone.party on your phone (a TV or laptop is optional).\n2. Tap Show QR Code — guests scan and join in 4 seconds.\n3. Pick a holiday artwork (or upload your own photo) and watch everyone's AI clones battle!\n\nYou're also on our list for future seasonal party theme drops (New Year's, Valentine's, Summer & more).\n\n— PromptClone (promptclone.party)`;
+  return { subject, html, text };
+}
+
+async function notifySupportEscalation(env, ticket) {
+  const title = `🚨 PromptClone Support Escalation [${ticket.id}] (${ticket.priority}/${ticket.category})`;
+  const lastUserMsg = ((ticket.messages || []).filter(m => m.role === 'user').slice(-1)[0]?.text || '').slice(0, 260);
+  const bodyText = [
+    title,
+    `Summary: ${ticket.aiSummary || '(none)'}`,
+    ticket.escalationReason ? `Reason: ${ticket.escalationReason}` : '',
+    ticket.contact ? `Contact: ${ticket.contact}` : 'Contact: (not provided yet)',
+    `Pass: ${ticket.context?.tier || 'free'} (${ticket.context?.creditsRemaining ?? '?'} cr) · Room: ${ticket.context?.roomCode || '-'}`,
+    `Customer said: "${lastUserMsg}"`,
+  ].filter(Boolean).join('\n');
+
+  const hook = env.SUPPORT_WEBHOOK_URL;
+  if (hook) {
+    try {
+      // Works with Slack (text), Discord (content), ntfy/generic webhooks
+      await fetch(hook, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: bodyText,
+          content: bodyText,
+          ticketId: ticket.id,
+          status: ticket.status,
+          priority: ticket.priority,
+          category: ticket.category,
+          contact: ticket.contact || '',
+          summary: ticket.aiSummary || '',
+          reason: ticket.escalationReason || '',
+        }),
+      });
+    } catch (_) {}
+  }
+
+  if (env.RESEND_API_KEY && env.SUPPORT_ALERT_EMAIL) {
+    await sendResendEmail(env, {
+      to: env.SUPPORT_ALERT_EMAIL,
+      subject: title,
+      text: bodyText,
+      html: `<pre style="font-family:system-ui,sans-serif;white-space:pre-wrap;line-height:1.5;">${escapeHtml(bodyText)}</pre>`,
+      replyTo: ticket.contact && ticket.contact.includes('@') ? ticket.contact : undefined,
+    });
+  }
 }
 
 async function callGeminiSupportTriage(apiKey, userMessage, history, passCtx) {
@@ -939,37 +1052,95 @@ export default {
       return json({ active: false, tier: 'free', creditsRemaining: free.remaining, creditsTotal: free.limit, ...baseMeta });
     }
 
-    // 10. Early-Access Waitlist Lead Capture & Owner Export
+    // 10. Host Link Email + Seasonal Theme Subscriber Capture (KV + Resend) & Owner Export
     if (pathname === '/api/waitlist' && request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
       const email = String(body.email || '').trim().toLowerCase();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return json({ error: 'Please enter a valid email address.' }, 400);
       }
+      const name = String(body.name || '').slice(0, 40);
+      const source = String(body.source || 'guest_phone').slice(0, 40);
+      const roomCode = String(body.roomCode || '').slice(0, 12);
+      const record = { email, name, source, roomCode, ts: Date.now() };
+
       if (env.STORE) {
         const key = `waitlist:${Date.now()}:${randomToken('w', 6)}`;
-        await env.STORE.put(key, JSON.stringify({
-          email,
-          name: String(body.name || '').slice(0, 40),
-          source: String(body.source || 'guest_phone').slice(0, 40),
-          roomCode: String(body.roomCode || '').slice(0, 12),
-          ts: Date.now(),
-        }));
+        await env.STORE.put(key, JSON.stringify(record));
+        await env.STORE.put(`sub:${email}`, JSON.stringify(record));
       }
-      return json({ ok: true });
+
+      let emailed = false;
+      if (env.RESEND_API_KEY) {
+        const cooldownKey = `waitlist_sent:${email}`;
+        const recentlySent = env.STORE ? await env.STORE.get(cooldownKey) : null;
+        if (!recentlySent) {
+          const baseUrl = String(env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
+          const mail = buildHostWelcomeEmail(baseUrl, name);
+          const sent = await sendResendEmail(env, {
+            to: email,
+            subject: mail.subject,
+            html: mail.html,
+            text: mail.text,
+          });
+          if (sent.ok) {
+            emailed = true;
+            if (env.STORE) {
+              await env.STORE.put(cooldownKey, '1', { expirationTtl: 300 });
+            }
+          }
+        } else {
+          emailed = true;
+        }
+        if (env.RESEND_AUDIENCE_ID) {
+          const p = addResendContact(env, { email, firstName: name });
+          if (ctx?.waitUntil) ctx.waitUntil(p); else await p;
+        }
+      }
+
+      return json({ ok: true, emailed });
     }
 
     if (pathname === '/api/waitlist/export' && request.method === 'GET') {
-      const vip = url.searchParams.get('vip') || '';
-      if (!env.VIP_HOST_CODE || !safeEqual(vip, env.VIP_HOST_CODE)) {
+      if (!(await isOwnerAuthorized(env, request, url))) {
         return json({ error: 'Unauthorized' }, 401);
       }
-      if (!env.STORE) return json({ leads: [] });
-      const listed = await env.STORE.list({ prefix: 'waitlist:' });
-      const leads = [];
-      for (const k of listed.keys) {
-        const v = await env.STORE.get(k.name);
-        if (v) { try { leads.push(JSON.parse(v)); } catch (_) {} }
+      if (!env.STORE) return json({ count: 0, leads: [] });
+      const byEmail = new Map();
+      for (const prefix of ['waitlist:', 'sub:']) {
+        const listed = await env.STORE.list({ prefix });
+        for (const k of listed.keys) {
+          const v = await env.STORE.get(k.name);
+          if (!v) continue;
+          try {
+            const rec = JSON.parse(v);
+            const em = String(rec.email || '').trim().toLowerCase();
+            if (!em) continue;
+            const prev = byEmail.get(em);
+            if (!prev || (rec.ts || 0) >= (prev.ts || 0)) byEmail.set(em, rec);
+          } catch (_) {}
+        }
+      }
+      const leads = [...byEmail.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      if (url.searchParams.get('format') === 'csv') {
+        const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = ['email,name,source,subscribed_at'];
+        for (const l of leads) {
+          rows.push([
+            csvEsc(l.email),
+            csvEsc(l.name || ''),
+            csvEsc(l.source || ''),
+            csvEsc(l.ts ? new Date(l.ts).toISOString() : ''),
+          ].join(','));
+        }
+        return new Response(rows.join('\n') + '\n', {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/csv; charset=utf-8',
+            'Content-Disposition': 'attachment; filename="promptclone-subscribers.csv"',
+            'Cache-Control': 'no-store',
+          },
+        });
       }
       return json({ count: leads.length, leads });
     }
@@ -1219,6 +1390,84 @@ export default {
       return json({ ok: true, revoked });
     }
 
+    // 10c. SEO & AI-Search Discovery (/robots.txt, /sitemap.xml, /llms.txt, and static SEO landing pages)
+    if (request.method === 'GET') {
+      const baseUrl = String(env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
+      const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+
+      if (cleanPath === '/robots.txt') {
+        const robots = [
+          'User-agent: *',
+          'Allow: /',
+          'Disallow: /api/',
+          '',
+          `Sitemap: ${baseUrl}/sitemap.xml`,
+          '',
+        ].join('\n');
+        return new Response(robots, {
+          status: 200,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+        });
+      }
+
+      if (cleanPath === '/sitemap.xml') {
+        const today = new Date().toISOString().slice(0, 10);
+        const pages = [
+          { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'weekly' },
+          { loc: `${baseUrl}/christmas-party-game`, priority: '0.9', changefreq: 'weekly' },
+          { loc: `${baseUrl}/office-holiday-party-game`, priority: '0.9', changefreq: 'weekly' },
+          { loc: `${baseUrl}/jackbox-alternative`, priority: '0.9', changefreq: 'weekly' },
+        ];
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `  <url><loc>${p.loc}</loc><lastmod>${today}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`).join('\n')}\n</urlset>\n`;
+        return new Response(xml, {
+          status: 200,
+          headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+        });
+      }
+
+      if (cleanPath === '/llms.txt') {
+        const llms = [
+          '# PromptClone (promptclone.party)',
+          '',
+          '> PromptClone is a zero-download, browser-based Christmas & holiday AI party game for 2 to 40 players. Everyone scans a QR code on their smartphone, studies the same studio holiday artwork, races to describe it in their own words, and watches AI recreate everyone\'s picture side-by-side to crown the closest match.',
+          '',
+          '## Why Hosts Recommend PromptClone',
+          '- **Zero app download or login for guests:** Guests scan a QR code with their normal phone camera and join in Safari or Chrome in 4 seconds.',
+          '- **No TV or console required:** A single smartphone is enough to host and play; connecting a laptop or TV is optional for big-screen viewing.',
+          '- **Works for small families or huge office parties:** 2 to 20+ players on standard passes, and up to 40 guests on the Corporate Event Pass.',
+          '- **Holiday Art Pack + Custom Photo Mode:** Includes 40 studio artworks (featuring a dedicated Christmas & Winter pack) plus the ability to upload any personal or company photo as a round target.',
+          '- **Kid-safe & workplace-safe:** Automatic family-friendly prompt safety filtering.',
+          '- **1-tap viral Round Recap Cards:** Automatically saves a side-by-side winner vs. wildest remix image card players can share in group chats.',
+          '',
+          '## Pricing (One-Time Passes — No Subscriptions)',
+          '- **Free Trial Round:** 1 free trial round included before buying so hosts can test it live.',
+          '- **48-Hour Party Pass ($12.99):** 80 live AI images for 1–2 holiday parties (up to 15 guests, active 48 hours).',
+          '- **Holiday Season Pass ($29.99):** 250 live AI images for Christmas, New Year\'s & family game nights (active 90 days).',
+          '- **Corporate Event Pass ($149):** 800 live AI images for office holiday parties & client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.',
+          '- Only the host needs a pass; all guests play free. All Party Pass sales are final.',
+          '',
+          '## Key Pages',
+          `- Play / Home: ${baseUrl}/`,
+          `- Christmas Party Game Guide: ${baseUrl}/christmas-party-game`,
+          `- Office Holiday Party Game Guide: ${baseUrl}/office-holiday-party-game`,
+          `- Browser Jackbox Alternative: ${baseUrl}/jackbox-alternative`,
+          '',
+        ].join('\n');
+        return new Response(llms, {
+          status: 200,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+        });
+      }
+
+      const seoPage = getSeoLandingPage(cleanPath, baseUrl);
+      if (seoPage) {
+        return new Response(seoPage, {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=1800' },
+        });
+      }
+    }
+
     // 11. Static Frontend Assets (index.html + assets/*)
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
@@ -1226,3 +1475,231 @@ export default {
     return new Response('PromptClone API running', { status: 200 });
   },
 };
+
+function getSeoLandingPage(cleanPath, baseUrl) {
+  const PAGES = {
+    '/christmas-party-game': {
+      slug: '/christmas-party-game',
+      badge: '🎅 CHRISTMAS PARTY GAME · NO APP DOWNLOAD',
+      title: 'Best Christmas Party Game on Phones (No Download) — PromptClone',
+      description: 'Play PromptClone at your Christmas party with 2 to 40 guests! Zero app download — everyone scans a QR code, describes festive holiday art, and laughs as AI recreates every prompt side-by-side.',
+      h1: 'The Hilarious Christmas Party Game Everyone Plays on Their Phones',
+      lead: 'Looking for a fresh Christmas party game that gets kids, teens, parents, and grandparents laughing within 60 seconds? PromptClone turns every guest\'s phone into a live AI art studio—no apps, no accounts, and no TV required.',
+      bullets: [
+        ['📱 Zero App Install', 'Guests scan a QR code with their iPhone or Android camera and jump into the room in 4 seconds.'],
+        ['🎄 Dedicated Holiday Pack', 'Race to recreate Cyberpunk Hover-Santa, Claymation Penguin Chaos, Gingerbread Ski Resort, and 37 more studio artworks—or upload a family photo!'],
+        ['👨‍👩‍👧‍👦 Kid-Safe & All-Ages', 'Built-in family-friendly safety filter and inclusive Kid, Teen, and Adult player badges make it effortless for mixed-age Christmas gatherings.'],
+      ],
+      faqs: [
+        ['How many people can play this Christmas party game?', 'PromptClone shines with 2 to 20+ players at family and friend parties, and supports up to 40 guests on our Corporate Event Pass.'],
+        ['Do we need a TV or laptop?', 'No! One smartphone is all you need to host. Connecting a laptop or TV is optional if you want everyone to see the side-by-side artwork reveal on a big screen.'],
+        ['Can we try a round before buying a Party Pass?', 'Yes—every host gets 1 free trial round first. One-time Party Passes start at $12.99 (no subscriptions, all guests play free).'],
+      ],
+    },
+    '/office-holiday-party-game': {
+      slug: '/office-holiday-party-game',
+      badge: '🏢 OFFICE HOLIDAY PARTY & TEAM MIXER GAME',
+      title: 'Office Holiday Party Game for Teams & Client Mixers (Up to 40 Guests) — PromptClone',
+      description: 'Host an unforgettable office holiday party or virtual Zoom/Teams Christmas mixer in seconds. Zero app download, workplace-safe AI art rounds, instant Stripe receipts for expensing.',
+      h1: 'The Zero-Prep Office Holiday Party Game for In-Person & Remote Teams',
+      lead: 'Skip awkward icebreakers and outdated trivia. PromptClone gets 5 to 40 coworkers or clients laughing in under a minute—whether you are gathered around a conference TV, at a holiday dinner, or sharing your screen on Zoom or Teams.',
+      bullets: [
+        ['⚡ 10-Second Setup (Works on Zoom & In-Person)', 'No IT approvals, no app downloads, and no guest accounts. Share the QR code on a conference screen or drop the room link in Slack/Zoom chat.'],
+        ['🖼️ Upload Custom Company Photos', 'Beyond our 40 studio holiday artworks, upload your team logo, office mascot, or holiday party photo and watch coworkers try to recreate it with AI!'],
+        ['🧾 Easy Corporate Expensing ($149 Pass)', 'Our one-time Corporate Event Pass includes 800 live AI images for up to 40 guests, zero recurring subscription, and an automatic Stripe email receipt.'],
+      ],
+      faqs: [
+        ['Is PromptClone workplace-safe for corporate events?', 'Yes! Built-in automatic safety filtering blocks inappropriate prompts so every round stays clean and HR-friendly.'],
+        ['Can remote coworkers play over Zoom or Microsoft Teams?', 'Absolutely. The host shares their browser window on Zoom/Teams (or plays in-room), and remote teammates scan the QR code or click the join link on their phone.'],
+        ['Do I get an invoice or receipt for expensing?', 'Yes. Stripe automatically emails an itemized receipt right after checkout. All passes are one-time purchases with no subscription.'],
+      ],
+    },
+    '/jackbox-alternative': {
+      slug: '/jackbox-alternative',
+      badge: '🎮 BROWSER JACKBOX ALTERNATIVE · PHONE CONTROLLERS',
+      title: 'Best Browser Jackbox Alternative on Phones (No Console or Download) — PromptClone',
+      description: 'Looking for games like Jackbox you can play right in your web browser with zero download? PromptClone pairs QR phone controllers with hilarious live AI image battles for 2–40 players.',
+      h1: 'Jackbox Meets AI Art — Right in Your Browser (Zero Download)',
+      lead: 'Love how Jackbox turns everyone\'s phone into a party controller, but don\'t want to haul a console, buy Steam packs, or cap out at 8 players? PromptClone runs 100% in any browser for 2 to 40 guests—with live AI image reveals every round.',
+      bullets: [
+        ['🌐 100% Browser-Based (No Steam or Console)', 'Host from any phone, iPad, or laptop in Safari or Chrome. Guests scan a QR code and play in 4 seconds—no room-code typos or downloads.'],
+        ['👥 Scales Beyond 8 Players', 'While classic party packs cap active players at 8, PromptClone lets 2 to 40 guests compete simultaneously in the same round.'],
+        ['🎨 Hilarious Side-by-Side AI Reveals', 'Everyone studies the same studio artwork and writes their best description. Watching how wildly differently AI interprets everyone\'s words brings nonstop laughs.'],
+      ],
+      faqs: [
+        ['How is PromptClone different from Jackbox?', 'PromptClone needs no console, Steam install, or even a TV—you can host straight from a phone. Every round uses live AI image generation and judging, and scales up to 40 players.'],
+        ['Do guests have to pay to join?', 'Never. Only the host unlocks a one-time Party Pass (starting at $12.99 after a free trial round), and all guests join free.'],
+        ['Does it work on both iPhone and Android?', 'Yes! PromptClone runs smoothly in mobile Safari, Chrome, Edge, and Firefox on any modern phone.'],
+      ],
+    },
+  };
+
+  const cfg = PAGES[cleanPath];
+  if (!cfg) return null;
+  const pageUrl = `${baseUrl}${cfg.slug}`;
+  const ogImg = `${baseUrl}/assets/og-card.jpg?v=xmas3`;
+  const ldJson = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: 'PromptClone',
+        url: `${baseUrl}/`,
+        image: ogImg,
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Web Browser)',
+        offers: { '@type': 'AggregateOffer', lowPrice: '12.99', highPrice: '149', priceCurrency: 'USD', offerCount: '3' },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: cfg.faqs.map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a },
+        })),
+      },
+    ],
+  });
+
+  const otherLinks = Object.values(PAGES)
+    .filter(p => p.slug !== cfg.slug)
+    .map(p => `<a href="${p.slug}" style="color:#0F3D29;font-weight:700;text-decoration:none;">${escapeHtml(p.title.split(' — ')[0])} →</a>`)
+    .join(' &nbsp;·&nbsp; ');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(cfg.title)}</title>
+  <meta name="description" content="${escapeHtml(cfg.description)}" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="${pageUrl}" />
+  <meta property="og:site_name" content="PromptClone" />
+  <meta property="og:url" content="${pageUrl}" />
+  <meta property="og:title" content="${escapeHtml(cfg.title)}" />
+  <meta property="og:description" content="${escapeHtml(cfg.description)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="${ogImg}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeHtml(cfg.title)}" />
+  <meta name="twitter:description" content="${escapeHtml(cfg.description)}" />
+  <meta name="twitter:image" content="${ogImg}" />
+  <meta name="theme-color" content="#0F3D29" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=xmas2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=xmas2" />
+  <script type="application/ld+json">${ldJson}</script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #F5F8F5; color: #14261C; line-height: 1.55; }
+    .topbar { background: #0A2B1C; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #C9A227; }
+    .topbar a { color: #F7DE8A; text-decoration: none; font-weight: 800; font-size: 1.05rem; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+    .hero { background: linear-gradient(135deg, #0A2B1C 0%, #0F3D29 58%, #155237 100%); color: #fff; border-radius: 20px; padding: 28px 24px; border: 2px solid #C9A227; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: center; }
+    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+    .badge { display: inline-block; background: #C8102E; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; letter-spacing: 0.03em; }
+    h1 { margin: 10px 0 10px; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.15; color: #fff; }
+    .lead { color: rgba(255,255,255,0.86); font-size: 1rem; margin: 0 0 18px; }
+    .hero img { width: 100%; border-radius: 14px; border: 2px solid rgba(247,222,138,0.7); display: block; aspect-ratio: 16/9; object-fit: cover; }
+    .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 12px 20px; border-radius: 12px; font-weight: 800; text-decoration: none; font-size: 0.96rem; }
+    .btn-red { background: #C8102E; color: #fff; box-shadow: 0 6px 18px rgba(200,16,46,0.4); }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+    @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card { background: #fff; border: 1.5px solid #D9E5DD; border-radius: 16px; padding: 18px; }
+    .card h2, .card h3 { margin: 0 0 6px; color: #0F3D29; }
+    .art-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 8px; }
+    .section { margin-top: 26px; }
+    .price-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    @media (max-width: 720px) { .price-row { grid-template-columns: 1fr; } }
+    .price-card { background: #fff; border: 1.5px solid #D9E5DD; border-radius: 14px; padding: 16px; }
+    .price-card.pop { border: 2px solid #C9A227; background: #FFFDF5; }
+    .price { font-size: 1.65rem; font-weight: 900; color: #0F3D29; margin: 4px 0; }
+    .faq details { border-top: 1px solid #E1EAE4; padding: 10px 0; }
+    .faq summary { cursor: pointer; font-weight: 800; color: #0F3D29; }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #D9E5DD; font-size: 0.88rem; color: #4A5F53; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <a href="/">🎄 PromptClone</a>
+    <a href="/" style="background:#C8102E;color:#fff;padding:7px 14px;border-radius:10px;font-size:0.86rem;">🚀 Play Free Trial →</a>
+  </nav>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="badge">${escapeHtml(cfg.badge)}</span>
+        <h1>${escapeHtml(cfg.h1)}</h1>
+        <p class="lead">${escapeHtml(cfg.lead)}</p>
+        <div class="ctas">
+          <a class="btn btn-red" href="/">🚀 Play 1 Free Trial Round →</a>
+          <a class="btn btn-ghost" href="/?open_pass=1">🎟️ View Party Passes ($12.99+)</a>
+        </div>
+      </div>
+      <div>
+        <img src="/assets/hero-xmas.jpg?v=xmas3" alt="Santa Claus riding his reindeer sleigh over a glowing Christmas tree and wrapped presents" />
+      </div>
+    </section>
+
+    <section class="grid-3">
+      ${cfg.bullets.map(([t, d]) => `<div class="card"><h3>${escapeHtml(t)}</h3><p style="margin:0;color:#3E5448;font-size:0.93rem;">${escapeHtml(d)}</p></div>`).join('')}
+    </section>
+
+    <section class="section">
+      <h2 style="color:#0F3D29;margin:0 0 8px;">🎁 Inside the Holiday Studio Artwork Pack</h2>
+      <p style="margin:0 0 12px;color:#4A5F53;">Every round shows one studio target picture. Guests get 60 seconds on their phone to describe it—then AI generates every player's image and scores the closest match!</p>
+      <div class="grid-3">
+        <div class="card art-card">
+          <img src="/assets/holiday-3.jpg" alt="Cyberpunk Hover-Santa holiday artwork" loading="lazy" />
+          <strong>🎅 Cyberpunk Hover-Santa</strong>
+        </div>
+        <div class="card art-card">
+          <img src="/assets/holiday-5.jpg" alt="Claymation Penguin Tree Chaos holiday artwork" loading="lazy" />
+          <strong>🐧 Claymation Penguin Chaos</strong>
+        </div>
+        <div class="card art-card">
+          <img src="/assets/holiday-1.jpg" alt="Gingerbread Ski Resort holiday artwork" loading="lazy" />
+          <strong>🎿 Gingerbread Ski Resort</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 style="color:#0F3D29;margin:0 0 6px;">🎟️ Simple One-Time Party Passes (No Subscriptions)</h2>
+      <p style="margin:0;color:#4A5F53;">Start with <strong>1 free trial round</strong> first. Only the host needs a pass—all guests join free. All Party Pass sales are final.</p>
+      <div class="price-row">
+        <div class="price-card">
+          <strong>🎉 48-Hour Party Pass</strong>
+          <div class="price">$12.99</div>
+          <p style="margin:0;font-size:0.9rem;color:#4A5F53;">80 live AI images · Ideal for 1–2 holiday parties (up to 15 guests) · Active 48 hours.</p>
+        </div>
+        <div class="price-card pop">
+          <strong>🎄 Holiday Season Pass (Best Value)</strong>
+          <div class="price">$29.99</div>
+          <p style="margin:0;font-size:0.9rem;color:#4A5F53;">250 live AI images · Christmas, New Year's &amp; family nights · Active 90 days.</p>
+        </div>
+        <div class="price-card">
+          <strong>🏢 Corporate Event Pass</strong>
+          <div class="price">$149</div>
+          <p style="margin:0;font-size:0.9rem;color:#4A5F53;">800 live AI images · Office parties &amp; client mixers up to 40 guests · Stripe receipt included.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section card faq">
+      <h2 style="margin:0 0 8px;">❓ Frequently Asked Questions</h2>
+      ${cfg.faqs.map(([q, a]) => `<details open><summary>${escapeHtml(q)}</summary><p style="margin:6px 0 2px;color:#4A5F53;">${escapeHtml(a)}</p></details>`).join('')}
+    </section>
+
+    <footer>
+      <span>🎄 <strong>PromptClone</strong> · <a href="/" style="color:#0F3D29;font-weight:700;text-decoration:none;">Start Playing Free →</a></span>
+      <span>More guides: ${otherLinks}</span>
+    </footer>
+  </main>
+</body>
+</html>`;
+}
+

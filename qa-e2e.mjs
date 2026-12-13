@@ -231,8 +231,8 @@ async function main() {
       "Alice's phone renders 1-tap Download/Share Recap Card button AND Host Party Waitlist CTA!");
     await g1.type('#p-waitlist-email', 'alice.client@example.com');
     await g1.click('#p-waitlist-form button[type="submit"]');
-    await g1.waitFor(`document.getElementById('p-waitlist-msg')?.textContent?.includes("You're on the list")`);
-    assert(true, 'Guest Phone Early-Access Host Pass waitlist signup works cleanly!');
+    await g1.waitFor(`(document.getElementById('p-waitlist-msg')?.textContent || '').includes('✅')`);
+    assert(true, 'Guest Phone Host Link & seasonal theme email signup works cleanly!');
     assert(await g1.eval(`document.body.innerText.includes('Alice') && document.body.innerText.includes('Bob') && document.body.innerText.includes('Auto-saved') && document.body.innerText.includes('% Match')`),
       "Alice sees BOTH Alice's (auto-saved) and Bob's ranked images, prompts, Match %, and AI Critic comments!");
     assert(await g2.eval(`document.body.innerText.includes('Alice') && document.body.innerText.includes('Bob') && document.body.innerText.includes('gingerbread') && document.body.innerText.includes('% Match')`),
