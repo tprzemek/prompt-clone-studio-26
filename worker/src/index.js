@@ -179,6 +179,19 @@ async function revokePassToken(env, passToken, reason = 'refunded') {
 const TRIAL_TTL_SECONDS = 30 * 86400; // 1 free trial round per IP per 30 days
 const TRIAL_ROUND_WINDOW_MS = 15 * 60 * 1000; // 15 min max for a single trial round
 
+function pacificDayKey(date = new Date()) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Los_Angeles',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(date);
+  } catch (_) {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
 async function getFreeUsage(env, request) {
   const limit = Number(env.FREE_DAILY_LIMIT || 4);
   const globalLimit = Number(env.FREE_GLOBAL_DAILY_LIMIT || 500);
@@ -186,7 +199,7 @@ async function getFreeUsage(env, request) {
     return { used: 0, limit, remaining: limit, trialUsed: false, globalExhausted: false, key: null, globalKey: null, record: null };
   }
   const ip = request.headers.get('CF-Connecting-IP') || 'anon';
-  const day = new Date().toISOString().slice(0, 10);
+  const day = pacificDayKey();
   const key = `trial30:${ip}`;
   const globalKey = `free_global:${day}`;
   const [rawTrial, rawGlobal] = await Promise.all([
@@ -953,7 +966,7 @@ export default {
       // Soft per-IP rate limit (25 support messages/day) so bots cannot abuse Gemini
       if (env.STORE) {
         const ip = request.headers.get('CF-Connecting-IP') || 'anon';
-        const day = new Date().toISOString().slice(0, 10);
+        const day = pacificDayKey();
         const rlKey = `sup_rl:${day}:${ip}`;
         const used = Number((await env.STORE.get(rlKey)) || 0);
         if (used >= 25) {

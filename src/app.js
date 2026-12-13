@@ -1118,7 +1118,8 @@ const App = (() => {
       managedAI: !!wInfo?.managedAI,
     };
     const stripeOn = !!status.stripeEnabled;
-    const trialEnded = !status.active && status.tier !== 'vip' && (!!opts?.trialEnded || !!status.trialUsed || status.freeRemaining === 0);
+    const globalFull = !status.active && status.tier !== 'vip' && !!status.globalExhausted && !opts?.trialEnded;
+    const trialEnded = !status.active && status.tier !== 'vip' && !globalFull && (!!opts?.trialEnded || !!status.trialUsed || status.freeRemaining === 0);
     const statusLine = status.tier === 'vip'
       ? `👑 <strong>VIP Host Pass Active</strong> · Unlimited Live AI Images &amp; 5-Axis Vision Judging!<br><span class="xs muted">⏳ No expiry — stays unlocked on this device &amp; browser until you tap “Remove VIP” below or change the VIP code in Cloudflare.</span>
          <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap;">
@@ -1128,9 +1129,11 @@ const App = (() => {
       : status.active
         ? `🎟️ <strong>${status.tier === 'team' ? 'Office Event Pack' : status.tier === 'season' ? 'Holiday Season Pass' : 'Party Night Pass'} Active</strong> · <strong>${status.creditsRemaining}</strong> AI credits remaining!${status.expiresAt ? `<br><span class="xs muted">⏳ Valid until ${new Date(status.expiresAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>` : ''}
          <div style="margin-top:6px;"><button type="button" class="btn btn-sm" id="pass-copy-link">🔗 Copy my pass link (use on another device)</button></div>`
-        : trialEnded
-          ? `🎉 <strong>Free Trial Round Complete!</strong> Pick a one-time Party Pass below to continue playing — instant unlock, zero subscription, and all guests join free!`
-          : `✨ <strong>1 Free Trial Round Included</strong> (up to ${status.freeLimit ?? 4} live AI images). Unlock a one-time Party Pass anytime for the whole party — zero API key setup!`;
+        : globalFull
+          ? `🔥 <strong>Today's free trial spots are full!</strong> High holiday party demand — pick a one-time Party Pass below for instant access right now (zero subscription, and all guests join free!).`
+          : trialEnded
+            ? `🎉 <strong>Free Trial Round Complete!</strong> Pick a one-time Party Pass below to continue playing — instant unlock, zero subscription, and all guests join free!`
+            : `✨ <strong>1 Free Trial Round Included</strong> (up to ${status.freeLimit ?? 4} live AI images). Unlock a one-time Party Pass anytime for the whole party — zero API key setup!`;
 
     // Prices come from the worker (/api/info → tiers) so Stripe + UI never drift; local copy is a fallback.
     const fallbackTiers = [
@@ -1275,6 +1278,7 @@ const App = (() => {
     if (!st) return;
     if (st.tier === 'vip') pill.textContent = '👑 VIP Pass';
     else if (st.active) pill.textContent = `🎟️ ${st.creditsRemaining} Credits`;
+    else if (st.globalExhausted) pill.textContent = '🔥 Get Party Pass';
     else if (st.trialUsed || st.freeRemaining === 0) pill.textContent = '🔒 Unlock Pass';
     else pill.textContent = '🎟️ 1 Free Trial';
   }

@@ -5985,7 +5985,7 @@ const Games = (() => {
       return !!(st.trialUsed || st.freeRemaining === 0);
     }
 
-    function renderTrialPaywallCard(headline, subline) {
+    function renderTrialPaywallCard(headline, subline, badgeText = '🎟️ FREE TRIAL COMPLETE') {
       const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
       const stripeOn = !!wInfo?.stripeEnabled;
       const tiers = (Array.isArray(wInfo?.tiers) && wInfo.tiers.length) ? wInfo.tiers : [
@@ -5997,7 +5997,7 @@ const Games = (() => {
         <div class="card stack-sm" style="border:2px solid var(--pumpkin);background:linear-gradient(180deg,#FFFDF7 0%,#FFF5F6 100%);box-shadow:0 10px 28px rgba(200,16,46,0.12);">
           <div class="row-between" style="flex-wrap:wrap;gap:8px;">
             <div>
-              <span class="tag tag-new">🎟️ FREE TRIAL COMPLETE</span>
+              <span class="tag tag-new">${badgeText}</span>
               <h3 style="margin:6px 0 2px;">${headline}</h3>
               <p class="small muted" style="margin:0;">${subline}</p>
             </div>
@@ -6016,23 +6016,23 @@ const Games = (() => {
         </div>`;
     }
 
-    function wirePaywallCard(rootEl) {
+    function wirePaywallCard(rootEl, isGlobalFull = false) {
       rootEl.querySelectorAll('[data-paywall-open]').forEach(btn => {
-        btn.onclick = () => { SoundFX.pop(); App.openPassModal && App.openPassModal(null, { trialEnded: true }); };
+        btn.onclick = () => { SoundFX.pop(); App.openPassModal && App.openPassModal(null, { trialEnded: !isGlobalFull }); };
       });
       rootEl.querySelectorAll('[data-paywall-tier]').forEach(btn => {
         btn.onclick = async () => {
           SoundFX.pop();
           const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
           if (!wInfo?.stripeEnabled) {
-            App.openPassModal && App.openPassModal(null, { trialEnded: true });
+            App.openPassModal && App.openPassModal(null, { trialEnded: !isGlobalFull });
             return;
           }
           btn.style.opacity = '0.6';
           const res = await LiveAI.startCheckout(btn.dataset.paywallTier);
           if (!res.ok) {
             btn.style.opacity = '1';
-            App.openPassModal && App.openPassModal(null, { trialEnded: true });
+            App.openPassModal && App.openPassModal(null, { trialEnded: !isGlobalFull });
           }
         };
       });
@@ -6049,6 +6049,8 @@ const Games = (() => {
         const holCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'holiday').length;
         const stuCount = GAME_DATA.promptClone.challenges.length - holCount;
         const paywallLocked = needsPassToContinue();
+        const curPassSt = LiveAI.getCachedPassStatus ? LiveAI.getCachedPassStatus() : null;
+        const globalFull = paywallLocked && !!curPassSt?.globalExhausted;
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
@@ -6064,10 +6066,16 @@ const Games = (() => {
               <button class="btn btn-sm" id="clone-next-scene">🎲 New Image</button>
             </div>
 
-            ${paywallLocked ? renderTrialPaywallCard(
-              'Unlock a Party Pass to Keep Playing!',
-              'Your free trial round is complete. One-time pass, zero subscription — only the host pays and all guests join free!'
-            ) : ''}
+            ${paywallLocked ? (globalFull
+              ? renderTrialPaywallCard(
+                  "Today's free trial spots are full!",
+                  'High holiday party demand — grab a one-time Party Pass below for instant access right now. Zero subscription, and all guests join free!',
+                  '🔥 HIGH DEMAND'
+                )
+              : renderTrialPaywallCard(
+                  'Unlock a Party Pass to Keep Playing!',
+                  'Your free trial round is complete. One-time pass, zero subscription — only the host pays and all guests join free!'
+                )) : ''}
 
             <div class="card stack">
               <div class="row-between" style="flex-wrap:wrap;gap:8px;">
@@ -6109,7 +6117,7 @@ const Games = (() => {
             </div>
           </div>`;
 
-        if (paywallLocked) wirePaywallCard(root);
+        if (paywallLocked) wirePaywallCard(root, globalFull);
         const aiBtn = document.getElementById('clone-open-ai');
         if (aiBtn) aiBtn.onclick = () => App.openSettingsModal && App.openSettingsModal();
 
@@ -6149,7 +6157,7 @@ const Games = (() => {
         document.getElementById('clone-start').onclick = () => {
           if (needsPassToContinue()) {
             SoundFX.pop();
-            App.openPassModal && App.openPassModal(null, { trialEnded: true });
+            App.openPassModal && App.openPassModal(null, { trialEnded: !globalFull });
             return;
           }
           startWriting();
@@ -9033,7 +9041,8 @@ const App = (() => {
       managedAI: !!wInfo?.managedAI,
     };
     const stripeOn = !!status.stripeEnabled;
-    const trialEnded = !status.active && status.tier !== 'vip' && (!!opts?.trialEnded || !!status.trialUsed || status.freeRemaining === 0);
+    const globalFull = !status.active && status.tier !== 'vip' && !!status.globalExhausted && !opts?.trialEnded;
+    const trialEnded = !status.active && status.tier !== 'vip' && !globalFull && (!!opts?.trialEnded || !!status.trialUsed || status.freeRemaining === 0);
     const statusLine = status.tier === 'vip'
       ? `👑 <strong>VIP Host Pass Active</strong> · Unlimited Live AI Images &amp; 5-Axis Vision Judging!<br><span class="xs muted">⏳ No expiry — stays unlocked on this device &amp; browser until you tap “Remove VIP” below or change the VIP code in Cloudflare.</span>
          <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap;">
@@ -9043,9 +9052,11 @@ const App = (() => {
       : status.active
         ? `🎟️ <strong>${status.tier === 'team' ? 'Office Event Pack' : status.tier === 'season' ? 'Holiday Season Pass' : 'Party Night Pass'} Active</strong> · <strong>${status.creditsRemaining}</strong> AI credits remaining!${status.expiresAt ? `<br><span class="xs muted">⏳ Valid until ${new Date(status.expiresAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>` : ''}
          <div style="margin-top:6px;"><button type="button" class="btn btn-sm" id="pass-copy-link">🔗 Copy my pass link (use on another device)</button></div>`
-        : trialEnded
-          ? `🎉 <strong>Free Trial Round Complete!</strong> Pick a one-time Party Pass below to continue playing — instant unlock, zero subscription, and all guests join free!`
-          : `✨ <strong>1 Free Trial Round Included</strong> (up to ${status.freeLimit ?? 4} live AI images). Unlock a one-time Party Pass anytime for the whole party — zero API key setup!`;
+        : globalFull
+          ? `🔥 <strong>Today's free trial spots are full!</strong> High holiday party demand — pick a one-time Party Pass below for instant access right now (zero subscription, and all guests join free!).`
+          : trialEnded
+            ? `🎉 <strong>Free Trial Round Complete!</strong> Pick a one-time Party Pass below to continue playing — instant unlock, zero subscription, and all guests join free!`
+            : `✨ <strong>1 Free Trial Round Included</strong> (up to ${status.freeLimit ?? 4} live AI images). Unlock a one-time Party Pass anytime for the whole party — zero API key setup!`;
 
     // Prices come from the worker (/api/info → tiers) so Stripe + UI never drift; local copy is a fallback.
     const fallbackTiers = [
@@ -9190,6 +9201,7 @@ const App = (() => {
     if (!st) return;
     if (st.tier === 'vip') pill.textContent = '👑 VIP Pass';
     else if (st.active) pill.textContent = `🎟️ ${st.creditsRemaining} Credits`;
+    else if (st.globalExhausted) pill.textContent = '🔥 Get Party Pass';
     else if (st.trialUsed || st.freeRemaining === 0) pill.textContent = '🔒 Unlock Pass';
     else pill.textContent = '🎟️ 1 Free Trial';
   }

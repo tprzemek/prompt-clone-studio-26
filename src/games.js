@@ -798,7 +798,7 @@ const Games = (() => {
       return !!(st.trialUsed || st.freeRemaining === 0);
     }
 
-    function renderTrialPaywallCard(headline, subline) {
+    function renderTrialPaywallCard(headline, subline, badgeText = '🎟️ FREE TRIAL COMPLETE') {
       const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
       const stripeOn = !!wInfo?.stripeEnabled;
       const tiers = (Array.isArray(wInfo?.tiers) && wInfo.tiers.length) ? wInfo.tiers : [
@@ -810,7 +810,7 @@ const Games = (() => {
         <div class="card stack-sm" style="border:2px solid var(--pumpkin);background:linear-gradient(180deg,#FFFDF7 0%,#FFF5F6 100%);box-shadow:0 10px 28px rgba(200,16,46,0.12);">
           <div class="row-between" style="flex-wrap:wrap;gap:8px;">
             <div>
-              <span class="tag tag-new">🎟️ FREE TRIAL COMPLETE</span>
+              <span class="tag tag-new">${badgeText}</span>
               <h3 style="margin:6px 0 2px;">${headline}</h3>
               <p class="small muted" style="margin:0;">${subline}</p>
             </div>
@@ -829,23 +829,23 @@ const Games = (() => {
         </div>`;
     }
 
-    function wirePaywallCard(rootEl) {
+    function wirePaywallCard(rootEl, isGlobalFull = false) {
       rootEl.querySelectorAll('[data-paywall-open]').forEach(btn => {
-        btn.onclick = () => { SoundFX.pop(); App.openPassModal && App.openPassModal(null, { trialEnded: true }); };
+        btn.onclick = () => { SoundFX.pop(); App.openPassModal && App.openPassModal(null, { trialEnded: !isGlobalFull }); };
       });
       rootEl.querySelectorAll('[data-paywall-tier]').forEach(btn => {
         btn.onclick = async () => {
           SoundFX.pop();
           const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
           if (!wInfo?.stripeEnabled) {
-            App.openPassModal && App.openPassModal(null, { trialEnded: true });
+            App.openPassModal && App.openPassModal(null, { trialEnded: !isGlobalFull });
             return;
           }
           btn.style.opacity = '0.6';
           const res = await LiveAI.startCheckout(btn.dataset.paywallTier);
           if (!res.ok) {
             btn.style.opacity = '1';
-            App.openPassModal && App.openPassModal(null, { trialEnded: true });
+            App.openPassModal && App.openPassModal(null, { trialEnded: !isGlobalFull });
           }
         };
       });
@@ -862,6 +862,8 @@ const Games = (() => {
         const holCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'holiday').length;
         const stuCount = GAME_DATA.promptClone.challenges.length - holCount;
         const paywallLocked = needsPassToContinue();
+        const curPassSt = LiveAI.getCachedPassStatus ? LiveAI.getCachedPassStatus() : null;
+        const globalFull = paywallLocked && !!curPassSt?.globalExhausted;
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
@@ -877,10 +879,16 @@ const Games = (() => {
               <button class="btn btn-sm" id="clone-next-scene">🎲 New Image</button>
             </div>
 
-            ${paywallLocked ? renderTrialPaywallCard(
-              'Unlock a Party Pass to Keep Playing!',
-              'Your free trial round is complete. One-time pass, zero subscription — only the host pays and all guests join free!'
-            ) : ''}
+            ${paywallLocked ? (globalFull
+              ? renderTrialPaywallCard(
+                  "Today's free trial spots are full!",
+                  'High holiday party demand — grab a one-time Party Pass below for instant access right now. Zero subscription, and all guests join free!',
+                  '🔥 HIGH DEMAND'
+                )
+              : renderTrialPaywallCard(
+                  'Unlock a Party Pass to Keep Playing!',
+                  'Your free trial round is complete. One-time pass, zero subscription — only the host pays and all guests join free!'
+                )) : ''}
 
             <div class="card stack">
               <div class="row-between" style="flex-wrap:wrap;gap:8px;">
@@ -922,7 +930,7 @@ const Games = (() => {
             </div>
           </div>`;
 
-        if (paywallLocked) wirePaywallCard(root);
+        if (paywallLocked) wirePaywallCard(root, globalFull);
         const aiBtn = document.getElementById('clone-open-ai');
         if (aiBtn) aiBtn.onclick = () => App.openSettingsModal && App.openSettingsModal();
 
@@ -962,7 +970,7 @@ const Games = (() => {
         document.getElementById('clone-start').onclick = () => {
           if (needsPassToContinue()) {
             SoundFX.pop();
-            App.openPassModal && App.openPassModal(null, { trialEnded: true });
+            App.openPassModal && App.openPassModal(null, { trialEnded: !globalFull });
             return;
           }
           startWriting();
