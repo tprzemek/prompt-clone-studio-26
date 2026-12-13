@@ -8602,31 +8602,6 @@ const App = (() => {
           </div>
         ` : ''}
 
-        <details class="card" id="bonus-games-drawer">
-          <summary style="cursor:pointer;font-weight:800;font-size:0.95rem;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span>🎮 Bonus Party Arcade (5 Extra Mini-Games)</span>
-            <span class="xs muted">Tap to expand ▾</span>
-          </summary>
-          <div class="game-grid" style="margin-top:12px;">
-            ${[heroGame, ...bonusGames].map(g => `
-              <button class="game-card" data-open="${g.key}">
-                <div class="stack-sm">
-                  <div class="game-card-top">
-                    <div class="game-icon">${g.icon}</div>
-                    <span class="tag ${g.tagClass}">${g.tag}</span>
-                  </div>
-                  <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-top:4px;">${g.title}</h3>
-                  <p class="small muted" style="margin:0;">${g.desc}</p>
-                </div>
-                <div class="row-between" style="margin-top:6px;">
-                  <span class="xs muted">👥 ${g.meta}</span>
-                  <strong style="color:var(--pumpkin);font-size:0.9rem;">Play →</strong>
-                </div>
-              </button>
-            `).join('')}
-          </div>
-        </details>
-
         <footer class="row-between" style="padding:8px 4px 16px;flex-wrap:wrap;gap:8px;opacity:0.9;">
           <span class="xs muted">🎄 PromptClone · Zero-install AI party game</span>
           <div class="row" style="gap:6px;flex-wrap:wrap;">
@@ -8703,10 +8678,9 @@ const App = (() => {
           <div class="card-warm stack-sm">
             <h3>👥 How Many People Can Play?</h3>
             <ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
-              <li><strong>Any group from 2 to 12+ players</strong> (ages 6 to 99!).</li>
-              <li><strong>Sweet spot:</strong> 3–8 individual players.</li>
-              <li><strong>Big group (9+ people)?</strong> Pair up as <strong>1 Kid + 1 Adult</strong> teams (1 phone per pair!)—kids' wild creativity + adults' typing speed is hilarious!</li>
-              <li><strong>Age tags:</strong> Mark players as <em>Kid</em>, <em>Teen</em>, or <em>Adult</em> so Feast Showdown trivia scales fairly.</li>
+              <li><strong>Any group from 2 to 40 players</strong> (ages 6 to 99!).</li>
+              <li><strong>Sweet spot:</strong> 3–12 individual players (or up to 40 with the Office / Client Event Pack).</li>
+              <li><strong>Big group or mixed ages?</strong> Pair up as teams (1 phone per pair!)—kids' wild imagination + adults' typing speed is hilarious!</li>
             </ul>
           </div>
 
@@ -8714,36 +8688,36 @@ const App = (() => {
             <h3>⚙️ 3-Step Setup (Zero App Downloads)</h3>
             <ol class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
               <li><strong>Host from any device—your phone works!</strong> Open promptclone.party on your phone, tablet, or laptop. A TV is <strong>optional</strong>: nice for big-screen viewing, never required. Want to play too? Just add your own name in the roster.</li>
-              <li><strong>Roster starts empty:</strong> Guests appear automatically when they scan the QR. Add pass-and-play names in the roster box, tap <strong>×</strong> to remove someone, or <strong>🧹 New Party</strong> to clear everyone.</li>
-              <li><strong>Optional AI Boost (⚙️ icon):</strong> Everything works <strong>100% free out of the box</strong>. Want photorealistic regenerated AI art in <em>Prompt Clone!</em> &amp; <em>Prompt Panic!</em>? Tap <strong>⚙️</strong> and check <strong>Enable Live Photorealistic AI Images</strong>.</li>
+              <li><strong>Guests scan the QR code:</strong> Players appear automatically when they join from their phones. Tap <strong>×</strong> to remove someone, or <strong>🧹 New Party</strong> to clear the roster.</li>
+              <li><strong>Try 1 free round, then unlock a Party Pass:</strong> Only the host pays—guests always join free with zero signup.</li>
             </ol>
           </div>
 
           <div class="card stack-sm">
-            <h3>📱 How Guests Participate (Scanning the QR Barcode)</h3>
+            <h3>📱 How Guests Join (Scanning the QR Code)</h3>
             <ol class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
               <li>On the Host screen, tap <strong>📱 QR</strong> in the top bar.</li>
-              <li>Each guest opens their phone's normal <strong>Camera app</strong> (iPhone or Android) and points it at the square QR barcode.</li>
-              <li>Tap the link banner that pops up on screen (works over home Wi-Fi <em>or</em> cellular 5G—no same-Wi-Fi requirement!).</li>
-              <li>Type your <strong>Name</strong>, choose <strong>Kid / Teen / Adult</strong>, pick an emoji avatar, and tap <strong>🚀 Join the Party!</strong> You'll automatically appear on the Host roster.</li>
-              <li><strong>Keep your browser tab open:</strong> Your phone automatically turns into your live controller—a secret prompt box in <em>Prompt Clone!</em>, a giant red <strong>BUZZ IN</strong> button in trivia &amp; <em>Prompt Panic!</em>, a <strong>"🤖 THAT'S A BOT!"</strong> slammer in <em>Spot the Bot</em>, or Jury Vote buttons in <em>Turkey Court</em>.</li>
+              <li>Each guest opens their phone's normal <strong>Camera app</strong> (iPhone or Android) and points it at the QR code.</li>
+              <li>Tap the link banner that pops up (works over home Wi-Fi <em>or</em> cellular 5G—no same-Wi-Fi needed!).</li>
+              <li>Type your <strong>Name</strong>, choose your age group, pick an avatar, and tap <strong>🚀 Join the Party!</strong></li>
+              <li><strong>Keep your browser tab open:</strong> When a round starts, the target picture and prompt box appear right on every player's phone—and everyone sees the ranked AI results gallery together!</li>
             </ol>
-            <p class="xs muted" style="margin:4px 0 0;">💡 <strong>Prefer 1 phone only?</strong> Skip the QR code—every single game has built-in Pass-the-Phone privacy screens and split-screen buzzers on the Host device!</p>
+            <p class="xs muted" style="margin:4px 0 0;">💡 <strong>Playing with 1 phone only?</strong> Skip the QR code—add names in the roster box and pass the phone around using built-in privacy screens.</p>
           </div>
 
           <div class="stack-sm">
-            <h3>🎲 Game-by-Game Rules</h3>
-            ${GAMES_META.map(g => `
-              <details class="card" style="padding:12px;">
-                <summary style="cursor:pointer;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <h3>🎲 How PromptClone Works</h3>
+            ${GAMES_META.filter(g => g.key === 'promptClone').map(g => `
+              <div class="card" style="padding:12px;">
+                <div style="font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;">
                   <span>${g.icon} ${g.title}</span>
                   <span class="xs muted">${g.players} · ${g.time}</span>
-                </summary>
+                </div>
                 <div class="xs muted" style="margin:6px 0;">📱 ${g.devices}</div>
                 <ol class="small" style="margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
                   ${g.rules.map(r => `<li>${esc(r)}</li>`).join('')}
                 </ol>
-              </details>
+              </div>
             `).join('')}
           </div>
 

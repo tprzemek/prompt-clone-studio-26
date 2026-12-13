@@ -152,7 +152,7 @@ async function main() {
     console.log('1️⃣  Testing Host Hub, Guide Modal & QR Code...');
     host = await openTab('Host', BASE_URL);
     await host.waitFor(`document.body.innerText.includes('PromptClone') && !!document.querySelector('[data-open="promptClone"]')`);
-    assert(await host.eval(`document.querySelectorAll('.game-card').length >= 6`), 'Hero PromptClone card + bonus game cards rendered on Hub');
+    assert(await host.eval(`!!document.querySelector('[data-open="promptClone"]') && !document.getElementById('bonus-games-drawer')`), 'Clean PromptClone-only Hub rendered (Bonus Party Arcade removed)');
 
     // Open Guide modal
     await host.click('#btn-guide');
@@ -264,9 +264,12 @@ async function main() {
     await g1.waitFor(`document.getElementById('phone-score-pts')?.textContent === '0 pts'`);
     assert(true, 'Correct PIN (2026) reset all scores to 0 on Host AND synced 0 pts to Guest Phones!');
 
-    // 5. Prompt Panic! (AI Taboo) QA
-    console.log('\n5️⃣  Testing Prompt Panic! (AI Taboo Banned Words + Phone Buzzer)...');
-    await host.click('[data-open="promptPanic"]');
+    // 5. Verify Bonus Party Arcade drawer is removed from Hub + Mid-Round Exit Guard
+    console.log('\n5️⃣  Verifying clean PromptClone-only Hub + Mid-Round Exit Guard...');
+    const hasBonusDrawer = await host.eval(`!!document.getElementById('bonus-games-drawer')`);
+    assert(!hasBonusDrawer, 'Bonus Party Arcade drawer is cleanly removed from the Hub!');
+
+    await host.eval(`App.openGame('promptPanic')`);
     await host.click('#panic-reveal-secret');
     await host.waitFor(`!!document.getElementById('panic-input')`);
     const firstBanned = await host.eval(`document.querySelector('.tag-new')?.textContent.replace('🚫', '').trim()`);
@@ -290,9 +293,9 @@ async function main() {
     await host.click('#leave-go');
     await host.waitFor(`document.body.innerText.includes('PromptClone')`);
 
-    // 6. Spot the Bot Draft Preservation + Bot Slam QA
+    // 6. Spot the Bot Draft Preservation + Bot Slam QA (via direct App.openGame)
     console.log('\n6️⃣  Testing Spot the Bot (Draft Preservation + Bot Slam)...');
-    await host.click('[data-open="spotTheBot"]');
+    await host.eval(`App.openGame('spotTheBot')`);
     await g1.waitFor(`!!document.getElementById('p-bot-in')`);
     await g2.waitFor(`!!document.getElementById('p-bot-in')`);
     await g1.type('#p-bot-in', 'Tell the pilgrims it is magic sky gravy');
@@ -311,14 +314,14 @@ async function main() {
     await host.click('#btn-back-menu');
     await host.click('#leave-go');
 
-    // 7. Quick smoke check of Turkey Court, Gobble Bomb, and Feast Showdown
-    console.log('\n7️⃣  Smoke-testing Turkey Court, Gobble Bomb & Feast Showdown...');
+    // 7. Quick smoke check of archived games via App.openGame
+    console.log('\n7️⃣  Smoke-testing archived game modules...');
     for (const [key, expected] of [
       ['turkeyCourt', 'Turkey Court'],
       ['gobbleBomb', 'Pass the Gobble Bomb'],
       ['feastShowdown', 'Feast Showdown'],
     ]) {
-      await host.click(`[data-open="${key}"]`);
+      await host.eval(`App.openGame(${JSON.stringify(key)})`);
       await host.waitFor(`document.body.innerText.includes(${JSON.stringify(expected)})`);
       await host.click('#btn-back-menu');
       await host.waitFor(`document.body.innerText.includes('PromptClone')`);
