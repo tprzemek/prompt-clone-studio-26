@@ -1377,6 +1377,7 @@ const App = (() => {
     const thread = [];
     let escalated = false;
     let escalatedSaved = false;
+    let savedContact = '';
 
     const starters = [
       'How do guests join without downloading an app?',
@@ -1429,14 +1430,15 @@ const App = (() => {
             </div>
 
             ${escalated ? `
-              <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
+              <div class="card-warm stack-sm" id="sup-esc-box" style="border:2px solid var(--gold);">
                 ${escalatedSaved
-                  ? `<div class="small" style="color:var(--sage);font-weight:700;">✅ Got it! Ticket <strong>${esc(ticketId)}</strong> is with our team — we'll get back to you shortly.</div>`
-                  : `<div class="small"><strong>📩 Follow-up from our team (${esc(ticketId || 'New Request')})</strong><br><span class="xs muted">Leave your email or phone number and someone from our team will get right back to you.</span></div>
-                     <form class="stack-sm" id="sup-esc-form">
-                       <input class="input" id="sup-contact" placeholder="Your email or phone number..." required style="padding:8px 10px;font-size:0.86rem;" />
-                       <input class="input" id="sup-note" placeholder="Optional extra details (e.g., checkout email or room code)..." style="padding:8px 10px;font-size:0.86rem;" />
-                       <button type="submit" class="btn btn-primary btn-sm">📩 Send to Our Team</button>
+                  ? `<div class="small" style="color:var(--sage);font-weight:800;line-height:1.45;">✅ Request Sent! Ticket <strong>${esc(ticketId)}</strong> is now in our team's queue.<br><span class="xs muted" style="font-weight:500;">We'll reach out to <strong>${esc(savedContact)}</strong> shortly.</span></div>`
+                  : `<div class="small" style="color:var(--ink);"><strong>Ticket ${esc(ticketId || 'New Request')} — Request Team Follow-Up</strong><br><span class="xs muted">Enter your email or phone below, then tap the red button to submit.</span></div>
+                     <form class="stack-sm" id="sup-esc-form" novalidate>
+                       <input class="input" id="sup-contact" placeholder="Your email or phone number (required)..." value="${esc(savedContact)}" style="padding:9px 11px;font-size:0.88rem;" />
+                       <input class="input" id="sup-note" placeholder="Optional extra details (e.g., checkout email or room code)..." style="padding:9px 11px;font-size:0.88rem;" />
+                       <div id="sup-esc-err" class="xs" style="color:var(--cranberry);font-weight:700;min-height:0;"></div>
+                       <button type="submit" class="btn btn-primary" style="width:100%;">📩 Submit Follow-Up Request →</button>
                      </form>`}
               </div>
             ` : ''}
@@ -1457,6 +1459,10 @@ const App = (() => {
 
       const thEl = document.getElementById('sup-thread');
       if (thEl) thEl.scrollTop = thEl.scrollHeight;
+      const escBox = document.getElementById('sup-esc-box');
+      if (escBox && escalated) {
+        try { escBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+      }
 
       const sendQuestion = async (text) => {
         const clean = String(text || '').trim();
@@ -1507,18 +1513,30 @@ const App = (() => {
 
       const wantHuman = document.getElementById('sup-want-human');
       if (wantHuman) {
-        wantHuman.onclick = () => { escalated = true; renderSupport(); };
+        wantHuman.onclick = () => {
+          escalated = true;
+          renderSupport();
+          const cIn = document.getElementById('sup-contact');
+          if (cIn) setTimeout(() => cIn.focus(), 60);
+        };
       }
 
       const escForm = document.getElementById('sup-esc-form');
       if (escForm) {
         escForm.onsubmit = async (e) => {
           e.preventDefault();
-          const contact = document.getElementById('sup-contact')?.value.trim();
-          const note = document.getElementById('sup-note')?.value.trim();
-          if (!contact) return;
+          const contact = document.getElementById('sup-contact')?.value.trim() || '';
+          const note = document.getElementById('sup-note')?.value.trim() || '';
+          const errEl = document.getElementById('sup-esc-err');
+          if (!contact) {
+            if (errEl) errEl.textContent = '⚠️ Please enter your email or phone number so we can get back to you.';
+            document.getElementById('sup-contact')?.focus();
+            SoundFX.wrong();
+            return;
+          }
+          if (errEl) errEl.textContent = '';
           const btn = escForm.querySelector('button[type="submit"]');
-          if (btn) { btn.disabled = true; btn.textContent = '⏳ Sending…'; }
+          if (btn) { btn.disabled = true; btn.textContent = '⏳ Sending to Our Team…'; }
           try {
             const res = await fetch('/api/support/escalate', {
               method: 'POST',
@@ -1533,15 +1551,17 @@ const App = (() => {
             const j = await res.json().catch(() => ({}));
             if (res.ok && j.ok) {
               ticketId = j.ticketId || ticketId;
+              savedContact = contact;
               escalatedSaved = true;
               SoundFX.correct();
               renderSupport();
             } else {
-              if (btn) { btn.disabled = false; btn.textContent = '📩 Send to Our Team'; }
-              alert(j.error || 'Could not send request.');
+              if (btn) { btn.disabled = false; btn.textContent = '📩 Submit Follow-Up Request →'; }
+              if (errEl) errEl.textContent = `❌ ${j.error || 'Could not send request. Please try again.'}`;
             }
           } catch (_) {
-            if (btn) { btn.disabled = false; btn.textContent = '📩 Send to Our Team'; }
+            if (btn) { btn.disabled = false; btn.textContent = '📩 Submit Follow-Up Request →'; }
+            if (errEl) errEl.textContent = '❌ Network error — please check your connection and tap Submit again.';
           }
         };
       }

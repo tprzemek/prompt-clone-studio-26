@@ -1250,7 +1250,7 @@ export default {
       if (env.STORE) {
         await env.STORE.put(`ticket:${ticket.id}`, JSON.stringify(ticket), { expirationTtl: 180 * 86400 });
       }
-      if (newlyEscalated && env.SUPPORT_WEBHOOK_URL) {
+      if (newlyEscalated && (env.SUPPORT_WEBHOOK_URL || (env.RESEND_API_KEY && env.SUPPORT_ALERT_EMAIL))) {
         const p = notifySupportEscalation(env, ticket);
         if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
         else await p;
@@ -1305,8 +1305,19 @@ export default {
       if (env.STORE) {
         await env.STORE.put(`ticket:${ticket.id}`, JSON.stringify(ticket), { expirationTtl: 180 * 86400 });
       }
-      if (env.SUPPORT_WEBHOOK_URL) {
+      if (env.SUPPORT_WEBHOOK_URL || (env.RESEND_API_KEY && env.SUPPORT_ALERT_EMAIL)) {
         const p = notifySupportEscalation(env, ticket);
+        if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
+        else await p;
+      }
+      if (env.RESEND_API_KEY && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+        const baseUrl = String(env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
+        const p = sendResendEmail(env, {
+          to: contact,
+          subject: `🎄 We received your PromptClone request (${ticket.id})`,
+          text: `Hi there,\n\nWe received your support request (${ticket.id}) and our team will follow up shortly.\n\n— PromptClone Support (${baseUrl})`,
+          html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:20px auto;padding:20px;border:1.5px solid #C9A227;border-radius:14px;"><h2 style="margin:0 0 8px;color:#0F3D29;">🎄 Request Received (${escapeHtml(ticket.id)})</h2><p style="margin:0 0 12px;color:#2E4638;line-height:1.5;">Thanks for reaching out! Our team has your message and will follow up shortly.</p><p style="margin:0;font-size:13px;color:#5A6E63;">— PromptClone Support · <a href="${baseUrl}" style="color:#0F3D29;">promptclone.party</a></p></div>`,
+        });
         if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
         else await p;
       }
