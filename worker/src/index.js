@@ -904,7 +904,7 @@ export default {
           });
           if (sRes.ok) {
             const session = await sRes.json();
-            if (session.payment_status === 'paid') {
+            if (session.payment_status === 'paid' || (session.status === 'complete' && session.payment_status === 'no_payment_required')) {
               const minted = await mintPaidPassForSession(env, session);
               if (minted) return json({ ok: true, passToken: minted.passToken, pass: minted.pass });
             }
