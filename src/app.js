@@ -1537,8 +1537,9 @@ const App = (() => {
           if (errEl) errEl.textContent = '';
           const btn = escForm.querySelector('button[type="submit"]');
           if (btn) { btn.disabled = true; btn.textContent = '⏳ Sending to Our Team…'; }
+            let res, j = {};
           try {
-            const res = await fetch('/api/support/escalate', {
+            res = await fetch('/api/support/escalate', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -1548,20 +1549,21 @@ const App = (() => {
                 roomCode: RoomSync.getRoomCode ? RoomSync.getRoomCode() : '',
               }),
             });
-            const j = await res.json().catch(() => ({}));
-            if (res.ok && j.ok) {
-              ticketId = j.ticketId || ticketId;
-              savedContact = contact;
-              escalatedSaved = true;
-              SoundFX.correct();
-              renderSupport();
-            } else {
-              if (btn) { btn.disabled = false; btn.textContent = '📩 Submit Follow-Up Request →'; }
-              if (errEl) errEl.textContent = `❌ ${j.error || 'Could not send request. Please try again.'}`;
-            }
+            j = await res.json().catch(() => ({}));
           } catch (_) {
             if (btn) { btn.disabled = false; btn.textContent = '📩 Submit Follow-Up Request →'; }
             if (errEl) errEl.textContent = '❌ Network error — please check your connection and tap Submit again.';
+            return;
+          }
+          if (res.ok && j.ok) {
+            ticketId = j.ticketId || ticketId;
+            savedContact = contact;
+            escalatedSaved = true;
+            try { SoundFX.ding(); } catch (_) {}
+            renderSupport();
+          } else {
+            if (btn) { btn.disabled = false; btn.textContent = '📩 Submit Follow-Up Request →'; }
+            if (errEl) errEl.textContent = `❌ ${j.error || 'Could not send request. Please try again.'}`;
           }
         };
       }
