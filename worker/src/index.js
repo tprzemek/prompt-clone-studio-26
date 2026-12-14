@@ -344,7 +344,9 @@ async function callGeminiVisionGrade(apiKey, body) {
 
   const rubricText = rubric
     ? `\nOFFICIAL GROUND-TRUTH VISUAL REFERENCE KEY FOR IMAGE 1:\n- Subject (30 pts): ${rubric.subject}\n- Setting (20 pts): ${rubric.setting}\n- Props (20 pts): ${rubric.props}\n- Style (15 pts): ${rubric.style}\n- Palette & Layout (15 pts): ${rubric.palette}\n`
-    : `\nReference description of Image 1: "${refPrompt || ''}"\n`;
+    : (refPrompt
+        ? `\nReference description of Image 1: "${refPrompt}"\n`
+        : `\nImage 1 is a host-uploaded custom party photo. Judge purely by comparing Image 1 and Image 2 visually across Subject, Setting, Props, Style, and Palette/Layout!\n`);
 
   // gemini-3-flash-preview is verified live on the production key; low thinking keeps latency party-friendly.
   // If the thinkingConfig is rejected, the same model is retried without it before falling back.

@@ -2297,6 +2297,9 @@ const App = (() => {
       if (fallback) {
         return `<div class="art-frame"><img src="${fallback}" alt="Target Image" /></div>`;
       }
+      if (payload.hasCustomTarget) {
+        return `<div class="art-frame center xs muted" style="min-height:160px;display:flex;align-items:center;justify-content:center;padding:18px;">📸 Loading custom party photo…</div>`;
+      }
       return '';
     }
 
@@ -2465,9 +2468,10 @@ const App = (() => {
         if (liveImg) {
           liveImg.src = msg.dataUrl;
         } else if (hostState.game === 'promptClone' && (hostState.phase === 'writing' || hostState.phase === 'results')) {
-          if (msg.imgKey.startsWith('target_') && lastViewKey.endsWith(':edit')) {
+          if (msg.imgKey.startsWith('target_')) {
             const frame = document.getElementById('phone-target-slot');
             if (frame) frame.innerHTML = `<div class="art-frame"><img src="${msg.dataUrl}" alt="Target Image" /></div>`;
+            else if (hostState.phase === 'results') { lastViewKey = ''; renderPhone(); }
           } else if (hostState.phase === 'results') {
             lastViewKey = '';
             renderPhone();

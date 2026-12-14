@@ -5839,7 +5839,8 @@ const Games = (() => {
         }
 
         // 3. Grade resemblance (Strict 5-axis Gemini Vision rubric if Nano Banana succeeded, else LLM/lexical+concept)
-        const lexPct = grade.lexicalPct ?? AIArt.lexicalMatch(refPrompt, sub.text).pct;
+        const hasRefPrompt = !!String(refPrompt || '').trim();
+        const lexPct = hasRefPrompt ? (grade.lexicalPct ?? AIArt.lexicalMatch(refPrompt, sub.text).pct) : 0;
         grade.lexicalPct = lexPct;
         grade.scoringMode = 'checklist';
         grade.primaryScore = grade.semanticPct ?? grade.score;
@@ -5849,7 +5850,9 @@ const Games = (() => {
           if (vis && Number.isFinite(vis.score)) {
             grade.scoringMode = 'vision';
             grade.primaryScore = Number.isFinite(vis.visionScore) ? vis.visionScore : vis.score;
-            grade.score = Math.max(5, Math.min(99, Math.round(vis.score * 0.88 + lexPct * 0.12)));
+            grade.score = hasRefPrompt
+              ? Math.max(5, Math.min(99, Math.round(vis.score * 0.88 + lexPct * 0.12)))
+              : Math.max(5, Math.min(99, Math.round(vis.score)));
             if (Array.isArray(vis.axes) && vis.axes.length) grade.axes = vis.axes;
             if (Array.isArray(vis.breakdown) && vis.breakdown.length) grade.breakdown = vis.breakdown;
             if (vis.comment) grade.comment = vis.comment;
@@ -6046,7 +6049,7 @@ const Games = (() => {
       const capturedRound = roundId;
       try {
         const liveCfg = LiveAI.loadSettings();
-        const refPrompt = customTargetImg ? (customTargetDesc || target.secretPrompt) : target.secretPrompt;
+        const refPrompt = customTargetImg ? String(customTargetDesc || '').trim() : target.secretPrompt;
         const targetRubric = customTargetImg ? null : (target.rubric || null);
         const targetChecklist = customTargetImg ? null : (target.checklist || null);
         let aiWarn = gradedResults._warning || '';
@@ -6071,7 +6074,7 @@ const Games = (() => {
       render();
 
       const liveCfg = LiveAI.loadSettings();
-      const refPrompt = customTargetImg ? (customTargetDesc || target.secretPrompt) : target.secretPrompt;
+      const refPrompt = customTargetImg ? String(customTargetDesc || '').trim() : target.secretPrompt;
       const initialEntries = Object.entries(submissions).filter(([, sub]) => sub && sub.text);
       gradingQueue = [...initialEntries];
       gradingSeen = new Set(initialEntries.map(([pid]) => pid));
@@ -6252,7 +6255,8 @@ const Games = (() => {
                 <span class="tag ${LiveAI.hasRealImageAI() ? 'tag-kid' : 'tag-gold'}">🤖 ${esc(aiImgLabel)}</span>
               </div>
               <div class="row-between">
-                <h3 style="margin:0;">Target Image: ${esc(target.title)}</h3>
+                <h3 style="margin:0;">Target Image: ${customTargetImg ? '📸 Custom Party Photo' : esc(target.title)}</h3>
+                ${customTargetImg ? `<button class="btn btn-sm" id="clone-clear-custom" style="color:var(--cranberry);border-color:var(--cranberry);">✕ Remove Photo</button>` : ''}
               </div>
               <div class="art-frame">${targetImgHtml}</div>
               <div class="row-between">
@@ -6264,19 +6268,20 @@ const Games = (() => {
                 </div>
                 <button class="btn btn-primary btn-lg" id="clone-start">${paywallLocked ? '🎟️ Unlock Pass to Play' : '🚀 Start Challenge!'}</button>
               </div>
-              ${!LiveAI.hasRealImageAI() ? `
+              ${!LiveAI.hasRealImageAI() && !LiveAI.isManagedCloudAI() ? `
                 <div class="card-warm row-between" style="padding:10px 12px;">
-                  <span class="xs muted">✨ Want <strong>photorealistic AI images</strong> generated for every participant's prompt? Connect your Gemini Nano Banana key in Settings!</span>
-                  <button class="btn btn-sm" id="clone-open-ai">⚙️ Connect AI</button>
+                  <span class="xs muted">✨ Want <strong>live studio AI images</strong> generated for every participant's prompt? Configure AI in Settings.</span>
+                  <button class="btn btn-sm" id="clone-open-ai">⚙️ Settings</button>
                 </div>
               ` : ''}
             </div>
 
             <div class="card-warm stack-sm">
-              <div class="row-between">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
                 <strong class="small">📸 Custom Party Photo Mode (Upload Any Family / Pet / Event Photo!)</strong>
-                <input type="file" id="clone-upload" accept="image/*" style="max-width:220px;font-size:0.82rem;" />
+                <input type="file" id="clone-upload" accept="image/*" style="max-width:230px;font-size:0.82rem;" />
               </div>
+              <div id="clone-upload-status" class="xs muted">${customTargetImg ? '✅ Custom photo loaded and ready! Guests will see it live on their phones as soon as you tap Start Challenge.' : 'Works with JPG, PNG, or WebP from your camera roll — guests never need to download anything.'}</div>
               <input class="input" id="clone-custom-desc" placeholder="(Optional) Describe key elements in your uploaded photo for AI grading..." value="${esc(customTargetDesc)}" />
             </div>
           </div>`;
@@ -6284,6 +6289,18 @@ const Games = (() => {
         if (paywallLocked) wirePaywallCard(root, globalFull);
         const aiBtn = document.getElementById('clone-open-ai');
         if (aiBtn) aiBtn.onclick = () => App.openSettingsModal && App.openSettingsModal();
+        const clearBtn = document.getElementById('clone-clear-custom');
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            customTargetImg = null;
+            customTargetThumb = null;
+            customTargetUrl = null;
+            customTargetDesc = '';
+            buildTarget();
+            SoundFX.pop();
+            render();
+          };
+        }
 
         root.querySelectorAll('[data-pack]').forEach(b => {
           b.onclick = () => {
@@ -6307,13 +6324,32 @@ const Games = (() => {
         document.getElementById('clone-upload').onchange = (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
+          const statusEl = document.getElementById('clone-upload-status');
+          if (statusEl) { statusEl.style.color = 'var(--muted)'; statusEl.textContent = '⏳ Preparing your photo…'; }
           const reader = new FileReader();
           reader.onload = async () => {
-            customTargetImg = reader.result;
+            const raw = reader.result;
+            const optimized = await makeThumb(raw, 960, 0.85);
+            const thumb = await makeThumb(optimized || raw, 520, 0.78);
+            if (!optimized && !thumb) {
+              if (statusEl) {
+                statusEl.style.color = 'var(--cranberry)';
+                statusEl.textContent = '⚠️ Could not read that photo format — please try a JPG, PNG, or WebP image.';
+              }
+              return;
+            }
+            customTargetImg = optimized || raw;
+            customTargetThumb = thumb || optimized || raw;
             customTargetUrl = null;
             buildTarget();
-            customTargetThumb = await makeThumb(customTargetImg);
+            SoundFX.ding();
             render();
+          };
+          reader.onerror = () => {
+            if (statusEl) {
+              statusEl.style.color = 'var(--cranberry)';
+              statusEl.textContent = '⚠️ Could not read that file — please try another photo.';
+            }
           };
           reader.readAsDataURL(f);
         };
@@ -6493,7 +6529,9 @@ const Games = (() => {
             <div class="row-between">
               <div>
                 <h2>🏆 Prompt Clone Results!</h2>
-                <p class="muted small" style="margin:0;">Original secret prompt: <strong>"${esc(customTargetImg ? (customTargetDesc || 'Custom Image') : target.secretPrompt)}"</strong></p>
+                <p class="muted small" style="margin:0;">${customTargetImg
+                  ? (customTargetDesc.trim() ? `Target: <strong>📸 Custom Party Photo</strong> ("${esc(customTargetDesc.trim())}")` : `Target: <strong>📸 Custom Party Photo</strong> (graded visually by AI)`)
+                  : `Original secret prompt: <strong>"${esc(target.secretPrompt)}"</strong>`}</p>
               </div>
               <div class="row" style="flex-wrap:wrap;gap:6px;">
                 <button class="btn btn-sm" id="clone-share-recap">📸 Share Round Recap</button>
@@ -10384,6 +10422,9 @@ const App = (() => {
       if (fallback) {
         return `<div class="art-frame"><img src="${fallback}" alt="Target Image" /></div>`;
       }
+      if (payload.hasCustomTarget) {
+        return `<div class="art-frame center xs muted" style="min-height:160px;display:flex;align-items:center;justify-content:center;padding:18px;">📸 Loading custom party photo…</div>`;
+      }
       return '';
     }
 
@@ -10552,9 +10593,10 @@ const App = (() => {
         if (liveImg) {
           liveImg.src = msg.dataUrl;
         } else if (hostState.game === 'promptClone' && (hostState.phase === 'writing' || hostState.phase === 'results')) {
-          if (msg.imgKey.startsWith('target_') && lastViewKey.endsWith(':edit')) {
+          if (msg.imgKey.startsWith('target_')) {
             const frame = document.getElementById('phone-target-slot');
             if (frame) frame.innerHTML = `<div class="art-frame"><img src="${msg.dataUrl}" alt="Target Image" /></div>`;
+            else if (hostState.phase === 'results') { lastViewKey = ''; renderPhone(); }
           } else if (hostState.phase === 'results') {
             lastViewKey = '';
             renderPhone();
