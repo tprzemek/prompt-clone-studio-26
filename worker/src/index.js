@@ -1492,8 +1492,8 @@ function getSeoLandingPage(cleanPath, baseUrl) {
     '/christmas-party-game': {
       slug: '/christmas-party-game',
       badge: '🎅 CHRISTMAS PARTY GAME · NO APP DOWNLOAD',
-      title: 'Best Christmas Party Game on Phones (No Download) — PromptClone',
-      description: 'Play PromptClone at your Christmas party with 2 to 40 guests! Zero app download — everyone scans a QR code, describes festive holiday art, and laughs as AI recreates every prompt side-by-side.',
+      title: 'Christmas Party Game on Phones (No App) — PromptClone',
+      description: 'Host a hilarious Christmas party game for 2–40 guests! Scan a QR code on any phone—no app download—and race to recreate festive holiday art with AI.',
       h1: 'The Hilarious Christmas Party Game Everyone Plays on Their Phones',
       lead: 'Looking for a fresh Christmas party game that gets kids, teens, parents, and grandparents laughing within 60 seconds? PromptClone turns every guest\'s phone into a live AI art studio—no apps, no accounts, and no TV required.',
       bullets: [
@@ -1510,8 +1510,8 @@ function getSeoLandingPage(cleanPath, baseUrl) {
     '/office-holiday-party-game': {
       slug: '/office-holiday-party-game',
       badge: '🏢 OFFICE HOLIDAY PARTY & TEAM MIXER GAME',
-      title: 'Office Holiday Party Game for Teams & Client Mixers (Up to 40 Guests) — PromptClone',
-      description: 'Host an unforgettable office holiday party or virtual Zoom/Teams Christmas mixer in seconds. Zero app download, workplace-safe AI art rounds, instant Stripe receipts for expensing.',
+      title: 'Office Holiday Party Game for 2–40 Guests — PromptClone',
+      description: 'Zero-prep office holiday party game for in-person & Zoom teams. Guests scan a QR on their phones—no download—for workplace-safe AI art rounds. Try free!',
       h1: 'The Zero-Prep Office Holiday Party Game for In-Person & Remote Teams',
       lead: 'Skip awkward icebreakers and outdated trivia. PromptClone gets 5 to 40 coworkers or clients laughing in under a minute—whether you are gathered around a conference TV, at a holiday dinner, or sharing your screen on Zoom or Teams.',
       bullets: [
@@ -1528,8 +1528,8 @@ function getSeoLandingPage(cleanPath, baseUrl) {
     '/jackbox-alternative': {
       slug: '/jackbox-alternative',
       badge: '🎮 BROWSER JACKBOX ALTERNATIVE · PHONE CONTROLLERS',
-      title: 'Best Browser Jackbox Alternative on Phones (No Console or Download) — PromptClone',
-      description: 'Looking for games like Jackbox you can play right in your web browser with zero download? PromptClone pairs QR phone controllers with hilarious live AI image battles for 2–40 players.',
+      title: 'Browser Jackbox Alternative on Phones — PromptClone',
+      description: 'Looking for games like Jackbox with zero download? PromptClone pairs QR phone controllers with live AI art battles for 2–40 players right in browsers.',
       h1: 'Jackbox Meets AI Art — Right in Your Browser (Zero Download)',
       lead: 'Love how Jackbox turns everyone\'s phone into a party controller, but don\'t want to haul a console, buy Steam packs, or cap out at 8 players? PromptClone runs 100% in any browser for 2 to 40 guests—with live AI image reveals every round.',
       bullets: [

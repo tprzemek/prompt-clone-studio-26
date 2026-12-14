@@ -124,8 +124,8 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PromptClone — Christmas &amp; Holiday AI Party Game on Phones (No Download)</title>
-  <meta name="description" content="The hilarious browser party game for Christmas parties, office holiday mixers, and families (2–40 players). Guests scan a QR code on their phones—no app download—and race to recreate festive artwork with AI. Free trial round included!" />
+  <title>PromptClone — Christmas &amp; Holiday AI Party Game on Phones</title>
+  <meta name="description" content="Play PromptClone at Christmas &amp; office parties (2–40 players). Guests scan a QR on their phones—no app download—to recreate holiday art with AI. Try free!" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://promptclone.party/" />
   <meta property="og:site_name" content="PromptClone" />
