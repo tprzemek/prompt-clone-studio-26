@@ -9,6 +9,14 @@ const App = (() => {
   const STORAGE_ROOM = 'tg26_room_v1';
   const STORAGE_ADMIN_PIN = 'tg26_admin_pin_v1';
 
+  function trackEvent(eventName, params = {}) {
+    try {
+      const h = window.location.hostname;
+      if (h !== 'promptclone.party' && h !== 'www.promptclone.party') return;
+      if (typeof window.gtag === 'function') window.gtag('event', eventName, params);
+    } catch (_) {}
+  }
+
   function getAdminPin() {
     try {
       const saved = localStorage.getItem(STORAGE_ADMIN_PIN);
@@ -589,6 +597,7 @@ const App = (() => {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
+        trackEvent('generate_lead', { source: 'guest_host_link', emailed: !!data.emailed });
         return {
           ok: true,
           msg: data.emailed
@@ -1192,6 +1201,7 @@ const App = (() => {
   }
 
   async function openPassModal(justActivated = null, opts = {}) {
+    if (!justActivated) trackEvent('paywall_shown', { reason: opts?.reason || 'manual' });
     const m = document.getElementById('modal-root');
     const wInfo = RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
     const status = (await LiveAI.getPassStatus()) || {
@@ -1327,10 +1337,14 @@ const App = (() => {
     m.querySelectorAll('[data-buy-tier]').forEach(btn => {
       btn.onclick = async () => {
         SoundFX.pop();
+        const tierKey = btn.dataset.buyTier;
+        const tierObj = tiers.find(t => t.key === tierKey);
+        const val = tierObj ? Number(String(tierObj.price || '').replace(/[^0-9.]/g, '')) || 0 : 0;
+        trackEvent('begin_checkout', { currency: 'USD', value: val, tier: tierKey });
         const orig = btn.textContent;
         btn.disabled = true;
         btn.textContent = '⏳ Opening Checkout…';
-        const res = await LiveAI.startCheckout(btn.dataset.buyTier);
+        const res = await LiveAI.startCheckout(tierKey);
         if (!res.ok) {
           btn.disabled = false;
           btn.textContent = orig;
@@ -1559,6 +1573,7 @@ const App = (() => {
             ticketId = j.ticketId || ticketId;
             savedContact = contact;
             escalatedSaved = true;
+            trackEvent('support_escalated', { ticket_id: ticketId });
             try { SoundFX.ding(); } catch (_) {}
             renderSupport();
           } else {
@@ -3216,6 +3231,7 @@ const App = (() => {
         }
         if (claimed.ok) {
           try { window.history.replaceState({ view: 'hub' }, '', window.location.pathname); } catch (_) {}
+          trackEvent('purchase', { transaction_id: passSession, tier: claimed.pass?.tier || 'paid', currency: 'USD' });
           SoundFX.fanfare();
           refreshPassPill();
           openPassModal(claimed.pass);
