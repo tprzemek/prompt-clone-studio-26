@@ -256,9 +256,28 @@ async function main() {
   const csvTxt = await csvExp.text();
   assert(csvExp.status === 200 && csvTxt.includes('sarah.client@company.com'), 'Owner exported subscribers CSV cleanly');
 
-  // 9. SEO & AI-Search Discovery (/robots.txt, /sitemap.xml, /llms.txt, static landing pages)
-  const robotsTxt = await (await worker.fetch(req('/robots.txt'), env)).text();
-  assert(robotsTxt.includes('Sitemap: https://promptclone.party/sitemap.xml'), '/robots.txt serves valid sitemap pointer');
+  // 9. SEO & AI-Search Discovery (/robots.txt, /sitemap.xml, /llms.txt, Markdown Negotiation, Content Signals, static landing pages)
+  const robotsRes = await worker.fetch(req('/robots.txt'), env);
+  const robotsTxt = await robotsRes.text();
+  assert(robotsTxt.includes('Sitemap: https://promptclone.party/sitemap.xml') && robotsTxt.includes('Content-signal: search=yes, ai-input=yes, ai-train=yes'),
+    '/robots.txt serves valid sitemap pointer + Content-signal directives');
+
+  const mdHomeRes = await worker.fetch(req('/', { headers: { Accept: 'text/markdown' } }), env);
+  const mdHomeTxt = await mdHomeRes.text();
+  assert(mdHomeRes.status === 200
+    && (mdHomeRes.headers.get('content-type') || '').includes('text/markdown')
+    && (mdHomeRes.headers.get('vary') || '').includes('Accept')
+    && (mdHomeRes.headers.get('content-signal') || '').includes('search=yes')
+    && (mdHomeRes.headers.get('link') || '').includes('/llms.txt')
+    && mdHomeTxt.includes('# PromptClone'),
+    'GET / with Accept: text/markdown returns clean Markdown + Content-Signal + Link headers');
+
+  const mdGuideRes = await worker.fetch(req('/christmas-party-game', { headers: { Accept: 'text/markdown' } }), env);
+  const mdGuideTxt = await mdGuideRes.text();
+  assert(mdGuideRes.status === 200
+    && (mdGuideRes.headers.get('content-type') || '').includes('text/markdown')
+    && mdGuideTxt.includes('# The Hilarious Christmas Party Game'),
+    'GET /christmas-party-game with Accept: text/markdown returns Markdown guide');
 
   const sitemapXml = await (await worker.fetch(req('/sitemap.xml'), env)).text();
   assert(sitemapXml.includes('/christmas-party-game') && sitemapXml.includes('/jackbox-alternative'), '/sitemap.xml lists all SEO landing pages');

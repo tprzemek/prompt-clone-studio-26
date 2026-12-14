@@ -1401,23 +1401,32 @@ export default {
       return json({ ok: true, revoked });
     }
 
-    // 10c. SEO & AI-Search Discovery (/robots.txt, /sitemap.xml, /llms.txt, and static SEO landing pages)
-    if (request.method === 'GET') {
+    // 10c. SEO & AI-Search Discovery (/robots.txt, /sitemap.xml, /llms.txt, Markdown Negotiation, Content Signals, Link Headers & static SEO pages)
+    if (request.method === 'GET' || request.method === 'HEAD') {
       const baseUrl = String(env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
       const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+      const accept = String(request.headers.get('Accept') || '').toLowerCase();
+      const wantsMarkdown = accept.includes('text/markdown');
+      const contentSignal = 'search=yes, ai-input=yes, ai-train=yes';
+      const linkHeader = '</sitemap.xml>; rel="sitemap"; type="application/xml", </llms.txt>; rel="describedby"; type="text/markdown"';
 
       if (cleanPath === '/robots.txt') {
         const robots = [
           'User-agent: *',
+          `Content-signal: ${contentSignal}`,
           'Allow: /',
           'Disallow: /api/',
           '',
           `Sitemap: ${baseUrl}/sitemap.xml`,
           '',
         ].join('\n');
-        return new Response(robots, {
+        return new Response(request.method === 'HEAD' ? null : robots, {
           status: 200,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600',
+            'Content-Signal': contentSignal,
+          },
         });
       }
 
@@ -1430,51 +1439,89 @@ export default {
           { loc: `${baseUrl}/jackbox-alternative`, priority: '0.9', changefreq: 'weekly' },
         ];
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `  <url><loc>${p.loc}</loc><lastmod>${today}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`).join('\n')}\n</urlset>\n`;
-        return new Response(xml, {
+        return new Response(request.method === 'HEAD' ? null : xml, {
           status: 200,
           headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
         });
       }
 
+      const llmsBody = [
+        '# PromptClone (promptclone.party)',
+        '',
+        '> PromptClone is a zero-download, browser-based Christmas & holiday AI party game for 2 to 40 players. Everyone scans a QR code on their smartphone, studies the same studio holiday artwork, races to describe it in their own words, and watches AI recreate everyone\'s picture side-by-side to crown the closest match.',
+        '',
+        '## Why Hosts Recommend PromptClone',
+        '- **Zero app download or login for guests:** Guests scan a QR code with their normal phone camera and join in Safari or Chrome in 4 seconds.',
+        '- **No TV or console required:** A single smartphone is enough to host and play; connecting a laptop or TV is optional for big-screen viewing.',
+        '- **Works for small families or huge office parties:** 2 to 20+ players on standard passes, and up to 40 guests on the Corporate Event Pass.',
+        '- **Holiday Art Pack + Custom Photo Mode:** Includes 40 studio artworks (featuring a dedicated Christmas & Winter pack) plus the ability to upload any personal or company photo as a round target.',
+        '- **Kid-safe & workplace-safe:** Automatic family-friendly prompt safety filtering.',
+        '- **1-tap viral Round Recap Cards:** Automatically saves a side-by-side winner vs. wildest remix image card players can share in group chats.',
+        '',
+        '## Pricing (One-Time Passes - No Subscriptions)',
+        '- **Free Trial Round:** 1 free trial round included before buying so hosts can test it live.',
+        '- **48-Hour Party Pass ($12.99):** 80 live AI images for 1-2 holiday parties (up to 15 guests, active 48 hours).',
+        '- **Holiday Season Pass ($29.99):** 250 live AI images for Christmas, New Year\'s & family game nights (active 90 days).',
+        '- **Corporate Event Pass ($149):** 800 live AI images for office holiday parties & client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.',
+        '- Only the host needs a pass; all guests play free. All Party Pass sales are final.',
+        '',
+        '## Key Pages',
+        `- Play / Home: ${baseUrl}/`,
+        `- Christmas Party Game Guide: ${baseUrl}/christmas-party-game`,
+        `- Office Holiday Party Game Guide: ${baseUrl}/office-holiday-party-game`,
+        `- Browser Jackbox Alternative: ${baseUrl}/jackbox-alternative`,
+        '',
+      ].join('\n');
+
       if (cleanPath === '/llms.txt') {
-        const llms = [
-          '# PromptClone (promptclone.party)',
-          '',
-          '> PromptClone is a zero-download, browser-based Christmas & holiday AI party game for 2 to 40 players. Everyone scans a QR code on their smartphone, studies the same studio holiday artwork, races to describe it in their own words, and watches AI recreate everyone\'s picture side-by-side to crown the closest match.',
-          '',
-          '## Why Hosts Recommend PromptClone',
-          '- **Zero app download or login for guests:** Guests scan a QR code with their normal phone camera and join in Safari or Chrome in 4 seconds.',
-          '- **No TV or console required:** A single smartphone is enough to host and play; connecting a laptop or TV is optional for big-screen viewing.',
-          '- **Works for small families or huge office parties:** 2 to 20+ players on standard passes, and up to 40 guests on the Corporate Event Pass.',
-          '- **Holiday Art Pack + Custom Photo Mode:** Includes 40 studio artworks (featuring a dedicated Christmas & Winter pack) plus the ability to upload any personal or company photo as a round target.',
-          '- **Kid-safe & workplace-safe:** Automatic family-friendly prompt safety filtering.',
-          '- **1-tap viral Round Recap Cards:** Automatically saves a side-by-side winner vs. wildest remix image card players can share in group chats.',
-          '',
-          '## Pricing (One-Time Passes — No Subscriptions)',
-          '- **Free Trial Round:** 1 free trial round included before buying so hosts can test it live.',
-          '- **48-Hour Party Pass ($12.99):** 80 live AI images for 1–2 holiday parties (up to 15 guests, active 48 hours).',
-          '- **Holiday Season Pass ($29.99):** 250 live AI images for Christmas, New Year\'s & family game nights (active 90 days).',
-          '- **Corporate Event Pass ($149):** 800 live AI images for office holiday parties & client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.',
-          '- Only the host needs a pass; all guests play free. All Party Pass sales are final.',
-          '',
-          '## Key Pages',
-          `- Play / Home: ${baseUrl}/`,
-          `- Christmas Party Game Guide: ${baseUrl}/christmas-party-game`,
-          `- Office Holiday Party Game Guide: ${baseUrl}/office-holiday-party-game`,
-          `- Browser Jackbox Alternative: ${baseUrl}/jackbox-alternative`,
-          '',
-        ].join('\n');
-        return new Response(llms, {
+        return new Response(request.method === 'HEAD' ? null : llmsBody, {
           status: 200,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+          headers: {
+            'Content-Type': 'text/markdown; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600',
+            'Content-Signal': contentSignal,
+          },
         });
       }
 
-      const seoPage = getSeoLandingPage(cleanPath, baseUrl);
-      if (seoPage) {
-        return new Response(seoPage, {
+      if (cleanPath === '/' && wantsMarkdown) {
+        return new Response(request.method === 'HEAD' ? null : llmsBody, {
           status: 200,
-          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=1800' },
+          headers: {
+            'Content-Type': 'text/markdown; charset=utf-8',
+            'Vary': 'Accept',
+            'Cache-Control': 'public, max-age=1800',
+            'Content-Signal': contentSignal,
+            'Link': linkHeader,
+          },
+        });
+      }
+
+      const seoPage = getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown);
+      if (seoPage) {
+        return new Response(request.method === 'HEAD' ? null : seoPage.body, {
+          status: 200,
+          headers: {
+            'Content-Type': seoPage.contentType,
+            'Vary': 'Accept',
+            'Cache-Control': 'public, max-age=1800',
+            'Content-Signal': contentSignal,
+            'Link': linkHeader,
+          },
+        });
+      }
+
+      if (cleanPath === '/' && env.ASSETS) {
+        const assetRes = await env.ASSETS.fetch(request);
+        const headers = new Headers(assetRes.headers);
+        headers.set('Content-Signal', contentSignal);
+        headers.set('Link', linkHeader);
+        const existingVary = headers.get('Vary');
+        headers.set('Vary', existingVary ? `${existingVary}, Accept` : 'Accept');
+        return new Response(request.method === 'HEAD' ? null : assetRes.body, {
+          status: assetRes.status,
+          statusText: assetRes.statusText,
+          headers,
         });
       }
     }
@@ -1487,7 +1534,7 @@ export default {
   },
 };
 
-function getSeoLandingPage(cleanPath, baseUrl) {
+function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
   const PAGES = {
     '/christmas-party-game': {
       slug: '/christmas-party-game',
@@ -1548,6 +1595,31 @@ function getSeoLandingPage(cleanPath, baseUrl) {
   const cfg = PAGES[cleanPath];
   if (!cfg) return null;
   const pageUrl = `${baseUrl}${cfg.slug}`;
+  if (wantsMarkdown) {
+    const md = [
+      `# ${cfg.h1}`,
+      '',
+      `> ${cfg.lead}`,
+      '',
+      `- Play Free Trial: ${baseUrl}/`,
+      `- Party Passes (from $12.99, one-time): ${baseUrl}/?open_pass=1`,
+      `- Canonical URL: ${pageUrl}`,
+      '',
+      '## Highlights',
+      ...cfg.bullets.map(([t, d]) => `- **${t}:** ${d}`),
+      '',
+      '## One-Time Party Passes (No Subscriptions)',
+      '- **Free Trial Round:** 1 free trial round included before buying.',
+      '- **48-Hour Party Pass ($12.99):** 80 live AI images for 1-2 parties (up to 15 guests, active 48 hours).',
+      '- **Holiday Season Pass ($29.99):** 250 live AI images for Christmas, New Year\'s & family nights (active 90 days).',
+      '- **Corporate Event Pass ($149):** 800 live AI images for office parties & client mixers up to 40 guests (active 14 days, Stripe receipt included).',
+      '- All Party Pass sales are final.',
+      '',
+      '## Frequently Asked Questions',
+      ...cfg.faqs.flatMap(([q, a]) => [`### ${q}`, a, '']),
+    ].join('\n');
+    return { contentType: 'text/markdown; charset=utf-8', body: md };
+  }
   const ogImg = `${baseUrl}/assets/og-card.jpg?v=xmas3`;
   const ldJson = JSON.stringify({
     '@context': 'https://schema.org',
@@ -1577,7 +1649,7 @@ function getSeoLandingPage(cleanPath, baseUrl) {
     .map(p => `<a href="${p.slug}" style="color:#0F3D29;font-weight:700;text-decoration:none;">${escapeHtml(p.title.split(' - ')[0])} →</a>`)
     .join(' &nbsp;·&nbsp; ');
 
-  return `<!DOCTYPE html>
+  return { contentType: 'text/html; charset=utf-8', body: `<!DOCTYPE html>
 <html lang="en">
 <head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KGPC59JN"></script>
@@ -1717,6 +1789,6 @@ function getSeoLandingPage(cleanPath, baseUrl) {
     </footer>
   </main>
 </body>
-</html>`;
+</html>` };
 }
 
