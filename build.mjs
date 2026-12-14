@@ -124,22 +124,22 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PromptClone — Christmas &amp; Holiday AI Party Game on Phones</title>
-  <meta name="description" content="Play PromptClone at Christmas &amp; office parties (2–40 players). Guests scan a QR on their phones—no app download—to recreate holiday art with AI. Try free!" />
+  <title>PromptClone - Christmas &amp; Holiday AI Party Game on Phones</title>
+  <meta name="description" content="Play PromptClone at Christmas &amp; office parties (2-40 players). Guests scan a QR on their phones - no app download - to recreate holiday art with AI. Try free!" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://promptclone.party/" />
   <meta property="og:site_name" content="PromptClone" />
   <meta property="og:url" content="https://promptclone.party/" />
-  <meta property="og:title" content="PromptClone — The AI Christmas &amp; Holiday Party Game on Phones" />
+  <meta property="og:title" content="PromptClone - The AI Christmas &amp; Holiday Party Game on Phones" />
   <meta property="og:description" content="Jackbox meets AI Art in your browser! Guests scan a QR code (zero app download), reverse-prompt the same holiday artwork, and compete for the closest AI match. Free trial round at promptclone.party!" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://promptclone.party/assets/og-card.jpg?v=xmas3" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="PromptClone — Christmas &amp; Holiday AI Party Game with Santa's sleigh, glowing tree, presents, and holiday artwork cards" />
+  <meta property="og:image:alt" content="PromptClone - Christmas &amp; Holiday AI Party Game with Santa's sleigh, glowing tree, presents, and holiday artwork cards" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="PromptClone — Christmas &amp; Holiday AI Party Game (No Download)" />
-  <meta name="twitter:description" content="Scan QR, describe the holiday artwork fast, and watch AI clone every guest's prompt live! Great for 2–40 players. Free trial round included." />
+  <meta name="twitter:title" content="PromptClone - Christmas &amp; Holiday AI Party Game (No Download)" />
+  <meta name="twitter:description" content="Scan QR, describe the holiday artwork fast, and watch AI clone every guest's prompt live! Great for 2-40 players. Free trial round included." />
   <meta name="twitter:image" content="https://promptclone.party/assets/og-card.jpg?v=xmas3" />
   <meta name="theme-color" content="#0F3D29" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=xmas2" />
