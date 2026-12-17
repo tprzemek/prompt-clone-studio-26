@@ -292,6 +292,14 @@ async function main() {
       `SEO landing page ${slug} returns 200 with canonical + JSON-LD`);
   }
 
+  const getApiRes = await worker.fetch(req('/api/checkout'), env);
+  assert(getApiRes.status === 404 && (getApiRes.headers.get('x-robots-tag') || '').includes('noindex'),
+    'GET /api/checkout returns 404 + X-Robots-Tag: noindex (never falls through to SPA HTML)');
+
+  const wwwRes = await worker.fetch(new Request('https://www.promptclone.party/christmas-party-game'), env);
+  assert(wwwRes.status === 301 && wwwRes.headers.get('location') === 'https://promptclone.party/christmas-party-game',
+    'www.promptclone.party 301-redirects cleanly to canonical https://promptclone.party');
+
   console.log('\n🎉 ALL COMMERCIAL WORKER BACKEND QA TESTS PASSED 100%!\n');
 }
 

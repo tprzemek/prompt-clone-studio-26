@@ -63,6 +63,7 @@ function json(data, status = 200, extraHeaders = {}) {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow',
       ...extraHeaders,
     },
   });
@@ -806,6 +807,14 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
 
+    // 0. Canonical host redirect (www.promptclone.party -> https://promptclone.party)
+    if (url.hostname === 'www.promptclone.party' && !pathname.startsWith('/api/') && (request.method === 'GET' || request.method === 'HEAD')) {
+      const target = new URL(request.url);
+      target.hostname = 'promptclone.party';
+      target.protocol = 'https:';
+      return Response.redirect(target.toString(), 301);
+    }
+
     // 1. Runtime capability discovery for frontend auto-detection
     if (pathname === '/api/info') {
       return json({
@@ -1526,6 +1535,11 @@ export default {
           headers,
         });
       }
+    }
+
+    // Never fall through unmatched /api/* requests (e.g., GET /api/checkout) to SPA index.html
+    if (pathname.startsWith('/api/')) {
+      return json({ error: 'Not found' }, 404);
     }
 
     // 11. Static Frontend Assets (index.html + assets/*)
