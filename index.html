@@ -105,8 +105,7 @@ button, input, textarea, select {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(250, 244, 234, 0.94);
-  backdrop-filter: blur(10px);
+  background: var(--pine-900);
   border-bottom: 1px solid var(--border);
   margin: 0 -14px 18px;
   padding: 10px 14px;
@@ -115,6 +114,10 @@ button, input, textarea, select {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .brand-btn {
@@ -913,8 +916,9 @@ body::before {
     radial-gradient(2.5px 2.5px at 300px 100px, rgba(255,255,255,0.9) 50%, transparent 52%);
   background-size: 320px 240px;
   animation: snowFall 22s linear infinite;
-  filter: drop-shadow(0 0 1px rgba(15, 61, 41, 0.35));
   opacity: 0.85;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 body::after {
   background-image:
@@ -923,12 +927,13 @@ body::after {
     radial-gradient(4px 4px at 340px 170px, rgba(255,255,255,0.8) 50%, transparent 52%);
   background-size: 420px 300px;
   animation: snowFall 34s linear infinite;
-  filter: drop-shadow(0 0 1.5px rgba(15, 61, 41, 0.3));
   opacity: 0.7;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 @keyframes snowFall {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(30px, 240px, 0); }
+  to { transform: translate3d(0, 240px, 0); }
 }
 #app { position: relative; z-index: 1; }
 /* modal-root lives inside #app next to the sticky topbar (z 40) — keep dialogs above it */
@@ -961,8 +966,9 @@ body::after {
     radial-gradient(circle at 84px 8px, #4FC3F7 0 4px, transparent 5px);
   background-size: 96px 14px;
   background-repeat: repeat-x;
-  filter: drop-shadow(0 0 4px rgba(255, 220, 120, 0.85));
-  animation: twinkle 1.6s ease-in-out infinite alternate;
+  animation: twinkle 2.2s ease-in-out infinite alternate;
+  will-change: opacity;
+  transform: translate3d(0, 0, 0);
 }
 .topbar::before {
   /* the wire the lights hang from */
@@ -975,9 +981,8 @@ body::after {
   pointer-events: none;
 }
 @keyframes twinkle {
-  0% { opacity: 1; filter: drop-shadow(0 0 5px rgba(255, 220, 120, 0.95)) saturate(1.2); }
-  50% { opacity: 0.72; }
-  100% { opacity: 1; filter: drop-shadow(0 0 2px rgba(255, 220, 120, 0.5)) saturate(0.9) hue-rotate(25deg); }
+  from { opacity: 0.72; }
+  to { opacity: 1; }
 }
 .brand-btn:hover { background: rgba(255, 255, 255, 0.10); }
 .brand-title {
@@ -1043,6 +1048,9 @@ h1, h2 { color: var(--ink); }
 .hero-xmas {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
   background:
     radial-gradient(600px 260px at 85% -10%, rgba(201, 162, 39, 0.35), transparent 60%),
     radial-gradient(500px 300px at -5% 120%, rgba(200, 16, 46, 0.35), transparent 60%),
@@ -1052,7 +1060,7 @@ h1, h2 { color: var(--ink); }
   box-shadow: 0 16px 40px rgba(10, 43, 28, 0.28);
 }
 .hero-xmas::before {
-  /* falling snow inside the hero (white on evergreen) */
+  /* falling snow/stars inside the hero */
   content: '';
   position: absolute;
   inset: -200px 0 0 0;
@@ -1067,10 +1075,13 @@ h1, h2 { color: var(--ink); }
   background-size: 260px 200px;
   animation: heroSnow 14s linear infinite;
   opacity: 0.85;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 @keyframes heroSnow {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-20px, 200px, 0); }
+  to { transform: translate3d(0, 200px, 0); }
 }
 .hero-scene-wrap {
   position: relative;
@@ -1100,8 +1111,7 @@ h1, h2 { color: var(--ink); }
   pointer-events: none;
 }
 .hero-scene-pill {
-  background: rgba(10, 43, 28, 0.84);
-  backdrop-filter: blur(6px);
+  background: rgba(10, 24, 28, 0.9);
   color: #F7DE8A;
   border: 1px solid rgba(247, 222, 138, 0.5);
   border-radius: 999px;
@@ -1223,11 +1233,10 @@ h1, h2 { color: var(--ink); }
 .hero-xmas .btn:not(.btn-primary):hover { background: rgba(255, 255, 255, 0.22); }
 .hero-xmas .btn-primary { box-shadow: 0 6px 20px rgba(200, 16, 46, 0.5), inset 0 1px 0 rgba(255,255,255,0.3); }
 .hero-xmas .card {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.20);
   box-shadow: none;
   color: #FFFFFF;
-  backdrop-filter: blur(4px);
 }
 .hero-xmas .card .muted { color: rgba(255, 255, 255, 0.72); }
 
