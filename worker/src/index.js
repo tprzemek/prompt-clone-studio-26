@@ -17,15 +17,15 @@ const PASS_TIERS = {
     featured: false,
   },
   season: {
-    name: 'PromptClone Holiday Season Pass',
-    description: '250 AI image generations + 5-axis Vision judging for all holiday parties (90d access)',
+    name: 'PromptClone Season Party Pass',
+    description: '250 AI image generations + 5-axis Vision judging for all parties & seasonal themes (90d access)',
     amountCents: 2999,
     credits: 250,
     ttlSeconds: 90 * 24 * 3600,
     badge: '⭐ BEST VALUE',
-    title: 'Holiday Season Pass',
+    title: 'Season Party Pass',
     sub: 'One-time · 90 days',
-    perks: ['250 live AI images for every gathering', 'Christmas, NYE & family parties covered', 'All 40 artworks + Custom Photo Mode'],
+    perks: ['250 live AI images for every gathering', 'All 12 seasonal themes & parties covered', 'All 56 artworks + Custom Photo Mode'],
     featured: true,
   },
   team: {
@@ -536,46 +536,46 @@ function buildHostWelcomeEmail(baseUrl, name) {
   const greeting = safeName ? `Hey ${safeName}!` : 'Hey there!';
   const playUrl = `${baseUrl}/`;
   const passUrl = `${baseUrl}/?open_pass=1`;
-  const subject = '🎄 Your PromptClone Host Link (Plus Future Theme Drops!)';
+  const subject = '✨ Your PromptClone Host Link (Plus Seasonal Theme Drops!)';
   const html = `<!DOCTYPE html>
 <html>
-<body style="margin:0;padding:0;background:#F6F8F5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#14261C;">
-  <div style="max-width:560px;margin:24px auto;background:#FFFFFF;border-radius:18px;overflow:hidden;border:2px solid #C9A227;">
-    <div style="background:linear-gradient(135deg,#0A2B1C,#0F3D29,#155237);padding:26px 24px;color:#FFFFFF;text-align:center;">
-      <div style="display:inline-block;background:#C8102E;color:#FFFFFF;font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:0.04em;">🎅 HOLIDAY PARTY EDITION</div>
-      <h1 style="margin:12px 0 6px;font-size:28px;color:#F7DE8A;">PromptClone</h1>
-      <p style="margin:0;font-size:15px;color:#E6F1EA;">The AI Christmas &amp; Holiday Party Game on Your Phones</p>
+<body style="margin:0;padding:0;background:#F4F5FB;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#141938;">
+  <div style="max-width:560px;margin:24px auto;background:#FFFFFF;border-radius:18px;overflow:hidden;border:2px solid #D4AF37;">
+    <div style="background:linear-gradient(135deg,#0B102B,#141A3D,#242F6E);padding:26px 24px;color:#FFFFFF;text-align:center;">
+      <div style="display:inline-block;background:#7C3AED;color:#FFFFFF;font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:0.04em;">✨ PROMPTCLONE PARTY EDITION</div>
+      <h1 style="margin:12px 0 6px;font-size:28px;color:#FDE047;">PromptClone</h1>
+      <p style="margin:0;font-size:15px;color:#E2E8F0;">The AI Reverse-Prompt Party Game on Your Phones</p>
     </div>
     <div style="padding:24px;">
       <p style="margin:0 0 12px;font-size:16px;font-weight:700;">${greeting}</p>
-      <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#2E4638;">
-        Here is your link to host <strong>PromptClone</strong> at your own Christmas party, family gathering, or office holiday mixer — zero app downloads for your guests!
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#334155;">
+        Here is your link to host <strong>PromptClone</strong> at your own house party, game night, holiday celebration, or office mixer — zero app downloads for your guests!
       </p>
       <div style="text-align:center;margin:20px 0;">
-        <a href="${playUrl}" style="display:inline-block;background:#C8102E;color:#FFFFFF;text-decoration:none;font-weight:800;font-size:16px;padding:13px 24px;border-radius:12px;">🚀 Start Your Free Trial Round →</a>
+        <a href="${playUrl}" style="display:inline-block;background:#7C3AED;color:#FFFFFF;text-decoration:none;font-weight:800;font-size:16px;padding:13px 24px;border-radius:12px;">🚀 Start Your Free Trial Round →</a>
       </div>
       <div style="text-align:center;margin:0 0 20px;">
-        <a href="${passUrl}" style="display:inline-block;background:#F4FAF6;color:#0F3D29;border:1.5px solid #0F3D29;text-decoration:none;font-weight:700;font-size:14px;padding:9px 18px;border-radius:10px;">🎟️ View Party Passes (From $12.99 — One-Time)</a>
+        <a href="${passUrl}" style="display:inline-block;background:#F5F3FF;color:#141A3D;border:1.5px solid #141A3D;text-decoration:none;font-weight:700;font-size:14px;padding:9px 18px;border-radius:10px;">🎟️ View Party Passes (From $12.99 — One-Time)</a>
       </div>
-      <div style="background:#F8FBF9;border:1px solid #DCE8E0;border-radius:12px;padding:14px 16px;margin-bottom:16px;">
-        <div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#0F3D29;">How to host in 10 seconds:</div>
-        <ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:#2E4638;">
+      <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px 16px;margin-bottom:16px;">
+        <div style="font-weight:800;font-size:14px;margin-bottom:8px;color:#141A3D;">How to host in 10 seconds:</div>
+        <ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:#334155;">
           <li>Open <strong>promptclone.party</strong> on your phone (a TV or laptop is optional!).</li>
           <li>Tap <strong>Show QR Code</strong> — guests scan and join in 4 seconds.</li>
-          <li>Pick a Holiday artwork (or upload your own photo) and watch everyone's AI clones battle!</li>
+          <li>Pick from <strong>56 studio artworks</strong> across 12 seasonal themes (or upload any photo) and watch everyone's AI clones battle!</li>
         </ol>
       </div>
-      <p style="margin:0;font-size:13px;line-height:1.5;color:#5A6E63;">
-        ✨ <strong>Coming soon:</strong> You're also on our seasonal list — we'll send a quick heads-up when we release our next party theme (New Year's, Valentine's, Summer &amp; more)!
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#64748B;">
+        ✨ <strong>Seasonal Theme Drops:</strong> You're also on our list — we'll send a quick heads-up whenever we launch a brand-new seasonal pack (NYE, Valentine's, Summer, Halloween &amp; more)!
       </p>
     </div>
-    <div style="background:#F2F6F3;padding:14px 20px;text-align:center;font-size:12px;color:#5A6E63;">
-      🎄 PromptClone · <a href="${playUrl}" style="color:#0F3D29;font-weight:700;text-decoration:none;">promptclone.party</a>
+    <div style="background:#F1F5F9;padding:14px 20px;text-align:center;font-size:12px;color:#64748B;">
+      ✨ PromptClone · <a href="${playUrl}" style="color:#141A3D;font-weight:700;text-decoration:none;">promptclone.party</a>
     </div>
   </div>
 </body>
 </html>`;
-  const text = `${greeting}\n\nHere is your link to host PromptClone at your own Christmas party, family night, or office holiday mixer (zero app downloads for guests):\n\nStart your free trial round: ${playUrl}\nView Party Passes (from $12.99, one-time): ${passUrl}\n\nHow to host:\n1. Open promptclone.party on your phone (a TV or laptop is optional).\n2. Tap Show QR Code — guests scan and join in 4 seconds.\n3. Pick a holiday artwork (or upload your own photo) and watch everyone's AI clones battle!\n\nYou're also on our list for future seasonal party theme drops (New Year's, Valentine's, Summer & more).\n\n— PromptClone (promptclone.party)`;
+  const text = `${greeting}\n\nHere is your link to host PromptClone at your own house party, game night, holiday celebration, or office mixer (zero app downloads for guests):\n\nStart your free trial round: ${playUrl}\nView Party Passes (from $12.99, one-time): ${passUrl}\n\nHow to host:\n1. Open promptclone.party on your phone (a TV or laptop is optional).\n2. Tap Show QR Code — guests scan and join in 4 seconds.\n3. Pick from 56 studio artworks across 12 seasonal themes (or upload your own photo) and watch everyone's AI clones battle!\n\nYou're also on our list for future seasonal theme drops (NYE, Valentine's, Summer, Halloween & more).\n\n— PromptClone (promptclone.party)`;
   return { subject, html, text };
 }
 
@@ -1325,9 +1325,9 @@ export default {
         const baseUrl = String(env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
         const p = sendResendEmail(env, {
           to: contact,
-          subject: `🎄 We received your PromptClone request (${ticket.id})`,
+          subject: `✨ We received your PromptClone request (${ticket.id})`,
           text: `Hi there,\n\nWe received your support request (${ticket.id}) and our team will follow up shortly.\n\n— PromptClone Support (${baseUrl})`,
-          html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:20px auto;padding:20px;border:1.5px solid #C9A227;border-radius:14px;"><h2 style="margin:0 0 8px;color:#0F3D29;">🎄 Request Received (${escapeHtml(ticket.id)})</h2><p style="margin:0 0 12px;color:#2E4638;line-height:1.5;">Thanks for reaching out! Our team has your message and will follow up shortly.</p><p style="margin:0;font-size:13px;color:#5A6E63;">— PromptClone Support · <a href="${baseUrl}" style="color:#0F3D29;">promptclone.party</a></p></div>`,
+          html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:20px auto;padding:20px;border:1.5px solid #D4AF37;border-radius:14px;"><h2 style="margin:0 0 8px;color:#141A3D;">✨ Request Received (${escapeHtml(ticket.id)})</h2><p style="margin:0 0 12px;color:#334155;line-height:1.5;">Thanks for reaching out! Our team has your message and will follow up shortly.</p><p style="margin:0;font-size:13px;color:#64748B;">— PromptClone Support · <a href="${baseUrl}" style="color:#141A3D;">promptclone.party</a></p></div>`,
         });
         if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
         else await p;
@@ -1459,28 +1459,28 @@ export default {
       const llmsBody = [
         '# PromptClone (promptclone.party)',
         '',
-        '> PromptClone is a zero-download, browser-based Christmas & holiday AI party game for 2 to 40 players. Everyone scans a QR code on their smartphone, studies the same studio holiday artwork, races to describe it in their own words, and watches AI recreate everyone\'s picture side-by-side to crown the closest match.',
+        '> PromptClone is a zero-download, browser-based AI reverse-prompt party game for 2 to 40 players. Everyone scans a QR code on their smartphone, studies the same studio artwork (56 curated artworks across 12 auto-rotating seasonal themes, or any uploaded photo), races to describe it in their own words, and watches AI recreate everyone\'s picture side-by-side to crown the closest match.',
         '',
         '## Why Hosts Recommend PromptClone',
         '- **Zero app download or login for guests:** Guests scan a QR code with their normal phone camera and join in Safari or Chrome in 4 seconds.',
         '- **No TV or console required:** A single smartphone is enough to host and play; connecting a laptop or TV is optional for big-screen viewing.',
         '- **Works for small families or huge office parties:** 2 to 20+ players on standard passes, and up to 40 guests on the Corporate Event Pass.',
-        '- **Holiday Art Pack + Custom Photo Mode:** Includes 40 studio artworks (featuring a dedicated Christmas & Winter pack) plus the ability to upload any personal or company photo as a round target.',
+        '- **56 Artworks, 12 Automatic Seasonal Themes + Custom Photo Mode:** Automatically transitions across NYE, Big Game Watch Party, Valentine\'s, St. Patrick\'s, Cinco de Mayo, Spring, 4th of July, Summer & BBQ, Halloween, Thanksgiving, Christmas, and Classic Game Night — plus the ability to upload any personal or company photo as a round target.',
         '- **Kid-safe & workplace-safe:** Automatic family-friendly prompt safety filtering.',
         '- **1-tap viral Round Recap Cards:** Automatically saves a side-by-side winner vs. wildest remix image card players can share in group chats.',
         '',
         '## Pricing (One-Time Passes - No Subscriptions)',
         '- **Free Trial Round:** 1 free trial round included before buying so hosts can test it live.',
-        '- **48-Hour Party Pass ($12.99):** 80 live AI images for 1-2 holiday parties (up to 15 guests, active 48 hours).',
-        '- **Holiday Season Pass ($29.99):** 250 live AI images for Christmas, New Year\'s & family game nights (active 90 days).',
-        '- **Corporate Event Pass ($149):** 800 live AI images for office holiday parties & client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.',
+        '- **48-Hour Party Pass ($12.99):** 80 live AI images for 1-2 parties (up to 20 guests, active 48 hours).',
+        '- **Season Party Pass ($29.99):** 250 live AI images across all 12 seasonal themes & 56 artworks (active 90 days).',
+        '- **Corporate Event Pass ($149):** 800 live AI images for office parties, team offsites & client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.',
         '- Only the host needs a pass; all guests play free. All Party Pass sales are final.',
         '',
         '## Key Pages',
         `- Play / Home: ${baseUrl}/`,
-        `- Christmas Party Game Guide: ${baseUrl}/christmas-party-game`,
-        `- Office Holiday Party Game Guide: ${baseUrl}/office-holiday-party-game`,
         `- Browser Jackbox Alternative: ${baseUrl}/jackbox-alternative`,
+        `- Office Party & Team Mixer Guide: ${baseUrl}/office-holiday-party-game`,
+        `- Christmas & Holiday Party Game Guide: ${baseUrl}/christmas-party-game`,
         '',
       ].join('\n');
 
@@ -1554,6 +1554,7 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
   const PAGES = {
     '/christmas-party-game': {
       slug: '/christmas-party-game',
+      evergreen: false,
       badge: '🎅 CHRISTMAS PARTY GAME · NO APP DOWNLOAD',
       title: 'Christmas Party Game on Phones (No App) - PromptClone',
       description: 'Host a hilarious Christmas party game for 2-40 guests! Scan a QR code on any phone (no app download) and race to recreate festive holiday art with AI.',
@@ -1561,7 +1562,7 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
       lead: 'Looking for a fresh Christmas party game that gets kids, teens, parents, and grandparents laughing within 60 seconds? PromptClone turns every guest\'s phone into a live AI art studio—no apps, no accounts, and no TV required.',
       bullets: [
         ['📱 Zero App Install', 'Guests scan a QR code with their iPhone or Android camera and jump into the room in 4 seconds.'],
-        ['🎄 Dedicated Holiday Pack', 'Race to recreate Cyberpunk Hover-Santa, Claymation Penguin Chaos, Gingerbread Ski Resort, and 37 more studio artworks—or upload a family photo!'],
+        ['🎄 Dedicated Holiday Pack', 'Race to recreate Cyberpunk Hover-Santa, Claymation Penguin Chaos, Gingerbread Ski Resort, and 53 more studio artworks—or upload a family photo!'],
         ['👨‍👩‍👧‍👦 Kid-Safe & All-Ages', 'Built-in family-friendly safety filter and inclusive Kid, Teen, and Adult player badges make it effortless for mixed-age Christmas gatherings.'],
       ],
       faqs: [
@@ -1572,14 +1573,15 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
     },
     '/office-holiday-party-game': {
       slug: '/office-holiday-party-game',
+      evergreen: false,
       badge: '🏢 OFFICE HOLIDAY PARTY & TEAM MIXER GAME',
       title: 'Office Holiday Party Game for 2-40 Guests - PromptClone',
       description: 'Zero-prep office holiday party game for in-person & Zoom teams. Guests scan a QR on their phones (no download) for workplace-safe AI art rounds. Try free!',
       h1: 'The Zero-Prep Office Holiday Party Game for In-Person & Remote Teams',
-      lead: 'Skip awkward icebreakers and outdated trivia. PromptClone gets 5 to 40 coworkers or clients laughing in under a minute—whether you are gathered around a conference TV, at a holiday dinner, or sharing your screen on Zoom or Teams.',
+      lead: 'Skip awkward icebreakers and outdated trivia. PromptClone gets 5 to 40 coworkers or clients laughing in under a minute—whether you are gathered around a conference TV, at a dinner, or sharing your screen on Zoom or Teams.',
       bullets: [
         ['⚡ 10-Second Setup (Works on Zoom & In-Person)', 'No IT approvals, no app downloads, and no guest accounts. Share the QR code on a conference screen or drop the room link in Slack/Zoom chat.'],
-        ['🖼️ Upload Custom Company Photos', 'Beyond our 40 studio holiday artworks, upload your team logo, office mascot, or holiday party photo and watch coworkers try to recreate it with AI!'],
+        ['🖼️ Upload Custom Company Photos', 'Beyond our 56 studio artworks across 12 seasonal themes, upload your team logo, office mascot, or party photo and watch coworkers try to recreate it with AI!'],
         ['🧾 Easy Corporate Expensing ($149 Pass)', 'Our one-time Corporate Event Pass includes 800 live AI images for up to 40 guests, zero recurring subscription, and an automatic Stripe email receipt.'],
       ],
       faqs: [
@@ -1590,6 +1592,7 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
     },
     '/jackbox-alternative': {
       slug: '/jackbox-alternative',
+      evergreen: true,
       badge: '🎮 BROWSER JACKBOX ALTERNATIVE · PHONE CONTROLLERS',
       title: 'Browser Jackbox Alternative on Phones - PromptClone',
       description: 'Looking for games like Jackbox with zero download? PromptClone pairs QR phone controllers with live AI art battles for 2-40 players right in browsers.',
@@ -1598,7 +1601,7 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
       bullets: [
         ['🌐 100% Browser-Based (No Steam or Console)', 'Host from any phone, iPad, or laptop in Safari or Chrome. Guests scan a QR code and play in 4 seconds—no room-code typos or downloads.'],
         ['👥 Scales Beyond 8 Players', 'While classic party packs cap active players at 8, PromptClone lets 2 to 40 guests compete simultaneously in the same round.'],
-        ['🎨 Hilarious Side-by-Side AI Reveals', 'Everyone studies the same studio artwork and writes their best description. Watching how wildly differently AI interprets everyone\'s words brings nonstop laughs.'],
+        ['🎨 56 Artworks + 12 Seasonal Themes', 'Play year-round with dedicated NYE, Valentine\'s, Summer, Halloween, and Holiday packs—or upload any personal photo for live AI reveals.'],
       ],
       faqs: [
         ['How is PromptClone different from Jackbox?', 'PromptClone needs no console, Steam install, or even a TV—you can host straight from a phone. Every round uses live AI image generation and judging, and scales up to 40 players.'],
@@ -1626,8 +1629,8 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
       '',
       '## One-Time Party Passes (No Subscriptions)',
       '- **Free Trial Round:** 1 free trial round included before buying.',
-      '- **48-Hour Party Pass ($12.99):** 80 live AI images for 1-2 parties (up to 15 guests, active 48 hours).',
-      '- **Holiday Season Pass ($29.99):** 250 live AI images for Christmas, New Year\'s & family nights (active 90 days).',
+      '- **48-Hour Party Pass ($12.99):** 80 live AI images for 1-2 parties (up to 20 guests, active 48 hours).',
+      '- **Season Party Pass ($29.99):** 250 live AI images across all 12 seasonal themes & 56 artworks (active 90 days).',
       '- **Corporate Event Pass ($149):** 800 live AI images for office parties & client mixers up to 40 guests (active 14 days, Stripe receipt included).',
       '- All Party Pass sales are final.',
       '',
@@ -1636,7 +1639,28 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
     ].join('\n');
     return { contentType: 'text/markdown; charset=utf-8', body: md };
   }
-  const ogImg = `${baseUrl}/assets/og-card.jpg?v=xmas3`;
+  const isEv = !!cfg.evergreen;
+  const ogImg = isEv ? `${baseUrl}/assets/og-card-main.jpg?v=pc3` : `${baseUrl}/assets/og-card.jpg?v=xmas3`;
+  const themeDark = isEv ? '#141A3D' : '#0F3D29';
+  const themeDeep = isEv ? '#0B102B' : '#0A2B1C';
+  const themeMid = isEv ? '#242F6E' : '#155237';
+  const themeAccent = isEv ? '#7C3AED' : '#C8102E';
+  const brandMark = isEv ? '✨ PromptClone' : '🎄 PromptClone';
+  const heroImgSrc = isEv ? '/assets/hero-party.jpg?v=p1' : '/assets/hero-xmas.jpg?v=xmas3';
+  const heroImgAlt = isEv
+    ? 'Friends playing PromptClone party game on their phones under festive string lights'
+    : 'Santa Claus riding his reindeer sleigh over a glowing Christmas tree and wrapped presents';
+  const artCards = isEv
+    ? [
+        ['/assets/nye-1.jpg', 'Disco Ball Astronaut DJ artwork', '🪩 Disco Ball Astronaut DJ'],
+        ['/assets/val-1.jpg', 'Cupid Cat Cafe Barista artwork', '🐱 Cupid Cat Barista'],
+        ['/assets/sum-1.jpg', 'Surfing Golden Taco Wave artwork', '🏄 Surfing Taco Retriever'],
+      ]
+    : [
+        ['/assets/holiday-3.jpg', 'Cyberpunk Hover-Santa holiday artwork', '🎅 Cyberpunk Hover-Santa'],
+        ['/assets/holiday-5.jpg', 'Claymation Penguin Tree Chaos holiday artwork', '🐧 Claymation Penguin Chaos'],
+        ['/assets/holiday-1.jpg', 'Gingerbread Ski Resort holiday artwork', '🎿 Gingerbread Ski Resort'],
+      ];
   const ldJson = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
@@ -1662,7 +1686,7 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
 
   const otherLinks = Object.values(PAGES)
     .filter(p => p.slug !== cfg.slug)
-    .map(p => `<a href="${p.slug}" style="color:#0F3D29;font-weight:700;text-decoration:none;">${escapeHtml(p.title.split(' - ')[0])} →</a>`)
+    .map(p => `<a href="${p.slug}" style="color:${themeDark};font-weight:700;text-decoration:none;">${escapeHtml(p.title.split(' - ')[0])} →</a>`)
     .join(' &nbsp;·&nbsp; ');
 
   return { contentType: 'text/html; charset=utf-8', body: `<!DOCTYPE html>
@@ -1692,46 +1716,46 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
   <meta name="twitter:title" content="${escapeHtml(cfg.title)}" />
   <meta name="twitter:description" content="${escapeHtml(cfg.description)}" />
   <meta name="twitter:image" content="${ogImg}" />
-  <meta name="theme-color" content="#0F3D29" />
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=xmas2" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=xmas2" />
+  <meta name="theme-color" content="${themeDark}" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=pc3" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=pc3" />
   <script type="application/ld+json">${ldJson}</script>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #F5F8F5; color: #14261C; line-height: 1.55; }
-    .topbar { background: #0A2B1C; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #C9A227; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #F5F7FB; color: #141C2E; line-height: 1.55; }
+    .topbar { background: ${themeDeep}; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #C9A227; }
     .topbar a { color: #F7DE8A; text-decoration: none; font-weight: 800; font-size: 1.05rem; }
     .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
-    .hero { background: linear-gradient(135deg, #0A2B1C 0%, #0F3D29 58%, #155237 100%); color: #fff; border-radius: 20px; padding: 28px 24px; border: 2px solid #C9A227; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: center; }
+    .hero { background: linear-gradient(135deg, ${themeDeep} 0%, ${themeDark} 58%, ${themeMid} 100%); color: #fff; border-radius: 20px; padding: 28px 24px; border: 2px solid #C9A227; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: center; }
     @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
-    .badge { display: inline-block; background: #C8102E; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; letter-spacing: 0.03em; }
+    .badge { display: inline-block; background: ${themeAccent}; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; letter-spacing: 0.03em; }
     h1 { margin: 10px 0 10px; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.15; color: #fff; }
-    .lead { color: rgba(255,255,255,0.86); font-size: 1rem; margin: 0 0 18px; }
+    .lead { color: rgba(255,255,255,0.88); font-size: 1rem; margin: 0 0 18px; }
     .hero img { width: 100%; border-radius: 14px; border: 2px solid rgba(247,222,138,0.7); display: block; aspect-ratio: 16/9; object-fit: cover; }
     .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn { display: inline-block; padding: 12px 20px; border-radius: 12px; font-weight: 800; text-decoration: none; font-size: 0.96rem; }
-    .btn-red { background: #C8102E; color: #fff; box-shadow: 0 6px 18px rgba(200,16,46,0.4); }
+    .btn-red { background: ${themeAccent}; color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.28); }
     .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
     @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } }
-    .card { background: #fff; border: 1.5px solid #D9E5DD; border-radius: 16px; padding: 18px; }
-    .card h2, .card h3 { margin: 0 0 6px; color: #0F3D29; }
+    .card { background: #fff; border: 1.5px solid #D9E2EC; border-radius: 16px; padding: 18px; }
+    .card h2, .card h3 { margin: 0 0 6px; color: ${themeDark}; }
     .art-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 8px; }
     .section { margin-top: 26px; }
     .price-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
     @media (max-width: 720px) { .price-row { grid-template-columns: 1fr; } }
-    .price-card { background: #fff; border: 1.5px solid #D9E5DD; border-radius: 14px; padding: 16px; }
+    .price-card { background: #fff; border: 1.5px solid #D9E2EC; border-radius: 14px; padding: 16px; }
     .price-card.pop { border: 2px solid #C9A227; background: #FFFDF5; }
-    .price { font-size: 1.65rem; font-weight: 900; color: #0F3D29; margin: 4px 0; }
-    .faq details { border-top: 1px solid #E1EAE4; padding: 10px 0; }
-    .faq summary { cursor: pointer; font-weight: 800; color: #0F3D29; }
-    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #D9E5DD; font-size: 0.88rem; color: #4A5F53; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .price { font-size: 1.65rem; font-weight: 900; color: ${themeDark}; margin: 4px 0; }
+    .faq details { border-top: 1px solid #E1E8F0; padding: 10px 0; }
+    .faq summary { cursor: pointer; font-weight: 800; color: ${themeDark}; }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #D9E2EC; font-size: 0.88rem; color: #475569; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
   </style>
 </head>
 <body>
   <nav class="topbar">
-    <a href="/">🎄 PromptClone</a>
-    <a href="/" style="background:#C8102E;color:#fff;padding:7px 14px;border-radius:10px;font-size:0.86rem;">🚀 Play Free Trial →</a>
+    <a href="/">${brandMark}</a>
+    <a href="/" style="background:${themeAccent};color:#fff;padding:7px 14px;border-radius:10px;font-size:0.86rem;">🚀 Play Free Trial →</a>
   </nav>
   <main class="wrap">
     <section class="hero">
@@ -1745,7 +1769,7 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
         </div>
       </div>
       <div>
-        <img src="/assets/hero-xmas.jpg?v=xmas3" alt="Santa Claus riding his reindeer sleigh over a glowing Christmas tree and wrapped presents" />
+        <img src="${heroImgSrc}" alt="${escapeHtml(heroImgAlt)}" />
       </div>
     </section>
 
@@ -1754,53 +1778,42 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
     </section>
 
     <section class="section">
-      <h2 style="color:#0F3D29;margin:0 0 8px;">🎁 Inside the Holiday Studio Artwork Pack</h2>
-      <p style="margin:0 0 12px;color:#4A5F53;">Every round shows one studio target picture. Guests get 60 seconds on their phone to describe it—then AI generates every player's image and scores the closest match!</p>
+      <h2 style="color:${themeDark};margin:0 0 8px;">${isEv ? '✨ Inside the 56-Artwork Studio Pack' : '🎁 Inside the Holiday Studio Artwork Pack'}</h2>
+      <p style="margin:0 0 12px;color:#475569;">Every round shows one studio target picture. Guests get 60 seconds on their phone to describe it—then AI generates every player's image and scores the closest match!</p>
       <div class="grid-3">
-        <div class="card art-card">
-          <img src="/assets/holiday-3.jpg" alt="Cyberpunk Hover-Santa holiday artwork" loading="lazy" />
-          <strong>🎅 Cyberpunk Hover-Santa</strong>
-        </div>
-        <div class="card art-card">
-          <img src="/assets/holiday-5.jpg" alt="Claymation Penguin Tree Chaos holiday artwork" loading="lazy" />
-          <strong>🐧 Claymation Penguin Chaos</strong>
-        </div>
-        <div class="card art-card">
-          <img src="/assets/holiday-1.jpg" alt="Gingerbread Ski Resort holiday artwork" loading="lazy" />
-          <strong>🎿 Gingerbread Ski Resort</strong>
-        </div>
+        ${artCards.map(([src, alt, label]) => `<div class="card art-card"><img src="${src}" alt="${escapeHtml(alt)}" loading="lazy" /><strong>${escapeHtml(label)}</strong></div>`).join('')}
       </div>
     </section>
 
     <section class="section">
-      <h2 style="color:#0F3D29;margin:0 0 6px;">🎟️ Simple One-Time Party Passes (No Subscriptions)</h2>
-      <p style="margin:0;color:#4A5F53;">Start with <strong>1 free trial round</strong> first. Only the host needs a pass—all guests join free. All Party Pass sales are final.</p>
+      <h2 style="color:${themeDark};margin:0 0 6px;">🎟️ Simple One-Time Party Passes (No Subscriptions)</h2>
+      <p style="margin:0;color:#475569;">Start with <strong>1 free trial round</strong> first. Only the host needs a pass—all guests join free. All Party Pass sales are final.</p>
       <div class="price-row">
         <div class="price-card">
           <strong>🎉 48-Hour Party Pass</strong>
           <div class="price">$12.99</div>
-          <p style="margin:0;font-size:0.9rem;color:#4A5F53;">80 live AI images · Ideal for 1–2 holiday parties (up to 15 guests) · Active 48 hours.</p>
+          <p style="margin:0;font-size:0.9rem;color:#475569;">80 live AI images · Ideal for 1–2 parties (up to 20 guests) · Active 48 hours.</p>
         </div>
         <div class="price-card pop">
-          <strong>🎄 Holiday Season Pass (Best Value)</strong>
+          <strong>⭐ Season Party Pass (Best Value)</strong>
           <div class="price">$29.99</div>
-          <p style="margin:0;font-size:0.9rem;color:#4A5F53;">250 live AI images · Christmas, New Year's &amp; family nights · Active 90 days.</p>
+          <p style="margin:0;font-size:0.9rem;color:#475569;">250 live AI images · All 12 seasonal themes &amp; 56 artworks · Active 90 days.</p>
         </div>
         <div class="price-card">
           <strong>🏢 Corporate Event Pass</strong>
           <div class="price">$149</div>
-          <p style="margin:0;font-size:0.9rem;color:#4A5F53;">800 live AI images · Office parties &amp; client mixers up to 40 guests · Stripe receipt included.</p>
+          <p style="margin:0;font-size:0.9rem;color:#475569;">800 live AI images · Office parties &amp; client mixers up to 40 guests · Stripe receipt included.</p>
         </div>
       </div>
     </section>
 
     <section class="section card faq">
       <h2 style="margin:0 0 8px;">❓ Frequently Asked Questions</h2>
-      ${cfg.faqs.map(([q, a]) => `<details open><summary>${escapeHtml(q)}</summary><p style="margin:6px 0 2px;color:#4A5F53;">${escapeHtml(a)}</p></details>`).join('')}
+      ${cfg.faqs.map(([q, a]) => `<details open><summary>${escapeHtml(q)}</summary><p style="margin:6px 0 2px;color:#475569;">${escapeHtml(a)}</p></details>`).join('')}
     </section>
 
     <footer>
-      <span>🎄 <strong>PromptClone</strong> · <a href="/" style="color:#0F3D29;font-weight:700;text-decoration:none;">Start Playing Free →</a></span>
+      <span>${brandMark} · <a href="/" style="color:${themeDark};font-weight:700;text-decoration:none;">Start Playing Free →</a></span>
       <span>More guides: ${otherLinks}</span>
     </footer>
   </main>

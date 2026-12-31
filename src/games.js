@@ -808,7 +808,7 @@ const Games = (() => {
       const stripeOn = !!wInfo?.stripeEnabled;
       const tiers = (Array.isArray(wInfo?.tiers) && wInfo.tiers.length) ? wInfo.tiers : [
         { key: 'night', badge: '🎉 TONIGHT', title: 'Party Night Pass', price: '$12.99', credits: 80, sub: '48 hours' },
-        { key: 'season', badge: '⭐ BEST VALUE', title: 'Holiday Season Pass', price: '$29.99', credits: 250, sub: '90 days', featured: true },
+        { key: 'season', badge: '⭐ BEST VALUE', title: 'Season Party Pass', price: '$29.99', credits: 250, sub: '90 days', featured: true },
         { key: 'team', badge: '🏢 TEAMS', title: 'Office / Client Pack', price: '$149', credits: 800, sub: '14 days' },
       ];
       return `

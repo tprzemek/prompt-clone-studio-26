@@ -22,19 +22,19 @@ const ldJson = JSON.stringify({
     {
       '@type': 'WebApplication',
       name: 'PromptClone',
-      alternateName: 'PromptClone Party Game',
+      alternateName: 'PromptClone AI Party Game',
       url: 'https://promptclone.party/',
-      image: 'https://promptclone.party/assets/og-card.jpg?v=xmas3',
+      image: 'https://promptclone.party/assets/og-card-main.jpg?v=pc3',
       applicationCategory: 'GameApplication',
-      genre: ['Party Game', 'AI Art Game', 'Christmas Party Game', 'Trivia & Word Game'],
+      genre: ['Party Game', 'AI Art Game', 'Browser Party Game', 'Group Game'],
       operatingSystem: 'Any (iOS, Android, macOS, Windows via Web Browser)',
       browserRequirements: 'Requires Safari, Chrome, Edge, or Firefox. Zero app download.',
       inLanguage: 'en',
       isAccessibleForFree: true,
-      description: 'PromptClone is a browser-based Christmas and holiday AI party game for 2 to 40 players. Guests scan a QR code on their phones with zero app download, study a studio holiday artwork, race to describe it in their own words, and watch AI recreate everyone\'s picture side-by-side.',
+      description: 'PromptClone is a zero-download browser AI party game for 2 to 40 players. Guests scan a QR code on their phones, study a studio artwork from 56 curated scenes across 12 seasonal themes (or upload any photo), race to describe it in their own words, and watch AI recreate every picture side-by-side.',
       audience: {
         '@type': 'PeopleAudience',
-        audienceType: 'Families, Christmas parties, office holiday mixers, team events, friends',
+        audienceType: 'House parties, New Year\'s Eve, game nights, birthdays, office mixers, families, holidays',
       },
       offers: [
         {
@@ -50,15 +50,15 @@ const ldJson = JSON.stringify({
           name: '48-Hour Party Pass',
           price: '12.99',
           priceCurrency: 'USD',
-          description: 'One-time pass with 80 live AI images for 1–2 holiday parties (up to 15 guests, active 48 hours). No subscription.',
+          description: 'One-time pass with 80 live AI images for 1-2 parties (up to 20 guests, active 48 hours). No subscription.',
           availability: 'https://schema.org/InStock',
         },
         {
           '@type': 'Offer',
-          name: 'Holiday Season Pass',
+          name: 'Season Party Pass',
           price: '29.99',
           priceCurrency: 'USD',
-          description: 'One-time pass with 250 live AI images for Christmas, New Year\'s & family nights (active 90 days). No subscription.',
+          description: 'One-time pass with 250 live AI images across all 12 seasonal themes & 56 artworks (active 90 days). No subscription.',
           availability: 'https://schema.org/InStock',
         },
         {
@@ -66,7 +66,7 @@ const ldJson = JSON.stringify({
           name: 'Corporate Event Pass',
           price: '149',
           priceCurrency: 'USD',
-          description: 'One-time pass with 800 live AI images for office holiday parties and client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.',
+          description: 'One-time pass with 800 live AI images for office parties, team offsites & client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.',
           availability: 'https://schema.org/InStock',
         },
       ],
@@ -92,10 +92,10 @@ const ldJson = JSON.stringify({
         },
         {
           '@type': 'Question',
-          name: 'How many people can play at a Christmas or office holiday party?',
+          name: 'How many people can play at a party or office event?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'PromptClone works for 2 to 20+ players at family and friend gatherings, and up to 40 guests with the Corporate Event Pass. Built-in kid-safe filtering keeps rounds family- and office-friendly.',
+            text: 'PromptClone works for 2 to 20+ players at house parties, birthdays, and family gatherings, and up to 40 guests with the Corporate Event Pass. Built-in kid-safe filtering keeps rounds family- and office-friendly.',
           },
         },
         {
@@ -103,7 +103,7 @@ const ldJson = JSON.stringify({
           name: 'How is PromptClone similar to Jackbox?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Like Jackbox, everyone uses their own smartphone as a controller via a quick room code or QR scan. Unlike Jackbox, PromptClone runs 100% in any web browser with zero console or Steam download, lets hosts run a party from just a phone, and uses live AI image generation and judging every round.',
+            text: 'Like Jackbox, everyone uses their own smartphone as a controller via a quick QR scan. Unlike Jackbox, PromptClone runs 100% in any web browser with zero console or Steam download, lets hosts run a party from just a phone, and uses live AI image generation and judging every round.',
           },
         },
         {
@@ -111,7 +111,7 @@ const ldJson = JSON.stringify({
           name: 'How much does PromptClone cost?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Every host gets 1 free trial round to try the game first. One-time Party Passes start at $12.99 (80 live AI images / 48 hours), $29.99 Holiday Season Pass (250 images / 90 days), or $149 Corporate Event Pass (800 images / 14 days for up to 40 guests). Only the host needs a pass; all guests play free. All purchases are one-time with no subscription and all sales are final.',
+            text: 'Every host gets 1 free trial round to try the game first. One-time Party Passes start at $12.99 (80 live AI images / 48 hours), $29.99 Season Party Pass (250 images / 90 days), or $149 Corporate Event Pass (800 images / 14 days for up to 40 guests). Only the host needs a pass; all guests play free. All purchases are one-time with no subscription and all sales are final.',
           },
         },
       ],
@@ -130,29 +130,29 @@ const html = `<!DOCTYPE html>
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PromptClone - Christmas &amp; Holiday AI Party Game on Phones</title>
-  <meta name="description" content="Play PromptClone at Christmas &amp; office parties (2-40 players). Guests scan a QR on their phones - no app download - to recreate holiday art with AI. Try free!" />
+  <title>PromptClone - AI Reverse-Prompt Party Game on Phones</title>
+  <meta name="description" content="Play PromptClone at any party (2-40 guests). Scan a QR on any phone - no app download - and race to recreate 56 artworks with AI. Try 1 round free!" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://promptclone.party/" />
   <meta property="og:site_name" content="PromptClone" />
   <meta property="og:url" content="https://promptclone.party/" />
-  <meta property="og:title" content="PromptClone - The AI Christmas &amp; Holiday Party Game on Phones" />
-  <meta property="og:description" content="Jackbox meets AI Art in your browser! Guests scan a QR code (zero app download), reverse-prompt the same holiday artwork, and compete for the closest AI match. Free trial round at promptclone.party!" />
+  <meta property="og:title" content="PromptClone - The AI Party Game Everyone Plays on Phones" />
+  <meta property="og:description" content="Jackbox meets AI Art in your browser! Guests scan a QR code (no download), reverse-prompt the same artwork, and compete for the closest AI match. Try free!" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://promptclone.party/assets/og-card.jpg?v=xmas3" />
+  <meta property="og:image" content="https://promptclone.party/assets/og-card-main.jpg?v=pc3" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="PromptClone - Christmas &amp; Holiday AI Party Game with Santa's sleigh, glowing tree, presents, and holiday artwork cards" />
+  <meta property="og:image:alt" content="PromptClone - AI Reverse-Prompt Party Game with friends playing on phones surrounded by studio art frames" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="PromptClone - Christmas &amp; Holiday AI Party Game (No Download)" />
-  <meta name="twitter:description" content="Scan QR, describe the holiday artwork fast, and watch AI clone every guest's prompt live! Great for 2-40 players. Free trial round included." />
-  <meta name="twitter:image" content="https://promptclone.party/assets/og-card.jpg?v=xmas3" />
-  <meta name="theme-color" content="#0F3D29" />
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=xmas2" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=xmas2" />
-  <link rel="alternate icon" href="/favicon.ico?v=xmas2" sizes="any" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=xmas2" />
-  <link rel="manifest" href="/site.webmanifest?v=xmas2" />
+  <meta name="twitter:title" content="PromptClone - AI Party Game on Phones (No Download)" />
+  <meta name="twitter:description" content="Scan QR, describe the artwork fast, and watch AI clone every guest's prompt live! 12 auto-rotating seasonal themes for 2-40 guests. Try free!" />
+  <meta name="twitter:image" content="https://promptclone.party/assets/og-card-main.jpg?v=pc3" />
+  <meta name="theme-color" content="#141A3D" />
+  <link rel="alternate icon" href="/favicon.ico?v=pc3" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=pc3" />
+  <link id="pc-favicon" rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=pc3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=pc3" />
+  <link rel="manifest" href="/site.webmanifest?v=pc3" />
   <meta name="apple-mobile-web-app-title" content="PromptClone" />
   <script type="application/ld+json">${ldJson}</script>
   <script>
@@ -166,8 +166,8 @@ ${css}
   <div id="app">
     <main style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:system-ui,-apple-system,sans-serif;">
       <header>
-        <h1>PromptClone — The AI Christmas &amp; Holiday Party Game on Your Phones</h1>
-        <p>The zero-download browser party game for Christmas parties, office holiday mixers, and family game nights (2 to 40 players). Guests scan a QR code on their phone, study a festive studio artwork, race to describe it in their own words, and watch AI recreate every player's picture side-by-side.</p>
+        <h1>PromptClone — The AI Reverse-Prompt Party Game on Your Phones</h1>
+        <p>The zero-download browser party game for house parties, New Year's Eve, game nights, office mixers, and every holiday (2 to 40 players). Guests scan a QR code on their phone, study a studio artwork from 56 curated scenes across 12 seasonal themes (or upload any personal photo), race to describe it in their own words, and watch AI recreate every player's picture side-by-side.</p>
       </header>
       <section>
         <h2>How PromptClone Works in 3 Steps</h2>
@@ -181,17 +181,17 @@ ${css}
         <h2>One-Time Party Passes (No Subscriptions)</h2>
         <ul>
           <li><strong>Free Trial Round:</strong> 1 free trial round included before purchasing.</li>
-          <li><strong>48-Hour Party Pass — $12.99:</strong> 80 live AI images for 1–2 parties (up to 15 guests).</li>
-          <li><strong>Holiday Season Pass — $29.99:</strong> 250 live AI images for Christmas, New Year's &amp; family nights (active 90 days).</li>
-          <li><strong>Corporate Event Pass — $149:</strong> 800 live AI images for office holiday parties &amp; mixers up to 40 guests (active 14 days, automatic Stripe receipt for expensing).</li>
+          <li><strong>48-Hour Party Pass — $12.99:</strong> 80 live AI images for 1–2 parties (up to 20 guests).</li>
+          <li><strong>Season Party Pass — $29.99:</strong> 250 live AI images across all 12 seasonal themes &amp; 56 artworks (active 90 days).</li>
+          <li><strong>Corporate Event Pass — $149:</strong> 800 live AI images for office parties, team offsites &amp; client mixers up to 40 guests (active 14 days, automatic Stripe receipt for expensing).</li>
         </ul>
       </section>
       <section>
         <h2>Party Guides</h2>
         <ul>
-          <li><a href="/christmas-party-game">Christmas Party Game for Families &amp; Adults (No Download)</a></li>
-          <li><a href="/office-holiday-party-game">Office Holiday Party Game for Teams &amp; Client Mixers</a></li>
           <li><a href="/jackbox-alternative">Best Browser Jackbox Alternative on Phones</a></li>
+          <li><a href="/office-holiday-party-game">Office Party &amp; Team Mixer Game (In-Person &amp; Zoom)</a></li>
+          <li><a href="/christmas-party-game">Holiday &amp; Family Party Game (No Download)</a></li>
         </ul>
       </section>
     </main>
@@ -225,12 +225,12 @@ const manifest = JSON.stringify({
   short_name: 'PromptClone',
   start_url: '/',
   display: 'standalone',
-  background_color: '#0F3D29',
-  theme_color: '#0F3D29',
+  background_color: '#141A3D',
+  theme_color: '#141A3D',
   icons: [
-    { src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' },
-    { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' },
-    { src: '/assets/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+    { src: '/assets/icon-192.png?v=pc3', sizes: '192x192', type: 'image/png' },
+    { src: '/assets/icon-512.png?v=pc3', sizes: '512x512', type: 'image/png' },
+    { src: '/assets/favicon.svg?v=pc3', sizes: 'any', type: 'image/svg+xml' },
   ],
 }, null, 2);
 for (const dir of [__dirname, workerPub]) {

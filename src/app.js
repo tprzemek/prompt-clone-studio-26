@@ -320,6 +320,21 @@ const App = (() => {
       if (meta && theme.themeColor) meta.setAttribute('content', theme.themeColor);
       const brandEmoji = document.getElementById('brand-emoji');
       if (brandEmoji) brandEmoji.textContent = theme.emoji;
+      // Dynamically keep the browser tab title matched to the active seasonal edition
+      const tabSub = theme.heroTitle.replace(/^The AI\s+/i, 'AI ');
+      document.title = /on phones/i.test(tabSub) ? `PromptClone - ${tabSub}` : `PromptClone - ${tabSub} on Phones`;
+      // Dynamically update browser tab favicon to match the active seasonal theme (falls back to evergreen P-sparkle SVG)
+      const favSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="15" fill="${theme.themeColor || '#141A3D'}" stroke="#F5C451" stroke-width="3.5"/><text x="32" y="45" text-anchor="middle" font-size="36">${theme.emoji}</text></svg>`;
+      const favHref = 'data:image/svg+xml,' + encodeURIComponent(favSvg);
+      let favLink = document.getElementById('pc-favicon') || document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+      if (!favLink) {
+        favLink = document.createElement('link');
+        favLink.id = 'pc-favicon';
+        favLink.rel = 'icon';
+        favLink.type = 'image/svg+xml';
+        document.head.appendChild(favLink);
+      }
+      favLink.href = favHref;
     } catch (_) {}
     return theme;
   }
@@ -781,17 +796,18 @@ const App = (() => {
     c.width = W; c.height = H;
     const ctx = c.getContext('2d');
 
-    // Warm dark festive card background
+    // Dark festive card background matched to the active seasonal theme
+    const activeTheme = getActiveTheme();
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#0F3D29');
-    bg.addColorStop(1, '#06180F');
+    bg.addColorStop(0, activeTheme.themeColor || '#141A3D');
+    bg.addColorStop(1, '#070B1A');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     // Top brand header
     ctx.fillStyle = '#F5C451';
     ctx.font = '800 34px system-ui, -apple-system, sans-serif';
-    ctx.fillText('🎄 PROMPTCLONE', 46, 72);
+    ctx.fillText(`${activeTheme.emoji || '✨'} PROMPTCLONE`, 46, 72);
     ctx.fillStyle = '#B9D3C3';
     ctx.font = '600 22px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'right';
@@ -1524,10 +1540,10 @@ const App = (() => {
            <button type="button" class="btn btn-sm" id="vip-remove">🚪 Remove VIP from this device</button>
          </div>`
       : status.active
-        ? `🎟️ <strong>${status.tier === 'team' ? 'Office Event Pack' : status.tier === 'season' ? 'Holiday Season Pass' : 'Party Night Pass'} Active</strong> · <strong>${status.creditsRemaining}</strong> AI credits remaining!${status.expiresAt ? `<br><span class="xs muted">⏳ Valid until ${new Date(status.expiresAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>` : ''}
+        ? `🎟️ <strong>${status.tier === 'team' ? 'Office Event Pack' : status.tier === 'season' ? 'Season Party Pass' : 'Party Night Pass'} Active</strong> · <strong>${status.creditsRemaining}</strong> AI credits remaining!${status.expiresAt ? `<br><span class="xs muted">⏳ Valid until ${new Date(status.expiresAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>` : ''}
          <div style="margin-top:6px;"><button type="button" class="btn btn-sm" id="pass-copy-link">🔗 Copy my pass link (use on another device)</button></div>`
         : globalFull
-          ? `🔥 <strong>Today's free trial spots are full!</strong> High holiday party demand — pick a one-time Party Pass below for instant access right now (zero subscription, and all guests join free!).`
+          ? `🔥 <strong>Today's free trial spots are full!</strong> High party demand right now — pick a one-time Party Pass below for instant access (zero subscription, and all guests join free!).`
           : trialEnded
             ? `🎉 <strong>Free Trial Round Complete!</strong> Pick a one-time Party Pass below to continue playing — instant unlock, zero subscription, and all guests join free!`
             : `✨ <strong>1 Free Trial Round Included</strong> (up to ${status.freeLimit ?? 4} live AI images). Unlock a one-time Party Pass anytime for the whole party — play instantly in your browser!`;
@@ -1546,10 +1562,10 @@ const App = (() => {
       {
         key: 'season',
         badge: '⭐ BEST VALUE',
-        title: 'Holiday Season Pass',
+        title: 'Season Party Pass',
         price: '$29.99',
         sub: 'One-time · 90 days',
-        perks: ['250 live AI images for every gathering', 'Christmas, NYE &amp; seasonal parties covered', 'All 56 artworks + Custom Photo Mode'],
+        perks: ['250 live AI images for every gathering', 'All 12 seasonal themes &amp; parties covered', 'All 56 artworks + Custom Photo Mode'],
         featured: true,
       },
       {
@@ -1724,7 +1740,7 @@ const App = (() => {
                   <div style="padding:10px 12px;border-radius:12px;font-size:0.88rem;line-height:1.45;${msg.role === 'user'
                     ? 'background:var(--pine-800);color:#fff;align-self:flex-end;max-width:88%;'
                     : 'background:var(--surface-alt);border:1px solid var(--border);color:var(--ink);align-self:flex-start;max-width:94%;'}">
-                    <div class="xs" style="opacity:0.7;margin-bottom:2px;font-weight:700;">${msg.role === 'user' ? 'You' : '🎄 PromptClone Support'}</div>
+                    <div class="xs" style="opacity:0.7;margin-bottom:2px;font-weight:700;">${msg.role === 'user' ? 'You' : '✨ PromptClone Support'}</div>
                     <div>${esc(msg.text).replace(/\n/g, '<br>')}</div>
                   </div>
                 `).join('')}
@@ -2813,7 +2829,7 @@ const App = (() => {
         app.innerHTML = `
           <div class="controller-shell stack fade-in">
             <div class="center stack-sm" style="margin-top:12px;">
-              <div style="font-size:2.8rem;">🎄🎨</div>
+              <div style="font-size:2.8rem;">${esc(getActiveTheme().emoji)}🎨</div>
               <h1 style="margin:0;">Join PromptClone!</h1>
               <div class="row" style="justify-content:center;gap:6px;">
                 <span class="tag tag-gold mono">ROOM ${esc(roomCode)}</span>
@@ -3291,7 +3307,7 @@ const App = (() => {
             try {
               await navigator.share({
                 title: 'PromptClone — AI Reverse-Prompt Party Game',
-                text: 'We just played PromptClone! Everyone scans a QR code and races to reverse-prompt AI pictures — hilarious for Christmas & office parties!',
+                text: 'We just played PromptClone! Everyone scans a QR code and races to reverse-prompt AI pictures — hilarious for house parties, game nights & office mixers!',
                 url: shareUrl,
               });
               return;
