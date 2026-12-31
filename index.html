@@ -34,6 +34,9 @@
   <link rel="manifest" href="/site.webmanifest?v=xmas2" />
   <meta name="apple-mobile-web-app-title" content="PromptClone" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"PromptClone","alternateName":"PromptClone Party Game","url":"https://promptclone.party/","image":"https://promptclone.party/assets/og-card.jpg?v=xmas3","applicationCategory":"GameApplication","genre":["Party Game","AI Art Game","Christmas Party Game","Trivia & Word Game"],"operatingSystem":"Any (iOS, Android, macOS, Windows via Web Browser)","browserRequirements":"Requires Safari, Chrome, Edge, or Firefox. Zero app download.","inLanguage":"en","isAccessibleForFree":true,"description":"PromptClone is a browser-based Christmas and holiday AI party game for 2 to 40 players. Guests scan a QR code on their phones with zero app download, study a studio holiday artwork, race to describe it in their own words, and watch AI recreate everyone's picture side-by-side.","audience":{"@type":"PeopleAudience","audienceType":"Families, Christmas parties, office holiday mixers, team events, friends"},"offers":[{"@type":"Offer","name":"Free Trial Round","price":"0","priceCurrency":"USD","description":"1 full free trial round included before buying so you can test PromptClone live with your group.","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"48-Hour Party Pass","price":"12.99","priceCurrency":"USD","description":"One-time pass with 80 live AI images for 1–2 holiday parties (up to 15 guests, active 48 hours). No subscription.","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"Holiday Season Pass","price":"29.99","priceCurrency":"USD","description":"One-time pass with 250 live AI images for Christmas, New Year's & family nights (active 90 days). No subscription.","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"Corporate Event Pass","price":"149","priceCurrency":"USD","description":"One-time pass with 800 live AI images for office holiday parties and client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.","availability":"https://schema.org/InStock"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do guests need to download an app or sign up to play PromptClone?","acceptedAnswer":{"@type":"Answer","text":"No. Guests simply scan the host QR code with their normal phone camera, enter their name, and start playing in Safari or Chrome in under 5 seconds."}},{"@type":"Question","name":"Do I need a TV or laptop to host PromptClone?","acceptedAnswer":{"@type":"Answer","text":"No. Your phone is all you need to host and play. Connecting a TV or laptop is completely optional for big-screen viewing."}},{"@type":"Question","name":"How many people can play at a Christmas or office holiday party?","acceptedAnswer":{"@type":"Answer","text":"PromptClone works for 2 to 20+ players at family and friend gatherings, and up to 40 guests with the Corporate Event Pass. Built-in kid-safe filtering keeps rounds family- and office-friendly."}},{"@type":"Question","name":"How is PromptClone similar to Jackbox?","acceptedAnswer":{"@type":"Answer","text":"Like Jackbox, everyone uses their own smartphone as a controller via a quick room code or QR scan. Unlike Jackbox, PromptClone runs 100% in any web browser with zero console or Steam download, lets hosts run a party from just a phone, and uses live AI image generation and judging every round."}},{"@type":"Question","name":"How much does PromptClone cost?","acceptedAnswer":{"@type":"Answer","text":"Every host gets 1 free trial round to try the game first. One-time Party Passes start at $12.99 (80 live AI images / 48 hours), $29.99 Holiday Season Pass (250 images / 90 days), or $149 Corporate Event Pass (800 images / 14 days for up to 40 guests). Only the host needs a pass; all guests play free. All purchases are one-time with no subscription and all sales are final."}}]}]}</script>
+  <script>
+    (function(){try{var q=new URLSearchParams(location.search).get('theme'),ov=q||localStorage.getItem('pc26_theme_override_v1')||'';var ok={nye:1,christmas:1,valentines:1,stpatricks:1,spring:1,summer:1,halloween:1,thanksgiving:1,party:1};var id=ok[ov]?ov:(function(){var n=new Date(),m=n.getMonth()+1,d=n.getDate();if((m===12&&d>=26)||(m===1&&d<=5))return'nye';if(m===12&&d<=25)return'christmas';if(m===2&&d<=16)return'valentines';if(m===3&&d>=10&&d<=20)return'stpatricks';if((m===3&&d>=21)||m===4||m===5)return'spring';if(m>=6&&m<=8)return'summer';if(m===10||(m===11&&d<=2))return'halloween';if(m===11&&d>=3)return'thanksgiving';return'party';})();document.documentElement.dataset.theme=id;}catch(_){}})();
+  </script>
   <style>
 /* PromptClone — Christmas Holiday Party Design System (evergreen · holly red · gold · snow) */
 :root {
@@ -1272,13 +1275,308 @@ h1, h2 { color: var(--ink); }
 /* Phone controller: festive join header */
 .controller-shell h1 { color: var(--sage); }
 
-/* Hero layout: text left, illustrated Christmas scene + CTA column right on wide screens */
+/* Hero layout: text left, illustrated seasonal scene + CTA column right on wide screens */
 @media (min-width: 761px) {
   .hero-xmas > .row-between { flex-wrap: nowrap !important; align-items: center; }
   .hero-xmas > .row-between > .stack-sm:first-child { flex: 1 1 auto; }
   .hero-xmas > .row-between > .stack-sm:last-child { flex: 0 0 330px; }
 }
 .hero-xmas .btn-sm { white-space: nowrap; padding: 6px 10px; }
+
+/* =====================================================================
+   🗓️ CALENDAR SEASONAL THEME OVERRIDES
+   Auto-selected by date (or overridden via Host Settings / ?theme=...)
+   ===================================================================== */
+
+/* 🥂 New Year's Eve (Dec 26 – Jan 5): Midnight Navy · Champagne Gold · Electric Violet */
+:root[data-theme="nye"] {
+  --bg: #F4F4FA;
+  --surface-alt: #EFEFF9;
+  --ink: #111532;
+  --ink-muted: #50567C;
+  --border: #D9DCF0;
+  --border-strong: #B6BBE0;
+  --pumpkin: #7C3AED;
+  --pumpkin-dark: #5B21B6;
+  --cranberry: #BE123C;
+  --sage: #1E3A8A;
+  --sage-soft: #E5EBFA;
+  --gold: #D9A726;
+  --gold-soft: #FDF6DB;
+  --pine-900: #090D22;
+  --pine-800: #11183C;
+  --pine-700: #1E2558;
+}
+:root[data-theme="nye"] body {
+  background-image:
+    radial-gradient(1200px 520px at 8% -8%, rgba(124, 58, 237, 0.13), transparent 60%),
+    radial-gradient(1100px 560px at 100% 0%, rgba(217, 167, 38, 0.16), transparent 62%),
+    radial-gradient(900px 600px at 50% 110%, rgba(30, 58, 138, 0.12), transparent 60%);
+}
+:root[data-theme="nye"] body::before {
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, rgba(247,222,138,0.95) 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 95px 140px, rgba(255,255,255,0.95) 50%, transparent 52%),
+    radial-gradient(3px 3px at 165px 60px, rgba(196,181,253,0.9) 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 235px 190px, rgba(247,222,138,0.9) 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 300px 100px, rgba(255,255,255,0.9) 50%, transparent 52%);
+  filter: drop-shadow(0 0 2px rgba(217, 167, 38, 0.45));
+}
+:root[data-theme="nye"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #FFE58F 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FFFFFF 0 3.5px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #C084FC 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #FBBF24 0 4px, transparent 5px);
+}
+:root[data-theme="nye"] .btn-primary {
+  background: linear-gradient(180deg, #9333EA 0%, #7C3AED 55%, #5B21B6 100%);
+  border-color: #4C1D95;
+  box-shadow: 0 5px 18px rgba(124, 58, 237, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+:root[data-theme="nye"] .btn-primary:hover { background: linear-gradient(180deg, #7C3AED 0%, #5B21B6 100%); }
+:root[data-theme="nye"] .tag-new { background: linear-gradient(180deg, #9333EA, #6D28D9); }
+:root[data-theme="nye"] .hero-scene-pill.red { background: rgba(124, 58, 237, 0.92); }
+:root[data-theme="nye"] .hero-xmas {
+  background:
+    radial-gradient(620px 280px at 85% -10%, rgba(247, 222, 138, 0.34), transparent 60%),
+    radial-gradient(520px 300px at -5% 120%, rgba(147, 51, 234, 0.36), transparent 60%),
+    linear-gradient(135deg, #090D22 0%, #11183C 55%, #1E2558 100%) !important;
+}
+
+/* 💘 Valentine's & Galentine's (Feb 1 – Feb 16): Velvet Plum · Rose Pink · Rose Gold */
+:root[data-theme="valentines"] {
+  --bg: #FDF5F7;
+  --surface-alt: #FBECEF;
+  --ink: #320D1B;
+  --ink-muted: #76485A;
+  --border: #F2D3DC;
+  --border-strong: #E3B1C1;
+  --pumpkin: #D81B60;
+  --pumpkin-dark: #A51247;
+  --cranberry: #B91C1C;
+  --sage: #9D174D;
+  --sage-soft: #FCE7F3;
+  --gold: #D49A6A;
+  --gold-soft: #FDF2E9;
+  --pine-900: #2C0A18;
+  --pine-800: #4A1028;
+  --pine-700: #6B1739;
+}
+:root[data-theme="valentines"] body {
+  background-image:
+    radial-gradient(1200px 520px at 8% -8%, rgba(216, 27, 96, 0.12), transparent 60%),
+    radial-gradient(1100px 560px at 100% 0%, rgba(244, 114, 182, 0.14), transparent 62%),
+    radial-gradient(900px 600px at 50% 110%, rgba(212, 154, 106, 0.11), transparent 60%);
+}
+:root[data-theme="valentines"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #FF6B9E 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FFD6E4 0 3.5px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #F9A8D4 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #FCD34D 0 4px, transparent 5px);
+}
+:root[data-theme="valentines"] .btn-primary {
+  background: linear-gradient(180deg, #EC4899 0%, #D81B60 55%, #A51247 100%);
+  border-color: #880E3B;
+}
+:root[data-theme="valentines"] .tag-new { background: linear-gradient(180deg, #EC4899, #D81B60); }
+:root[data-theme="valentines"] .hero-scene-pill.red { background: rgba(216, 27, 96, 0.92); }
+:root[data-theme="valentines"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(249, 168, 212, 0.34), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(216, 27, 96, 0.38), transparent 60%),
+    linear-gradient(135deg, #2C0A18 0%, #4A1028 55%, #6B1739 100%) !important;
+}
+
+/* 🍀 St. Patrick's Party (Mar 10 – Mar 20): Emerald Green · Clover · Pot of Gold */
+:root[data-theme="stpatricks"] {
+  --bg: #F2FAF5;
+  --surface-alt: #E7F6EC;
+  --ink: #092B18;
+  --ink-muted: #3D6B52;
+  --border: #CBE7D5;
+  --border-strong: #9CD1B0;
+  --pumpkin: #15803D;
+  --pumpkin-dark: #166534;
+  --sage: #047857;
+  --sage-soft: #D1FAE5;
+  --gold: #D4A017;
+  --gold-soft: #FEF3C7;
+  --pine-900: #062917;
+  --pine-800: #0B4628;
+  --pine-700: #11643A;
+}
+:root[data-theme="stpatricks"] .btn-primary {
+  background: linear-gradient(180deg, #22C55E 0%, #15803D 55%, #166534 100%);
+  border-color: #14532D;
+}
+:root[data-theme="stpatricks"] .tag-new { background: linear-gradient(180deg, #22C55E, #15803D); }
+:root[data-theme="stpatricks"] .hero-scene-pill.red { background: rgba(21, 128, 61, 0.92); }
+
+/* 🌸 Spring & Patio Party (Mar 21 – May 31): Botanical Teal · Coral Blossom · Sunny Gold */
+:root[data-theme="spring"] {
+  --bg: #F5FAF8;
+  --surface-alt: #ECF6F3;
+  --ink: #10322E;
+  --ink-muted: #4A6D68;
+  --border: #CFE4DF;
+  --border-strong: #A7CCC4;
+  --pumpkin: #E04F6D;
+  --pumpkin-dark: #B93250;
+  --sage: #0F766E;
+  --sage-soft: #CCFBF1;
+  --gold: #EAB308;
+  --gold-soft: #FEF9C3;
+  --pine-900: #0E3330;
+  --pine-800: #134E4A;
+  --pine-700: #196B65;
+}
+:root[data-theme="spring"] .btn-primary {
+  background: linear-gradient(180deg, #F46B88 0%, #E04F6D 55%, #B93250 100%);
+  border-color: #9A233E;
+}
+:root[data-theme="spring"] .tag-new { background: linear-gradient(180deg, #F46B88, #E04F6D); }
+
+/* ☀️ Summer & 4th of July BBQ (Jun 1 – Aug 31): Sunset Ocean Navy · Coral Sunset · Sand Gold */
+:root[data-theme="summer"] {
+  --bg: #F5F8FC;
+  --surface-alt: #EDF3FA;
+  --ink: #0E223A;
+  --ink-muted: #4A627D;
+  --border: #D2E0EF;
+  --border-strong: #A9C2DE;
+  --pumpkin: #E85D2A;
+  --pumpkin-dark: #C2410C;
+  --sage: #0369A1;
+  --sage-soft: #E0F2FE;
+  --gold: #F2B705;
+  --gold-soft: #FEF3C7;
+  --pine-900: #0B1F36;
+  --pine-800: #113257;
+  --pine-700: #184778;
+}
+:root[data-theme="summer"] .btn-primary {
+  background: linear-gradient(180deg, #F97316 0%, #E85D2A 55%, #C2410C 100%);
+  border-color: #9A3412;
+}
+:root[data-theme="summer"] .tag-new { background: linear-gradient(180deg, #F97316, #E85D2A); }
+:root[data-theme="summer"] .hero-scene-pill.red { background: rgba(232, 93, 42, 0.92); }
+
+/* 🎃 Halloween Spooky Night (Oct 1 – Nov 2): Haunted Purple · Jack-o'-Lantern Orange · Gold */
+:root[data-theme="halloween"] {
+  --bg: #F7F4FA;
+  --surface-alt: #F0EAF7;
+  --ink: #221036;
+  --ink-muted: #5F4C75;
+  --border: #DDD2EB;
+  --border-strong: #BDAAD6;
+  --pumpkin: #EA580C;
+  --pumpkin-dark: #C2410C;
+  --sage: #6D28D9;
+  --sage-soft: #EDE9FE;
+  --gold: #F59E0B;
+  --gold-soft: #FEF3C7;
+  --pine-900: #180A2B;
+  --pine-800: #291247;
+  --pine-700: #3D1C66;
+}
+:root[data-theme="halloween"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #FB923C 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #A855F7 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #84CC16 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #FBBF24 0 4px, transparent 5px);
+}
+:root[data-theme="halloween"] .btn-primary {
+  background: linear-gradient(180deg, #F97316 0%, #EA580C 55%, #C2410C 100%);
+  border-color: #9A3412;
+}
+:root[data-theme="halloween"] .tag-new { background: linear-gradient(180deg, #F97316, #EA580C); }
+:root[data-theme="halloween"] .hero-scene-pill.red { background: rgba(234, 88, 12, 0.92); }
+:root[data-theme="halloween"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(249, 115, 22, 0.34), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(168, 85, 247, 0.38), transparent 60%),
+    linear-gradient(135deg, #180A2B 0%, #291247 55%, #3D1C66 100%) !important;
+}
+
+/* 🦃 Thanksgiving & Friendsgiving (Nov 3 – Nov 30): Warm Espresso · Spiced Pumpkin · Harvest Gold */
+:root[data-theme="thanksgiving"] {
+  --bg: #FAF6F1;
+  --surface-alt: #F4ECE2;
+  --ink: #2E1A0F;
+  --ink-muted: #6E5343;
+  --border: #E6D8C8;
+  --border-strong: #CEB89F;
+  --pumpkin: #C85525;
+  --pumpkin-dark: #9A3D17;
+  --sage: #3D6B4F;
+  --sage-soft: #E5F1EA;
+  --gold: #D99B26;
+  --gold-soft: #FDF3DC;
+  --pine-900: #2C160C;
+  --pine-800: #452314;
+  --pine-700: #5E311D;
+}
+:root[data-theme="thanksgiving"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #F59E0B 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #EA580C 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #FDE047 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #DC2626 0 4px, transparent 5px);
+}
+:root[data-theme="thanksgiving"] .btn-primary {
+  background: linear-gradient(180deg, #DC6A35 0%, #C85525 55%, #9A3D17 100%);
+  border-color: #7C2F11;
+}
+:root[data-theme="thanksgiving"] .tag-new { background: linear-gradient(180deg, #DC6A35, #C85525); }
+:root[data-theme="thanksgiving"] .hero-scene-pill.red { background: rgba(200, 85, 37, 0.92); }
+:root[data-theme="thanksgiving"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(217, 155, 38, 0.36), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(200, 85, 37, 0.38), transparent 60%),
+    linear-gradient(135deg, #2C160C 0%, #452314 55%, #5E311D 100%) !important;
+}
+
+/* 🎉 Classic Game Night (Year-Round Default): Royal Indigo · Electric Coral · Trophy Gold */
+:root[data-theme="party"] {
+  --bg: #F5F6FB;
+  --surface-alt: #ECEFF8;
+  --ink: #141938;
+  --ink-muted: #52597D;
+  --border: #D8DDF0;
+  --border-strong: #B5BEE0;
+  --pumpkin: #E11D48;
+  --pumpkin-dark: #B01237;
+  --sage: #2563EB;
+  --sage-soft: #E5EEFD;
+  --gold: #EAB308;
+  --gold-soft: #FEF9C3;
+  --pine-900: #111636;
+  --pine-800: #1A2252;
+  --pine-700: #253070;
+}
+:root[data-theme="party"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #FB7185 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FDE047 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #38BDF8 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #C084FC 0 4px, transparent 5px);
+}
+:root[data-theme="party"] .btn-primary {
+  background: linear-gradient(180deg, #F43F5E 0%, #E11D48 55%, #B01237 100%);
+  border-color: #9F1239;
+}
+:root[data-theme="party"] .tag-new { background: linear-gradient(180deg, #F43F5E, #E11D48); }
+:root[data-theme="party"] .hero-scene-pill.red { background: rgba(225, 29, 72, 0.92); }
+:root[data-theme="party"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(234, 179, 8, 0.34), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(225, 29, 72, 0.36), transparent 60%),
+    linear-gradient(135deg, #111636 0%, #1A2252 55%, #253070 100%) !important;
+}
+
 
   </style>
 </head>
@@ -4113,6 +4411,98 @@ const GAME_DATA = {
           { axis: 'palette', label: 'Yellow Sky & Bold Primary Colors', words: ['yellow', 'red', 'blue', 'turquoise', 'bright'], weight: 6 },
         ],
       },
+      {
+        id: 'nye-1',
+        pack: 'nye',
+        title: 'Disco Ball Astronaut DJ',
+        difficulty: 'Medium',
+        asset: 'assets/nye-1.jpg',
+        secretPrompt: 'Vibrant retro-futuristic digital illustration of a stylish astronaut in a gold-trimmed white spacesuit wearing glowing neon visor sunglasses and headphones spinning vinyl records on a rooftop DJ turntable booth directly beneath a gigantic glittering silver disco ball, flanked by two glowing pyramid champagne glass fountains with golden fireworks exploding over a futuristic city skyline at midnight and swirling gold confetti',
+        tips: 'Notice the astronaut in neon shutter shades DJing on twin turntables, the giant silver disco ball overhead, twin champagne towers, and midnight fireworks!',
+        rubric: {
+          subject: 'Astronaut in a gold-trimmed white spacesuit wearing glowing pink-and-cyan neon shutter visor sunglasses and headphones DJing at a turntable mixer booth',
+          setting: 'High-rise rooftop New Year\'s Eve party overlooking a glowing futuristic nighttime city skyline with golden fireworks exploding across a starry midnight sky',
+          props: 'Gigantic glittering silver mirrored disco ball hanging overhead, twin stacked champagne coupe fountains on lit pedestals, neon-lit twin vinyl turntables, swirling gold confetti',
+          style: 'Crisp vibrant retro-futuristic digital illustration with glowing neon rim highlights and festive party energy',
+          palette: 'Deep midnight indigo sky, sparkling champagne gold fireworks and trim, silver mirror reflections, electric magenta and cyan neon accents',
+        },
+        checklist: [
+          { axis: 'subject', label: 'Astronaut DJ with Neon Sunglasses', words: ['astronaut', 'space', 'spacesuit', 'dj', 'sunglass', 'visor', 'headphone'], weight: 28 },
+          { axis: 'props', label: 'Giant Silver Disco Ball', words: ['disco', 'ball', 'mirror', 'glitter'], weight: 20 },
+          { axis: 'props', label: 'Twin Champagne Towers & Turntables', words: ['champagne', 'tower', 'fountain', 'glass', 'turntable', 'vinyl', 'mixer'], weight: 22 },
+          { axis: 'setting', label: 'Rooftop City Skyline & Fireworks', words: ['firework', 'rooftop', 'city', 'skyline', 'midnight', 'night', 'confetti'], weight: 18 },
+          { axis: 'style', label: 'Retro-Futuristic Digital Art', words: ['retro', 'futuristic', 'neon', 'digital', 'illustration', 'cyber'], weight: 12 },
+        ],
+      },
+      {
+        id: 'nye-2',
+        pack: 'nye',
+        title: 'Tuxedo Corgi Champagne Toast',
+        difficulty: 'Easy',
+        asset: 'assets/nye-2.jpg',
+        secretPrompt: 'Expressive painterly oil illustration of a smiling fluffy orange-and-white corgi dog dressed in a black velvet tuxedo with a golden bow tie and tiny black top hat sitting in an ornate gold-trimmed armchair on a string-lit rooftop penthouse balcony raising a crystal champagne coupe glass in a toast while huge golden and violet fireworks explode over a glowing city skyline at midnight',
+        tips: 'Capture the painterly oil style, the tuxedoed corgi wearing a top hat and gold bow tie, raising a champagne glass on a balcony with fireworks!',
+        rubric: {
+          subject: 'Smiling orange-and-white fluffy corgi wearing a black velvet tuxedo, gold bow tie, and miniature black top hat raising a crystal champagne coupe glass',
+          setting: 'Luxury stone-tiled rooftop penthouse balcony with wrought-iron railings, potted greenery, warm overhead string lights, and a sparkling nighttime city skyline with golden and purple fireworks',
+          props: 'Ornate antique gold-and-plum velvet armchair, crystal champagne coupe glass held in paw, glowing golden string lights, giant starburst fireworks',
+          style: 'Warm expressive painterly oil-on-canvas illustration with visible rich brushstrokes and Gatsby elegance',
+          palette: 'Midnight navy and violet sky, warm champagne gold fireworks and bow tie, crisp black tuxedo, cozy amber string-light reflections',
+        },
+        checklist: [
+          { axis: 'subject', label: 'Corgi in Tuxedo, Bow Tie & Top Hat', words: ['corgi', 'dog', 'tuxedo', 'suit', 'bow tie', 'bowtie', 'top hat', 'hat'], weight: 30 },
+          { axis: 'props', label: 'Raising Champagne Glass in Armchair', words: ['champagne', 'glass', 'toast', 'drink', 'chair', 'armchair'], weight: 22 },
+          { axis: 'setting', label: 'Penthouse Balcony & City Fireworks', words: ['firework', 'balcony', 'rooftop', 'patio', 'city', 'skyline', 'night'], weight: 22 },
+          { axis: 'style', label: 'Painterly Oil Painting Style', words: ['oil', 'painting', 'painterly', 'brush', 'canvas', 'vintage', 'gatsby'], weight: 16 },
+          { axis: 'palette', label: 'Gold, Violet & Warm String Lights', words: ['gold', 'purple', 'violet', 'string light', 'fairy light', 'warm'], weight: 10 },
+        ],
+      },
+      {
+        id: 'nye-3',
+        pack: 'nye',
+        title: 'Claymation Midnight Clock Chaos',
+        difficulty: 'Medium',
+        asset: 'assets/nye-3.jpg',
+        secretPrompt: 'Stop-motion claymation scene in handmade clay style showing three mischievous wide-eyed clay raccoons wearing sparkly gold cone party hats and colorful star-shaped novelty glasses dangling dramatically from the giant ornate golden clock hands of a glowing stone midnight clock tower just before 12 o\'clock while four striped party poppers fire ribbons and golden confetti all around them',
+        tips: 'Spot the claymation stop-motion style, three raccoons in gold party hats & star-shaped glasses hanging on the glowing clock tower hands with party poppers!',
+        rubric: {
+          subject: 'Three goofy handmade clay raccoons wearing glittery gold party hats and neon pink, gold, and green star-shaped glasses clinging and dangling upside down from golden clock hands',
+          setting: 'Warm backlit giant circular Roman-numeral clock face set inside a dark stone brick clock tower against a starry midnight sky',
+          props: 'Ornate golden clock hands pointing near XII, three gold pom-pom cone hats, star-shaped glasses, four striped party poppers exploding with curly streamers and gold confetti',
+          style: 'Tactile stop-motion claymation miniature in Wallace-and-Gromit handmade sculpted clay style with visible texture',
+          palette: 'Warm amber glowing clock dial, charcoal grey raccoons, antique gold metal hands, bright festive magenta/green/gold confetti and streamers',
+        },
+        checklist: [
+          { axis: 'style', label: 'Stop-Motion Claymation Style', words: ['clay', 'claymation', 'stop motion', 'stop-motion', 'sculpted', 'miniature'], weight: 22 },
+          { axis: 'subject', label: 'Three Raccoons Dangling on Clock', words: ['raccoon', 'three', '3', 'hanging', 'dangling', 'upside down'], weight: 28 },
+          { axis: 'props', label: 'Gold Party Hats & Star-Shaped Glasses', words: ['party hat', 'cone hat', 'star', 'glasses', 'sparkl'], weight: 20 },
+          { axis: 'setting', label: 'Glowing Giant Midnight Clock Tower', words: ['clock', 'tower', 'midnight', 'roman', '12', 'hands', 'stone'], weight: 18 },
+          { axis: 'props', label: 'Exploding Party Poppers & Confetti', words: ['popper', 'confetti', 'streamer', 'ribbon', 'explod'], weight: 12 },
+        ],
+      },
+      {
+        id: 'nye-4',
+        pack: 'nye',
+        title: 'Art Deco Masquerade Gondola',
+        difficulty: 'Hard',
+        asset: 'assets/nye-4.jpg',
+        secretPrompt: 'Sumptuous 1920s Great Gatsby Art Deco illustration with geometric gold borders and sunburst rays showing two glamorous tuxedoed foxes wearing ornate feathered gold masquerade masks riding a sleek black-and-gold Venetian gondola down a starry midnight canal with arched stone bridges, glowing floating paper lanterns on the dark water, and golden sparkler fireworks bursting in the sky',
+        tips: 'Highlight the 1920s Art Deco geometric gold-line style, two foxes in tuxedos & feathered masquerade masks on a Venetian gondola, floating water lanterns, and fireworks!',
+        rubric: {
+          subject: 'Two dapper red foxes dressed in black-and-cream tuxedos wearing feathered gold masquerade masks (one seated raising a champagne coupe, one standing with a cane) aboard a gondola',
+          setting: 'Midnight Venetian canal lined with historic illuminated palaces and stone bridges under a starry dark sky with geometric Art Deco gold sunburst rays',
+          props: 'Sleek black-and-gold ornate Venetian gondola, feathered masquerade masks, champagne coupe glass, glowing square floating water lanterns, golden fireworks, Art Deco geometric corner frame',
+          style: '1920s Great Gatsby Art Deco poster illustration with crisp geometric gold linework, sunburst motifs, and opulent symmetry',
+          palette: 'Obsidian midnight teal-black, gleaming metallic champagne gold, subtle emerald green feathers and cushions, warm glowing amber lanterns',
+        },
+        checklist: [
+          { axis: 'style', label: '1920s Art Deco / Gatsby Gold Poster', words: ['art deco', 'deco', 'gatsby', '1920s', 'geometric', 'sunburst', 'poster'], weight: 24 },
+          { axis: 'subject', label: 'Two Tuxedoed Foxes in Masquerade Masks', words: ['fox', 'two', '2', 'tuxedo', 'mask', 'masquerade', 'feather'], weight: 28 },
+          { axis: 'setting', label: 'Venetian Canal, Gondola & Bridges', words: ['gondola', 'boat', 'venice', 'venetian', 'canal', 'bridge', 'water'], weight: 24 },
+          { axis: 'props', label: 'Floating Water Lanterns & Fireworks', words: ['lantern', 'floating', 'firework', 'champagne', 'cane'], weight: 14 },
+          { axis: 'palette', label: 'Black, Gold & Emerald Palette', words: ['gold', 'black', 'emerald', 'midnight', 'teal'], weight: 10 },
+        ],
+      },
     ],
   },
 };
@@ -5377,21 +5767,26 @@ const Games = (() => {
   // GAME 1: PROMPT CLONE! (Reverse-Engineer the AI Image — 3 Min Challenge)
   // =========================================================================
   function createPromptClone(App) {
-    let activePack = 'holiday'; // 'holiday' | 'studio' | 'all'
+    const initialTheme = App.getActiveTheme ? App.getActiveTheme() : null;
+    let activePack = initialTheme?.defaultPack || 'holiday'; // 'nye' | 'holiday' | 'studio' | 'all'
     function buildDeck(packKey) {
       const list = GAME_DATA.promptClone.challenges;
       const allIdxs = list.map((_, i) => i);
+      if (packKey === 'nye') {
+        const nye = shuffle(allIdxs.filter(i => list[i].pack === 'nye'));
+        return nye.length ? nye : shuffle(allIdxs);
+      }
       if (packKey === 'holiday') {
         const hol = shuffle(allIdxs.filter(i => list[i].pack === 'holiday'));
         return hol.length ? hol : shuffle(allIdxs);
       }
       if (packKey === 'studio') {
-        const stu = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday'));
+        const stu = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday' && list[i].pack !== 'nye'));
         return stu.length ? stu : shuffle(allIdxs);
       }
-      const hol = shuffle(allIdxs.filter(i => list[i].pack === 'holiday'));
-      const rest = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday'));
-      return [...hol, ...rest];
+      const featured = shuffle(allIdxs.filter(i => list[i].pack === 'nye' || list[i].pack === 'holiday'));
+      const rest = shuffle(allIdxs.filter(i => list[i].pack !== 'nye' && list[i].pack !== 'holiday'));
+      return [...featured, ...rest];
     }
     let deck = buildDeck(activePack);
     let deckPos = 0;
@@ -6213,18 +6608,20 @@ const Games = (() => {
       const aiImgLabel = LiveAI.getActiveImageLabel();
 
       if (phase === 'lobby') {
+        const nyeCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'nye').length;
         const holCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'holiday').length;
-        const stuCount = GAME_DATA.promptClone.challenges.length - holCount;
+        const stuCount = GAME_DATA.promptClone.challenges.length - holCount - nyeCount;
         const paywallLocked = needsPassToContinue();
         const curPassSt = LiveAI.getCachedPassStatus ? LiveAI.getCachedPassStatus() : null;
         const globalFull = paywallLocked && !!curPassSt?.globalExhausted;
+        const packBadge = target.pack === 'nye' ? '🥂 NYE Pack' : target.pack === 'holiday' ? '🎄 Holiday Pack' : '🎨 Studio Mix';
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
               <div>
                 <div class="row">
                   <span class="tag tag-new">✨ PROMPTCLONE</span>
-                  <span class="tag tag-gold">${target.pack === 'holiday' ? '🎄 Holiday Pack' : '🎨 Studio Mix'}</span>
+                  <span class="tag tag-gold">${packBadge}</span>
                   <span class="tag">${esc(target.difficulty)}</span>
                 </div>
                 <h2 style="margin-top:6px;">🔍 PromptClone Challenge</h2>
@@ -6236,7 +6633,7 @@ const Games = (() => {
             ${paywallLocked ? (globalFull
               ? renderTrialPaywallCard(
                   "Today's free trial spots are full!",
-                  'High holiday party demand — grab a one-time Party Pass below for instant access right now. Zero subscription, and all guests join free!',
+                  'High party demand right now — grab a one-time Party Pass below for instant access. Zero subscription, and all guests join free!',
                   '🔥 HIGH DEMAND'
                 )
               : renderTrialPaywallCard(
@@ -6248,6 +6645,7 @@ const Games = (() => {
               <div class="row-between" style="flex-wrap:wrap;gap:8px;">
                 <div class="row" style="flex-wrap:wrap;gap:6px;">
                   <strong class="xs muted">Art Pack:</strong>
+                  <button class="btn btn-sm ${activePack === 'nye' ? 'btn-primary' : ''}" data-pack="nye">🥂 NYE (${nyeCount})</button>
                   <button class="btn btn-sm ${activePack === 'holiday' ? 'btn-primary' : ''}" data-pack="holiday">🎄 Holiday &amp; Winter (${holCount})</button>
                   <button class="btn btn-sm ${activePack === 'studio' ? 'btn-primary' : ''}" data-pack="studio">🎨 Studio Classics (${stuCount})</button>
                   <button class="btn btn-sm ${activePack === 'all' ? 'btn-primary' : ''}" data-pack="all">✨ All ${GAME_DATA.promptClone.challenges.length}</button>
@@ -8133,6 +8531,236 @@ const App = (() => {
   const STORAGE_PLAYERS = 'tg26_players_v1';
   const STORAGE_ROOM = 'tg26_room_v1';
   const STORAGE_ADMIN_PIN = 'tg26_admin_pin_v1';
+  const STORAGE_THEME = 'pc26_theme_override_v1';
+
+  const SEASONAL_THEMES = {
+    nye: {
+      id: 'nye',
+      label: '🥂 New Year\'s Eve (Dec 26 – Jan 5)',
+      emoji: '🥂',
+      themeColor: '#090D22',
+      badge: '🥂 NEW YEAR\'S EVE EDITION',
+      heroTitle: 'The AI New Year\'s Eve & Countdown Party Game',
+      heroSub: 'Everyone scans a QR code on their phone (zero app download!), studies the same midnight party artwork, and races to describe it before the countdown hits zero. AI recreates every guest\'s picture live!',
+      heroImg: 'assets/hero-nye.jpg?v=nye1',
+      heroAlt: 'Glittering New Year\'s Eve disco ball dropping over city fireworks with clinking champagne flutes and gold confetti',
+      pillLeft: '🥂 NYE Pack Live',
+      defaultPack: 'nye',
+      showcaseTitle: '🥂 Peek Inside the New Year\'s Eve Pack',
+      footerTag: 'Zero-install New Year\'s Eve & party game',
+      guestCta: '🥂 Want to Host PromptClone at Your NYE or Next Party?',
+      showcase: [
+        { img: 'assets/nye-1.jpg', alt: 'Disco Ball Astronaut DJ artwork', score: '🏆 93% Match', title: '🪩 Disco Ball Astronaut DJ', prompt: '"Astronaut in neon shutter shades spinning vinyl under a giant disco ball with champagne towers…"' },
+        { img: 'assets/nye-2.jpg', alt: 'Tuxedo Corgi Champagne Toast artwork', score: '🏆 91% Match', title: '🐶 Tuxedo Corgi Toast', prompt: '"Oil painting of a corgi in a velvet tuxedo and tiny top hat raising champagne under fireworks…"' },
+        { img: 'assets/nye-3.jpg', alt: 'Claymation Midnight Clock Chaos artwork', score: '🏆 89% Match', title: '🕰️ Midnight Clock Raccoons', prompt: '"Three claymation raccoons in sparkly party hats hanging off giant golden midnight clock hands…"' },
+      ],
+    },
+    christmas: {
+      id: 'christmas',
+      label: '🎅 Christmas & Holiday (Dec 1 – Dec 25)',
+      emoji: '🎄',
+      themeColor: '#0F3D29',
+      badge: '🎅 CHRISTMAS & HOLIDAY EDITION',
+      heroTitle: 'The AI Christmas & Holiday Party Game',
+      heroSub: 'Everyone scans a QR code on their phone (zero app download!), studies the same festive artwork, and races to describe it in their own words. AI recreates every guest\'s picture live and crowns the closest match!',
+      heroImg: 'assets/hero-xmas.jpg?v=xmas3',
+      heroAlt: 'Santa Claus riding his reindeer sleigh over a glowing Christmas tree and wrapped presents',
+      pillLeft: '🎅 Holiday Pack Live',
+      defaultPack: 'holiday',
+      showcaseTitle: '🎁 Peek Inside the Holiday Pack',
+      footerTag: 'Zero-install Christmas & holiday party game',
+      guestCta: '🎄 Want to Host PromptClone at Your Christmas or Office Party?',
+      showcase: [
+        { img: 'assets/holiday-3.jpg', alt: 'Cyberpunk Hover-Santa Christmas party artwork', score: '🏆 92% Match', title: '🎅 Cyberpunk Hover-Santa', prompt: '"Neon Santa riding a glowing hover-sleigh over a snowy futuristic city at night…"' },
+        { img: 'assets/holiday-5.jpg', alt: 'Claymation Penguin Tree Chaos holiday artwork', score: '🏆 88% Match', title: '🐧 Claymation Penguin Chaos', prompt: '"Stop-motion clay penguins tangled in twinkling Christmas lights by a leaning tree…"' },
+        { img: 'assets/holiday-1.jpg', alt: 'Gingerbread Ski Resort holiday artwork', score: '🏆 90% Match', title: '🎿 Gingerbread Ski Resort', prompt: '"Candy-cane ski lift over a frosting mountain with gingerbread skiers and gumdrops…"' },
+      ],
+    },
+    valentines: {
+      id: 'valentines',
+      label: '💘 Valentine\'s & Galentine\'s (Feb 1 – Feb 16)',
+      emoji: '💘',
+      themeColor: '#4A1028',
+      badge: '💘 VALENTINE\'S & GALENTINE\'S EDITION',
+      heroTitle: 'The AI Valentine\'s & Date-Night Party Game',
+      heroSub: 'Perfect for Galentine\'s nights, couples parties, and friend dinners! Everyone scans a QR code on their phone (zero app download) and races to recreate studio artwork with AI.',
+      heroImg: 'assets/hero-valentines.jpg?v=val1',
+      heroAlt: 'Parisian rooftop Valentine\'s celebration with floating heart balloons, rose-gold lights, and friends toasting',
+      pillLeft: '💘 Date-Night Ready',
+      defaultPack: 'all',
+      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      footerTag: 'Zero-install Valentine\'s & party game',
+      guestCta: '💘 Want to Host PromptClone at Your Valentine\'s or Next Party?',
+      showcase: [
+        { img: 'assets/nye-4.jpg', alt: 'Art Deco Masquerade Gondola artwork', score: '🏆 91% Match', title: '🎭 Masquerade Gondola', prompt: '"Art Deco tuxedo foxes in golden masks gliding down a lantern-lit Venetian canal…"' },
+        { img: 'assets/nye-2.jpg', alt: 'Tuxedo Corgi Champagne Toast artwork', score: '🏆 90% Match', title: '🐶 Tuxedo Corgi Toast', prompt: '"Oil painting of a dapper corgi raising a champagne coupe on a rooftop balcony…"' },
+        { img: 'assets/holiday-4.jpg', alt: 'Stained-Glass Snow Globe Fox artwork', score: '🏆 89% Match', title: '🦊 Stained-Glass Fox', prompt: '"Backlit stained-glass fox curled up under northern lights inside a snow globe…"' },
+      ],
+    },
+    stpatricks: {
+      id: 'stpatricks',
+      label: '🍀 St. Patrick\'s Party (Mar 10 – Mar 20)',
+      emoji: '🍀',
+      themeColor: '#0B4628',
+      badge: '🍀 ST. PATRICK\'S PARTY EDITION',
+      heroTitle: 'The AI St. Patrick\'s & Pub-Night Party Game',
+      heroSub: 'Turn any living room, pub table, or office mixer into a hilarious AI art showdown! Guests scan a QR code on their phone in 4 seconds — zero app download required.',
+      heroImg: 'assets/hero-party.jpg?v=p1',
+      heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
+      pillLeft: '🍀 Party Pack Live',
+      defaultPack: 'all',
+      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      footerTag: 'Zero-install St. Patrick\'s & party game',
+      guestCta: '🍀 Want to Host PromptClone at Your Next Party?',
+      showcase: null,
+    },
+    spring: {
+      id: 'spring',
+      label: '🌸 Spring & Patio Party (Mar 21 – May 31)',
+      emoji: '🌸',
+      themeColor: '#134E4A',
+      badge: '🌸 SPRING & PATIO EDITION',
+      heroTitle: 'The AI Spring & Game-Night Party Game',
+      heroSub: 'Built for patio hangouts, spring birthdays, showers, and office mixers! Everyone scans a QR code on their phone (zero app download) and races to clone studio artwork with AI.',
+      heroImg: 'assets/hero-party.jpg?v=p1',
+      heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
+      pillLeft: '🌸 44 Studio Artworks',
+      defaultPack: 'all',
+      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      footerTag: 'Zero-install spring & group party game',
+      guestCta: '🌸 Want to Host PromptClone at Your Next Party?',
+      showcase: null,
+    },
+    summer: {
+      id: 'summer',
+      label: '☀️ Summer & BBQ Bash (Jun 1 – Aug 31)',
+      emoji: '☀️',
+      themeColor: '#113257',
+      badge: '☀️ SUMMER & BBQ EDITION',
+      heroTitle: 'The AI Summer BBQ & Backyard Party Game',
+      heroSub: 'Play anywhere — backyard BBQ, beach house, cabin weekend, or team offsite! No TV or app download required; everyone scans a QR on their phone and laughs at the AI reveals.',
+      heroImg: 'assets/hero-party.jpg?v=p1',
+      heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
+      pillLeft: '☀️ Summer Party Ready',
+      defaultPack: 'all',
+      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      footerTag: 'Zero-install summer & backyard party game',
+      guestCta: '☀️ Want to Host PromptClone at Your Summer Party?',
+      showcase: null,
+    },
+    halloween: {
+      id: 'halloween',
+      label: '🎃 Halloween Spooky Night (Oct 1 – Nov 2)',
+      emoji: '🎃',
+      themeColor: '#291247',
+      badge: '🎃 HALLOWEEN PARTY EDITION',
+      heroTitle: 'The AI Halloween & Spooky Party Game',
+      heroSub: 'Costume party, office Halloween mixer, or spooky game night! Guests scan a QR code on their phones (zero app download) and race to recreate wild artworks with AI.',
+      heroImg: 'assets/hero-party.jpg?v=p1',
+      heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
+      pillLeft: '🎃 Spooky Party Ready',
+      defaultPack: 'all',
+      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      footerTag: 'Zero-install Halloween & costume party game',
+      guestCta: '🎃 Want to Host PromptClone at Your Halloween Party?',
+      showcase: null,
+    },
+    thanksgiving: {
+      id: 'thanksgiving',
+      label: '🦃 Thanksgiving & Friendsgiving (Nov 3 – Nov 30)',
+      emoji: '🦃',
+      themeColor: '#452314',
+      badge: '🦃 THANKSGIVING & FRIENDSGIVING EDITION',
+      heroTitle: 'The AI Thanksgiving & Friendsgiving Game',
+      heroSub: 'Zero prep for after-dinner laughs from kids to grandparents! Everyone scans a QR code on their phone (no app download) and races to describe the same picture to AI.',
+      heroImg: 'assets/hero-party.jpg?v=p1',
+      heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
+      pillLeft: '🦃 Family-Safe Fun',
+      defaultPack: 'all',
+      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      footerTag: 'Zero-install Thanksgiving & family party game',
+      guestCta: '🦃 Want to Host PromptClone at Your Holiday Party?',
+      showcase: null,
+    },
+    party: {
+      id: 'party',
+      label: '🎉 Classic Game Night (Year-Round)',
+      emoji: '🎉',
+      themeColor: '#1A2252',
+      badge: '🎉 CLASSIC GAME NIGHT EDITION',
+      heroTitle: 'The AI Reverse-Prompt Party Game on Phones',
+      heroSub: 'Everyone scans a QR code on their phone (zero app download!), studies the same studio artwork, and races to describe it in their own words. AI recreates every guest\'s picture live!',
+      heroImg: 'assets/hero-party.jpg?v=p1',
+      heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
+      pillLeft: '🎉 44 Studio Artworks',
+      defaultPack: 'all',
+      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      footerTag: 'Zero-install AI party game for 2–40 phones',
+      guestCta: '🎉 Want to Host PromptClone at Your Next Party?',
+      showcase: [
+        { img: 'assets/nye-1.jpg', alt: 'Disco Ball Astronaut DJ artwork', score: '🏆 93% Match', title: '🪩 Disco Ball Astronaut DJ', prompt: '"Astronaut in neon shutter shades spinning vinyl under a giant disco ball…"' },
+        { img: 'assets/holiday-5.jpg', alt: 'Claymation Penguin Chaos artwork', score: '🏆 88% Match', title: '🐧 Claymation Penguin Chaos', prompt: '"Stop-motion clay penguins tangled in twinkling lights on a wooden ladder…"' },
+        { img: 'assets/nye-3.jpg', alt: 'Claymation Midnight Clock Raccoons artwork', score: '🏆 89% Match', title: '🕰️ Clock Tower Raccoons', prompt: '"Three claymation raccoons in sparkly hats hanging off giant golden clock hands…"' },
+      ],
+    },
+  };
+
+  function getCalendarThemeId(now = new Date()) {
+    const m = now.getMonth() + 1; // 1–12
+    const d = now.getDate();      // 1–31
+    if ((m === 12 && d >= 26) || (m === 1 && d <= 5)) return 'nye';
+    if (m === 12 && d <= 25) return 'christmas';
+    if (m === 2 && d <= 16) return 'valentines';
+    if (m === 3 && d >= 10 && d <= 20) return 'stpatricks';
+    if ((m === 3 && d >= 21) || m === 4 || m === 5) return 'spring';
+    if (m >= 6 && m <= 8) return 'summer';
+    if (m === 10 || (m === 11 && d <= 2)) return 'halloween';
+    if (m === 11 && d >= 3) return 'thanksgiving';
+    return 'party';
+  }
+
+  function getThemeOverride() {
+    try {
+      const q = new URLSearchParams(window.location.search).get('theme');
+      if (q && SEASONAL_THEMES[q]) return q;
+    } catch (_) {}
+    try {
+      const saved = localStorage.getItem(STORAGE_THEME);
+      if (saved && SEASONAL_THEMES[saved]) return saved;
+    } catch (_) {}
+    return '';
+  }
+
+  function setThemeOverride(id) {
+    try {
+      if (id && SEASONAL_THEMES[id]) localStorage.setItem(STORAGE_THEME, id);
+      else localStorage.removeItem(STORAGE_THEME);
+    } catch (_) {}
+    applyActiveTheme();
+  }
+
+  function getActiveTheme() {
+    const ov = getThemeOverride();
+    const id = (ov && SEASONAL_THEMES[ov]) ? ov : getCalendarThemeId();
+    const base = SEASONAL_THEMES[id] || SEASONAL_THEMES.party;
+    return {
+      ...base,
+      showcase: base.showcase || SEASONAL_THEMES.party.showcase,
+      isAuto: !ov,
+    };
+  }
+
+  function applyActiveTheme() {
+    const theme = getActiveTheme();
+    try {
+      document.documentElement.dataset.theme = theme.id;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && theme.themeColor) meta.setAttribute('content', theme.themeColor);
+      const brandEmoji = document.getElementById('brand-emoji');
+      if (brandEmoji) brandEmoji.textContent = theme.emoji;
+    } catch (_) {}
+    return theme;
+  }
 
   function trackEvent(eventName, params = {}) {
     try {
@@ -8736,6 +9364,8 @@ const App = (() => {
   }
 
   function renderHub() {
+    const theme = applyActiveTheme();
+    const totalArtworks = GAME_DATA.promptClone.challenges.length;
     const root = getStage();
     const sorted = [...players].sort((a, b) => b.score - a.score);
     const remoteCount = players.filter(p => p.remote).length;
@@ -8747,17 +9377,17 @@ const App = (() => {
           <div class="row-between" style="flex-wrap:wrap;gap:14px;">
             <div class="stack-sm" style="max-width:580px;">
               <div class="row" style="flex-wrap:wrap;gap:6px;">
-                <span class="tag tag-new">🎅 CHRISTMAS &amp; HOLIDAY EDITION</span>
-                <span class="tag tag-gold">✨ 40 Studio Artworks + Custom Photo Mode</span>
+                <span class="tag tag-new">${esc(theme.badge)}</span>
+                <span class="tag tag-gold">✨ ${totalArtworks} Studio Artworks + Custom Photo Mode</span>
               </div>
-              <h1 style="margin:2px 0 0;"><span class="hero-accent">PromptClone</span> — The AI Christmas &amp; Holiday Party Game</h1>
-              <p class="hub-sub" style="margin:0;">Everyone scans a QR code on their phone (zero app download!), studies the same festive artwork, and races to describe it in their own words. AI recreates every guest's picture live and crowns the closest match!</p>
+              <h1 style="margin:2px 0 0;"><span class="hero-accent">PromptClone</span> — ${esc(theme.heroTitle)}</h1>
+              <p class="hub-sub" style="margin:0;">${esc(theme.heroSub)}</p>
             </div>
             <div class="stack-sm" style="min-width:260px;width:100%;max-width:340px;">
               <div class="hero-scene-wrap">
-                <img class="hero-scene-img" src="assets/hero-xmas.jpg?v=xmas3" alt="Santa Claus riding his reindeer sleigh over a glowing Christmas tree and wrapped presents" loading="eager" />
+                <img class="hero-scene-img" src="${esc(theme.heroImg)}" alt="${esc(theme.heroAlt)}" loading="eager" />
                 <div class="hero-scene-caption">
-                  <span class="hero-scene-pill">🎅 Holiday Pack Live</span>
+                  <span class="hero-scene-pill">${esc(theme.pillLeft)}</span>
                   <span class="hero-scene-pill red">🎁 1 Free Trial Round</span>
                 </div>
               </div>
@@ -8771,7 +9401,7 @@ const App = (() => {
           <div class="grid-3">
             <div class="card" style="padding:11px;">
               <strong class="small">👥 2 to 20+ Players</strong>
-              <p class="xs muted" style="margin:3px 0 0;">Built for Christmas parties, office holiday mixers &amp; families. Zero app install or login for guests!</p>
+              <p class="xs muted" style="margin:3px 0 0;">Built for house parties, holiday celebrations, office mixers &amp; families. Zero app install or login for guests!</p>
             </div>
             <div class="card" style="padding:11px;">
               <strong class="small">📱 Step 1: Open on Any Device</strong>
@@ -8829,45 +9459,27 @@ const App = (() => {
           </div>
         ` : ''}
 
-        <section class="card stack-sm" aria-label="Holiday artwork preview">
+        <section class="card stack-sm" aria-label="Studio artwork preview">
           <div class="row-between" style="flex-wrap:wrap;gap:6px;">
             <div>
-              <h3 style="margin:0;">🎁 Peek Inside the Holiday Pack</h3>
+              <h3 style="margin:0;">${esc(theme.showcaseTitle)}</h3>
               <p class="xs muted" style="margin:2px 0 0;">Every round shows one studio target picture — guests race to describe it in 60 seconds and see whose clone lands closest!</p>
             </div>
-            <span class="tag tag-gold">40 Artworks + Upload Any Photo</span>
+            <span class="tag tag-gold">${totalArtworks} Artworks + Upload Any Photo</span>
           </div>
           <div class="showcase-grid">
-            <article class="showcase-card">
-              <div class="showcase-img-wrap">
-                <img src="assets/holiday-3.jpg" alt="Cyberpunk Hover-Santa Christmas party artwork" loading="lazy" />
-                <span class="showcase-badge">🏆 92% Match</span>
-              </div>
-              <div class="showcase-body">
-                <strong class="small">🎅 Cyberpunk Hover-Santa</strong>
-                <div class="showcase-prompt">"Neon Santa riding a glowing hover-sleigh over a snowy futuristic city at night…"</div>
-              </div>
-            </article>
-            <article class="showcase-card">
-              <div class="showcase-img-wrap">
-                <img src="assets/holiday-5.jpg" alt="Claymation Penguin Tree Chaos holiday artwork" loading="lazy" />
-                <span class="showcase-badge">🏆 88% Match</span>
-              </div>
-              <div class="showcase-body">
-                <strong class="small">🐧 Claymation Penguin Chaos</strong>
-                <div class="showcase-prompt">"Stop-motion clay penguins tangled in twinkling Christmas lights by a leaning tree…"</div>
-              </div>
-            </article>
-            <article class="showcase-card">
-              <div class="showcase-img-wrap">
-                <img src="assets/holiday-1.jpg" alt="Gingerbread Ski Resort holiday artwork" loading="lazy" />
-                <span class="showcase-badge">🏆 90% Match</span>
-              </div>
-              <div class="showcase-body">
-                <strong class="small">🎿 Gingerbread Ski Resort</strong>
-                <div class="showcase-prompt">"Candy-cane ski lift over a frosting mountain with gingerbread skiers and gumdrops…"</div>
-              </div>
-            </article>
+            ${theme.showcase.map(card => `
+              <article class="showcase-card">
+                <div class="showcase-img-wrap">
+                  <img src="${esc(card.img)}" alt="${esc(card.alt)}" loading="lazy" />
+                  <span class="showcase-badge">${esc(card.score)}</span>
+                </div>
+                <div class="showcase-body">
+                  <strong class="small">${esc(card.title)}</strong>
+                  <div class="showcase-prompt">${esc(card.prompt)}</div>
+                </div>
+              </article>
+            `).join('')}
           </div>
         </section>
 
@@ -8882,7 +9494,7 @@ const App = (() => {
             <p>No—a single phone is all you need to host and play! Connecting a laptop or TV is completely optional if you want everyone to see the side-by-side reveal on a big screen.</p>
           </details>
           <details>
-            <summary>How many people can play at a Christmas or office party?</summary>
+            <summary>How many people can play at a party?</summary>
             <p>PromptClone works great for 2 to 20+ players (and up to 40 guests with the Corporate Event Pass). It is kid-safe with automatic family-friendly filtering.</p>
           </details>
           <details>
@@ -8893,10 +9505,10 @@ const App = (() => {
 
         <footer class="row-between" style="padding:8px 4px 16px;flex-wrap:wrap;gap:8px;opacity:0.92;">
           <div class="stack-sm" style="gap:3px;">
-            <span class="xs muted">🎄 PromptClone · Zero-install Christmas &amp; holiday party game</span>
+            <span class="xs muted">${esc(theme.emoji)} PromptClone · ${esc(theme.footerTag)}</span>
             <span class="xs muted" style="display:flex;flex-wrap:wrap;gap:8px;">
-              <a href="/christmas-party-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Christmas Party Game</a> ·
-              <a href="/office-holiday-party-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Office Holiday Party</a> ·
+              <a href="/christmas-party-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Holiday Party Game</a> ·
+              <a href="/office-holiday-party-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Office Party Game</a> ·
               <a href="/jackbox-alternative" style="color:var(--sage);text-decoration:none;font-weight:700;">Browser Jackbox Alternative</a>
             </span>
           </div>
@@ -9946,6 +10558,28 @@ const App = (() => {
       };
     }
 
+    const curOv = (() => { try { return localStorage.getItem(STORAGE_THEME) || ''; } catch (_) { return ''; } })();
+    const calTheme = SEASONAL_THEMES[getCalendarThemeId()] || SEASONAL_THEMES.party;
+    const themeBlockHtml = `
+      <div class="card stack-sm">
+        <strong class="small">🎨 Party Theme (Auto Calendar)</strong>
+        <p class="xs muted" style="margin:0;">Automatically switches across the year (Christmas → NYE → Valentine's → St. Patrick's → Spring → Summer → Halloween → Thanksgiving). Or pick any theme manually:</p>
+        <select class="select" id="set-theme-sel">
+          <option value="" ${!curOv ? 'selected' : ''}>🗓️ Auto by Calendar (Today: ${esc(calTheme.label)})</option>
+          ${Object.values(SEASONAL_THEMES).map(t => `<option value="${t.id}" ${curOv === t.id ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}
+        </select>
+      </div>`;
+
+    function wireThemePicker() {
+      const sel = document.getElementById('set-theme-sel');
+      if (!sel) return;
+      sel.onchange = () => {
+        setThemeOverride(sel.value);
+        SoundFX.pop();
+        if (!currentGameKey) renderHub();
+      };
+    }
+
     // On managed cloud (promptclone.party), never show API key setup to end-users — show clean Host Settings only.
     if (LiveAI.isManagedCloudAI()) {
       m.innerHTML = `
@@ -9956,6 +10590,7 @@ const App = (() => {
               <button class="btn btn-sm" id="modal-close">✕</button>
             </div>
 
+            ${themeBlockHtml}
             ${pinBlockHtml}
 
             <div class="row" style="gap:8px;flex-wrap:wrap;">
@@ -9971,6 +10606,7 @@ const App = (() => {
       document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') closeModal(); };
       document.getElementById('set-open-pass').onclick = () => { SoundFX.pop(); openPassModal(); };
       document.getElementById('set-open-support').onclick = () => { SoundFX.pop(); openSupportModal(false); };
+      wireThemePicker();
       wirePinClear();
       document.getElementById('ai-save').onclick = () => {
         if (!applyPinSave()) return;
@@ -10032,6 +10668,7 @@ const App = (() => {
             </div>
           </details>
 
+          ${themeBlockHtml}
           ${pinBlockHtml}
 
           <button class="btn btn-primary btn-lg" id="ai-save">Save Settings</button>
@@ -10041,6 +10678,7 @@ const App = (() => {
     const provSel = document.getElementById('ai-provider');
     const bWrap = document.getElementById('banana-model-wrap');
     provSel.onchange = () => { bWrap.style.display = provSel.value === 'gemini' ? '' : 'none'; };
+    wireThemePicker();
 
     document.getElementById('btn-test-banana').onclick = async () => {
       const key = document.getElementById('ai-key').value.trim();
@@ -10850,7 +11488,7 @@ const App = (() => {
         const stripeLive = !!(wInfo && wInfo.stripeEnabled);
         const hostCtaCard = `
           <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
-            <strong class="small">🎄 Want to Host PromptClone at Your Christmas or Office Party?</strong>
+            <strong class="small">${esc(getActiveTheme().guestCta)}</strong>
             <p class="xs muted" style="margin:0;">Zero app download or signup — guests join in 4 seconds via QR! Start with a free trial round or grab a Party Pass from $12.99:</p>
             <a class="btn btn-primary btn-sm" href="${window.location.origin}/?open_pass=1" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">🎟️ Host Your Own Party — From $12.99 →</a>
             <p class="xs muted" style="margin:2px 0 0;">Want the host link emailed to you + alerts when new seasonal themes drop?</p>
@@ -11007,7 +11645,7 @@ const App = (() => {
               <p class="small muted" style="margin:0;">Look at the main screen—your phone controller will update automatically as soon as the Host starts the round!</p>
             </div>
             <div class="card-warm stack-sm" style="border:1.5px solid var(--gold);">
-              <strong class="small">🎄 Love PromptClone? Host It at Your Holiday or Office Party!</strong>
+              <strong class="small">${esc(getActiveTheme().guestCta)}</strong>
               <p class="xs muted" style="margin:0;">Start with a free trial round or unlock a Party Pass from $12.99 — zero app download for guests:</p>
               <a class="btn btn-primary btn-sm" href="${window.location.origin}/?open_pass=1" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">🎟️ Host Your Own Party — From $12.99 →</a>
               <p class="xs muted" style="margin:2px 0 0;">Want the host link emailed to you + alerts when new seasonal themes drop?</p>
@@ -11241,6 +11879,7 @@ const App = (() => {
 
   // ---- Boot Host or Phone Controller ----
   async function init() {
+    const bootTheme = applyActiveTheme();
     await RoomSync.detectTransport();
     const params = new URLSearchParams(window.location.search);
     if (params.get('join') === '1' && params.get('room')) {
@@ -11302,7 +11941,7 @@ const App = (() => {
       <div class="app-shell">
         <header class="topbar">
           <button class="brand-btn" id="btn-home" title="PromptClone Home">
-            <span style="font-size:1.4rem;">🎄</span>
+            <span id="brand-emoji" style="font-size:1.4rem;">${esc(bootTheme.emoji)}</span>
             <span class="brand-title">PromptClone</span>
             <span class="tag tag-gold" style="font-size:0.72rem;padding:2px 7px;margin-left:2px;">promptclone.party</span>
           </button>
@@ -11389,7 +12028,7 @@ const App = (() => {
   const publicApi = {
     getPlayers, addPlayer, removePlayer, addScore,
     getStage, broadcastHostState, openQRModal, openGuideModal, openSettingsModal, openPassModal, openSupportModal, openSupportAdminModal, refreshPassPill, openGame,
-    shareRoundRecap,
+    shareRoundRecap, getActiveTheme, getCalendarThemeId, setThemeOverride, SEASONAL_THEMES,
   };
 
   if (typeof document !== 'undefined') {

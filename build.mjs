@@ -155,6 +155,9 @@ const html = `<!DOCTYPE html>
   <link rel="manifest" href="/site.webmanifest?v=xmas2" />
   <meta name="apple-mobile-web-app-title" content="PromptClone" />
   <script type="application/ld+json">${ldJson}</script>
+  <script>
+    (function(){try{var q=new URLSearchParams(location.search).get('theme'),ov=q||localStorage.getItem('pc26_theme_override_v1')||'';var ok={nye:1,christmas:1,valentines:1,stpatricks:1,spring:1,summer:1,halloween:1,thanksgiving:1,party:1};var id=ok[ov]?ov:(function(){var n=new Date(),m=n.getMonth()+1,d=n.getDate();if((m===12&&d>=26)||(m===1&&d<=5))return'nye';if(m===12&&d<=25)return'christmas';if(m===2&&d<=16)return'valentines';if(m===3&&d>=10&&d<=20)return'stpatricks';if((m===3&&d>=21)||m===4||m===5)return'spring';if(m>=6&&m<=8)return'summer';if(m===10||(m===11&&d<=2))return'halloween';if(m===11&&d>=3)return'thanksgiving';return'party';})();document.documentElement.dataset.theme=id;}catch(_){}})();
+  </script>
   <style>
 ${css}
   </style>

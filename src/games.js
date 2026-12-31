@@ -26,21 +26,26 @@ const Games = (() => {
   // GAME 1: PROMPT CLONE! (Reverse-Engineer the AI Image — 3 Min Challenge)
   // =========================================================================
   function createPromptClone(App) {
-    let activePack = 'holiday'; // 'holiday' | 'studio' | 'all'
+    const initialTheme = App.getActiveTheme ? App.getActiveTheme() : null;
+    let activePack = initialTheme?.defaultPack || 'holiday'; // 'nye' | 'holiday' | 'studio' | 'all'
     function buildDeck(packKey) {
       const list = GAME_DATA.promptClone.challenges;
       const allIdxs = list.map((_, i) => i);
+      if (packKey === 'nye') {
+        const nye = shuffle(allIdxs.filter(i => list[i].pack === 'nye'));
+        return nye.length ? nye : shuffle(allIdxs);
+      }
       if (packKey === 'holiday') {
         const hol = shuffle(allIdxs.filter(i => list[i].pack === 'holiday'));
         return hol.length ? hol : shuffle(allIdxs);
       }
       if (packKey === 'studio') {
-        const stu = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday'));
+        const stu = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday' && list[i].pack !== 'nye'));
         return stu.length ? stu : shuffle(allIdxs);
       }
-      const hol = shuffle(allIdxs.filter(i => list[i].pack === 'holiday'));
-      const rest = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday'));
-      return [...hol, ...rest];
+      const featured = shuffle(allIdxs.filter(i => list[i].pack === 'nye' || list[i].pack === 'holiday'));
+      const rest = shuffle(allIdxs.filter(i => list[i].pack !== 'nye' && list[i].pack !== 'holiday'));
+      return [...featured, ...rest];
     }
     let deck = buildDeck(activePack);
     let deckPos = 0;
@@ -862,18 +867,20 @@ const Games = (() => {
       const aiImgLabel = LiveAI.getActiveImageLabel();
 
       if (phase === 'lobby') {
+        const nyeCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'nye').length;
         const holCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'holiday').length;
-        const stuCount = GAME_DATA.promptClone.challenges.length - holCount;
+        const stuCount = GAME_DATA.promptClone.challenges.length - holCount - nyeCount;
         const paywallLocked = needsPassToContinue();
         const curPassSt = LiveAI.getCachedPassStatus ? LiveAI.getCachedPassStatus() : null;
         const globalFull = paywallLocked && !!curPassSt?.globalExhausted;
+        const packBadge = target.pack === 'nye' ? '🥂 NYE Pack' : target.pack === 'holiday' ? '🎄 Holiday Pack' : '🎨 Studio Mix';
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
               <div>
                 <div class="row">
                   <span class="tag tag-new">✨ PROMPTCLONE</span>
-                  <span class="tag tag-gold">${target.pack === 'holiday' ? '🎄 Holiday Pack' : '🎨 Studio Mix'}</span>
+                  <span class="tag tag-gold">${packBadge}</span>
                   <span class="tag">${esc(target.difficulty)}</span>
                 </div>
                 <h2 style="margin-top:6px;">🔍 PromptClone Challenge</h2>
@@ -885,7 +892,7 @@ const Games = (() => {
             ${paywallLocked ? (globalFull
               ? renderTrialPaywallCard(
                   "Today's free trial spots are full!",
-                  'High holiday party demand — grab a one-time Party Pass below for instant access right now. Zero subscription, and all guests join free!',
+                  'High party demand right now — grab a one-time Party Pass below for instant access. Zero subscription, and all guests join free!',
                   '🔥 HIGH DEMAND'
                 )
               : renderTrialPaywallCard(
@@ -897,6 +904,7 @@ const Games = (() => {
               <div class="row-between" style="flex-wrap:wrap;gap:8px;">
                 <div class="row" style="flex-wrap:wrap;gap:6px;">
                   <strong class="xs muted">Art Pack:</strong>
+                  <button class="btn btn-sm ${activePack === 'nye' ? 'btn-primary' : ''}" data-pack="nye">🥂 NYE (${nyeCount})</button>
                   <button class="btn btn-sm ${activePack === 'holiday' ? 'btn-primary' : ''}" data-pack="holiday">🎄 Holiday &amp; Winter (${holCount})</button>
                   <button class="btn btn-sm ${activePack === 'studio' ? 'btn-primary' : ''}" data-pack="studio">🎨 Studio Classics (${stuCount})</button>
                   <button class="btn btn-sm ${activePack === 'all' ? 'btn-primary' : ''}" data-pack="all">✨ All ${GAME_DATA.promptClone.challenges.length}</button>

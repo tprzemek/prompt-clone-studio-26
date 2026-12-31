@@ -1235,10 +1235,305 @@ h1, h2 { color: var(--ink); }
 /* Phone controller: festive join header */
 .controller-shell h1 { color: var(--sage); }
 
-/* Hero layout: text left, illustrated Christmas scene + CTA column right on wide screens */
+/* Hero layout: text left, illustrated seasonal scene + CTA column right on wide screens */
 @media (min-width: 761px) {
   .hero-xmas > .row-between { flex-wrap: nowrap !important; align-items: center; }
   .hero-xmas > .row-between > .stack-sm:first-child { flex: 1 1 auto; }
   .hero-xmas > .row-between > .stack-sm:last-child { flex: 0 0 330px; }
 }
 .hero-xmas .btn-sm { white-space: nowrap; padding: 6px 10px; }
+
+/* =====================================================================
+   🗓️ CALENDAR SEASONAL THEME OVERRIDES
+   Auto-selected by date (or overridden via Host Settings / ?theme=...)
+   ===================================================================== */
+
+/* 🥂 New Year's Eve (Dec 26 – Jan 5): Midnight Navy · Champagne Gold · Electric Violet */
+:root[data-theme="nye"] {
+  --bg: #F4F4FA;
+  --surface-alt: #EFEFF9;
+  --ink: #111532;
+  --ink-muted: #50567C;
+  --border: #D9DCF0;
+  --border-strong: #B6BBE0;
+  --pumpkin: #7C3AED;
+  --pumpkin-dark: #5B21B6;
+  --cranberry: #BE123C;
+  --sage: #1E3A8A;
+  --sage-soft: #E5EBFA;
+  --gold: #D9A726;
+  --gold-soft: #FDF6DB;
+  --pine-900: #090D22;
+  --pine-800: #11183C;
+  --pine-700: #1E2558;
+}
+:root[data-theme="nye"] body {
+  background-image:
+    radial-gradient(1200px 520px at 8% -8%, rgba(124, 58, 237, 0.13), transparent 60%),
+    radial-gradient(1100px 560px at 100% 0%, rgba(217, 167, 38, 0.16), transparent 62%),
+    radial-gradient(900px 600px at 50% 110%, rgba(30, 58, 138, 0.12), transparent 60%);
+}
+:root[data-theme="nye"] body::before {
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, rgba(247,222,138,0.95) 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 95px 140px, rgba(255,255,255,0.95) 50%, transparent 52%),
+    radial-gradient(3px 3px at 165px 60px, rgba(196,181,253,0.9) 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 235px 190px, rgba(247,222,138,0.9) 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 300px 100px, rgba(255,255,255,0.9) 50%, transparent 52%);
+  filter: drop-shadow(0 0 2px rgba(217, 167, 38, 0.45));
+}
+:root[data-theme="nye"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #FFE58F 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FFFFFF 0 3.5px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #C084FC 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #FBBF24 0 4px, transparent 5px);
+}
+:root[data-theme="nye"] .btn-primary {
+  background: linear-gradient(180deg, #9333EA 0%, #7C3AED 55%, #5B21B6 100%);
+  border-color: #4C1D95;
+  box-shadow: 0 5px 18px rgba(124, 58, 237, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+:root[data-theme="nye"] .btn-primary:hover { background: linear-gradient(180deg, #7C3AED 0%, #5B21B6 100%); }
+:root[data-theme="nye"] .tag-new { background: linear-gradient(180deg, #9333EA, #6D28D9); }
+:root[data-theme="nye"] .hero-scene-pill.red { background: rgba(124, 58, 237, 0.92); }
+:root[data-theme="nye"] .hero-xmas {
+  background:
+    radial-gradient(620px 280px at 85% -10%, rgba(247, 222, 138, 0.34), transparent 60%),
+    radial-gradient(520px 300px at -5% 120%, rgba(147, 51, 234, 0.36), transparent 60%),
+    linear-gradient(135deg, #090D22 0%, #11183C 55%, #1E2558 100%) !important;
+}
+
+/* 💘 Valentine's & Galentine's (Feb 1 – Feb 16): Velvet Plum · Rose Pink · Rose Gold */
+:root[data-theme="valentines"] {
+  --bg: #FDF5F7;
+  --surface-alt: #FBECEF;
+  --ink: #320D1B;
+  --ink-muted: #76485A;
+  --border: #F2D3DC;
+  --border-strong: #E3B1C1;
+  --pumpkin: #D81B60;
+  --pumpkin-dark: #A51247;
+  --cranberry: #B91C1C;
+  --sage: #9D174D;
+  --sage-soft: #FCE7F3;
+  --gold: #D49A6A;
+  --gold-soft: #FDF2E9;
+  --pine-900: #2C0A18;
+  --pine-800: #4A1028;
+  --pine-700: #6B1739;
+}
+:root[data-theme="valentines"] body {
+  background-image:
+    radial-gradient(1200px 520px at 8% -8%, rgba(216, 27, 96, 0.12), transparent 60%),
+    radial-gradient(1100px 560px at 100% 0%, rgba(244, 114, 182, 0.14), transparent 62%),
+    radial-gradient(900px 600px at 50% 110%, rgba(212, 154, 106, 0.11), transparent 60%);
+}
+:root[data-theme="valentines"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #FF6B9E 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FFD6E4 0 3.5px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #F9A8D4 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #FCD34D 0 4px, transparent 5px);
+}
+:root[data-theme="valentines"] .btn-primary {
+  background: linear-gradient(180deg, #EC4899 0%, #D81B60 55%, #A51247 100%);
+  border-color: #880E3B;
+}
+:root[data-theme="valentines"] .tag-new { background: linear-gradient(180deg, #EC4899, #D81B60); }
+:root[data-theme="valentines"] .hero-scene-pill.red { background: rgba(216, 27, 96, 0.92); }
+:root[data-theme="valentines"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(249, 168, 212, 0.34), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(216, 27, 96, 0.38), transparent 60%),
+    linear-gradient(135deg, #2C0A18 0%, #4A1028 55%, #6B1739 100%) !important;
+}
+
+/* 🍀 St. Patrick's Party (Mar 10 – Mar 20): Emerald Green · Clover · Pot of Gold */
+:root[data-theme="stpatricks"] {
+  --bg: #F2FAF5;
+  --surface-alt: #E7F6EC;
+  --ink: #092B18;
+  --ink-muted: #3D6B52;
+  --border: #CBE7D5;
+  --border-strong: #9CD1B0;
+  --pumpkin: #15803D;
+  --pumpkin-dark: #166534;
+  --sage: #047857;
+  --sage-soft: #D1FAE5;
+  --gold: #D4A017;
+  --gold-soft: #FEF3C7;
+  --pine-900: #062917;
+  --pine-800: #0B4628;
+  --pine-700: #11643A;
+}
+:root[data-theme="stpatricks"] .btn-primary {
+  background: linear-gradient(180deg, #22C55E 0%, #15803D 55%, #166534 100%);
+  border-color: #14532D;
+}
+:root[data-theme="stpatricks"] .tag-new { background: linear-gradient(180deg, #22C55E, #15803D); }
+:root[data-theme="stpatricks"] .hero-scene-pill.red { background: rgba(21, 128, 61, 0.92); }
+
+/* 🌸 Spring & Patio Party (Mar 21 – May 31): Botanical Teal · Coral Blossom · Sunny Gold */
+:root[data-theme="spring"] {
+  --bg: #F5FAF8;
+  --surface-alt: #ECF6F3;
+  --ink: #10322E;
+  --ink-muted: #4A6D68;
+  --border: #CFE4DF;
+  --border-strong: #A7CCC4;
+  --pumpkin: #E04F6D;
+  --pumpkin-dark: #B93250;
+  --sage: #0F766E;
+  --sage-soft: #CCFBF1;
+  --gold: #EAB308;
+  --gold-soft: #FEF9C3;
+  --pine-900: #0E3330;
+  --pine-800: #134E4A;
+  --pine-700: #196B65;
+}
+:root[data-theme="spring"] .btn-primary {
+  background: linear-gradient(180deg, #F46B88 0%, #E04F6D 55%, #B93250 100%);
+  border-color: #9A233E;
+}
+:root[data-theme="spring"] .tag-new { background: linear-gradient(180deg, #F46B88, #E04F6D); }
+
+/* ☀️ Summer & 4th of July BBQ (Jun 1 – Aug 31): Sunset Ocean Navy · Coral Sunset · Sand Gold */
+:root[data-theme="summer"] {
+  --bg: #F5F8FC;
+  --surface-alt: #EDF3FA;
+  --ink: #0E223A;
+  --ink-muted: #4A627D;
+  --border: #D2E0EF;
+  --border-strong: #A9C2DE;
+  --pumpkin: #E85D2A;
+  --pumpkin-dark: #C2410C;
+  --sage: #0369A1;
+  --sage-soft: #E0F2FE;
+  --gold: #F2B705;
+  --gold-soft: #FEF3C7;
+  --pine-900: #0B1F36;
+  --pine-800: #113257;
+  --pine-700: #184778;
+}
+:root[data-theme="summer"] .btn-primary {
+  background: linear-gradient(180deg, #F97316 0%, #E85D2A 55%, #C2410C 100%);
+  border-color: #9A3412;
+}
+:root[data-theme="summer"] .tag-new { background: linear-gradient(180deg, #F97316, #E85D2A); }
+:root[data-theme="summer"] .hero-scene-pill.red { background: rgba(232, 93, 42, 0.92); }
+
+/* 🎃 Halloween Spooky Night (Oct 1 – Nov 2): Haunted Purple · Jack-o'-Lantern Orange · Gold */
+:root[data-theme="halloween"] {
+  --bg: #F7F4FA;
+  --surface-alt: #F0EAF7;
+  --ink: #221036;
+  --ink-muted: #5F4C75;
+  --border: #DDD2EB;
+  --border-strong: #BDAAD6;
+  --pumpkin: #EA580C;
+  --pumpkin-dark: #C2410C;
+  --sage: #6D28D9;
+  --sage-soft: #EDE9FE;
+  --gold: #F59E0B;
+  --gold-soft: #FEF3C7;
+  --pine-900: #180A2B;
+  --pine-800: #291247;
+  --pine-700: #3D1C66;
+}
+:root[data-theme="halloween"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #FB923C 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #A855F7 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #84CC16 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #FBBF24 0 4px, transparent 5px);
+}
+:root[data-theme="halloween"] .btn-primary {
+  background: linear-gradient(180deg, #F97316 0%, #EA580C 55%, #C2410C 100%);
+  border-color: #9A3412;
+}
+:root[data-theme="halloween"] .tag-new { background: linear-gradient(180deg, #F97316, #EA580C); }
+:root[data-theme="halloween"] .hero-scene-pill.red { background: rgba(234, 88, 12, 0.92); }
+:root[data-theme="halloween"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(249, 115, 22, 0.34), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(168, 85, 247, 0.38), transparent 60%),
+    linear-gradient(135deg, #180A2B 0%, #291247 55%, #3D1C66 100%) !important;
+}
+
+/* 🦃 Thanksgiving & Friendsgiving (Nov 3 – Nov 30): Warm Espresso · Spiced Pumpkin · Harvest Gold */
+:root[data-theme="thanksgiving"] {
+  --bg: #FAF6F1;
+  --surface-alt: #F4ECE2;
+  --ink: #2E1A0F;
+  --ink-muted: #6E5343;
+  --border: #E6D8C8;
+  --border-strong: #CEB89F;
+  --pumpkin: #C85525;
+  --pumpkin-dark: #9A3D17;
+  --sage: #3D6B4F;
+  --sage-soft: #E5F1EA;
+  --gold: #D99B26;
+  --gold-soft: #FDF3DC;
+  --pine-900: #2C160C;
+  --pine-800: #452314;
+  --pine-700: #5E311D;
+}
+:root[data-theme="thanksgiving"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #F59E0B 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #EA580C 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #FDE047 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #DC2626 0 4px, transparent 5px);
+}
+:root[data-theme="thanksgiving"] .btn-primary {
+  background: linear-gradient(180deg, #DC6A35 0%, #C85525 55%, #9A3D17 100%);
+  border-color: #7C2F11;
+}
+:root[data-theme="thanksgiving"] .tag-new { background: linear-gradient(180deg, #DC6A35, #C85525); }
+:root[data-theme="thanksgiving"] .hero-scene-pill.red { background: rgba(200, 85, 37, 0.92); }
+:root[data-theme="thanksgiving"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(217, 155, 38, 0.36), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(200, 85, 37, 0.38), transparent 60%),
+    linear-gradient(135deg, #2C160C 0%, #452314 55%, #5E311D 100%) !important;
+}
+
+/* 🎉 Classic Game Night (Year-Round Default): Royal Indigo · Electric Coral · Trophy Gold */
+:root[data-theme="party"] {
+  --bg: #F5F6FB;
+  --surface-alt: #ECEFF8;
+  --ink: #141938;
+  --ink-muted: #52597D;
+  --border: #D8DDF0;
+  --border-strong: #B5BEE0;
+  --pumpkin: #E11D48;
+  --pumpkin-dark: #B01237;
+  --sage: #2563EB;
+  --sage-soft: #E5EEFD;
+  --gold: #EAB308;
+  --gold-soft: #FEF9C3;
+  --pine-900: #111636;
+  --pine-800: #1A2252;
+  --pine-700: #253070;
+}
+:root[data-theme="party"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #FB7185 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FDE047 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #38BDF8 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #C084FC 0 4px, transparent 5px);
+}
+:root[data-theme="party"] .btn-primary {
+  background: linear-gradient(180deg, #F43F5E 0%, #E11D48 55%, #B01237 100%);
+  border-color: #9F1239;
+}
+:root[data-theme="party"] .tag-new { background: linear-gradient(180deg, #F43F5E, #E11D48); }
+:root[data-theme="party"] .hero-scene-pill.red { background: rgba(225, 29, 72, 0.92); }
+:root[data-theme="party"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(234, 179, 8, 0.34), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(225, 29, 72, 0.36), transparent 60%),
+    linear-gradient(135deg, #111636 0%, #1A2252 55%, #253070 100%) !important;
+}
+
