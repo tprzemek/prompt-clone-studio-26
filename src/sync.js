@@ -784,13 +784,32 @@ const LiveAI = (() => {
     } catch (_) {}
     return cachedPassStatus;
   }
+  function getEntrySlug() {
+    try {
+      const saved = sessionStorage.getItem('pc_entry_slug');
+      if (saved) return saved;
+      const fromParam = new URLSearchParams(location.search).get('from');
+      let slug = fromParam || '';
+      if (!slug && document.referrer) {
+        try {
+          const ref = new URL(document.referrer);
+          if (ref.origin === location.origin) slug = ref.pathname.replace(/^\/+|\/+$/g, '') || 'home';
+        } catch (_) {}
+      }
+      slug = (slug || 'home').toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 80);
+      sessionStorage.setItem('pc_entry_slug', slug);
+      return slug;
+    } catch (_) {
+      return 'home';
+    }
+  }
   async function markTrialComplete(roundId = '') {
     if (!isManagedCloudAI()) return null;
     try {
       const res = await fetch('/api/trial/complete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passToken: getPassToken(), roundId }),
+        body: JSON.stringify({ passToken: getPassToken(), roundId, entrySlug: getEntrySlug() }),
       });
       if (res.ok) {
         const j = await res.json().catch(() => ({}));
@@ -840,7 +859,7 @@ const LiveAI = (() => {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier, roomCode: RoomSync.getRoomCode() }),
+        body: JSON.stringify({ tier, roomCode: RoomSync.getRoomCode(), entrySlug: getEntrySlug() }),
       });
       const j = await res.json();
       if (res.ok && j.url) {

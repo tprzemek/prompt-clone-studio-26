@@ -123,6 +123,31 @@ async function verifyStripeSignature(rawBody, sigHeader, secret) {
   return safeEqual(expected, sig);
 }
 
+const FUNNEL_EVENTS = new Set(['landing', 'step1', 'step2', 'checkout_click', 'paid']);
+
+function sanitizeSlug(raw) {
+  const s = String(raw || '').trim().toLowerCase().replace(/^\/+/, '').replace(/\/+$/, '').replace(/[^a-z0-9_-]/g, '-').slice(0, 80);
+  return s || 'direct';
+}
+
+async function recordFunnelEvent(env, rawSlug, event, revenueCents = 0) {
+  if (!env.STORE || !FUNNEL_EVENTS.has(event)) return;
+  try {
+    const slug = sanitizeSlug(rawSlug);
+    const raw = await env.STORE.get('funnel:stats');
+    const stats = raw ? JSON.parse(raw) : {};
+    if (!stats[slug]) {
+      stats[slug] = { landing: 0, step1: 0, step2: 0, checkout_click: 0, paid: 0, revenueCents: 0 };
+    }
+    stats[slug][event] = (stats[slug][event] || 0) + 1;
+    if (event === 'paid' && Number(revenueCents) > 0) {
+      stats[slug].revenueCents = (stats[slug].revenueCents || 0) + Number(revenueCents);
+    }
+    stats[slug].updatedAt = Date.now();
+    await env.STORE.put('funnel:stats', JSON.stringify(stats));
+  } catch (_) {}
+}
+
 async function mintPaidPassForSession(env, session) {
   if (!session || !session.id) return null;
   if (env.STORE) {
@@ -138,6 +163,8 @@ async function mintPaidPassForSession(env, session) {
   const paymentIntent = typeof session.payment_intent === 'string'
     ? session.payment_intent
     : (session.payment_intent?.id || '');
+  const entrySlug = sanitizeSlug(session?.metadata?.entry_slug || 'direct');
+  const amountTotal = typeof session.amount_total === 'number' ? session.amount_total : tier.amountCents;
   const record = {
     tier: tierKey,
     creditsRemaining: tier.credits,
@@ -146,6 +173,8 @@ async function mintPaidPassForSession(env, session) {
     email: String(session?.customer_details?.email || '').toLowerCase(),
     sessionId: session.id,
     paymentIntent,
+    entrySlug,
+    amountTotal,
     revoked: false,
     createdAt: Date.now(),
   };
@@ -155,6 +184,7 @@ async function mintPaidPassForSession(env, session) {
     if (paymentIntent) {
       await env.STORE.put(`pi:${paymentIntent}`, passToken, { expirationTtl: tier.ttlSeconds });
     }
+    await recordFunnelEvent(env, entrySlug, 'paid', amountTotal);
   }
   return { passToken, pass: record };
 }
@@ -912,6 +942,8 @@ export default {
       const tierKey = PASS_TIERS[body.tier] ? body.tier : 'night';
       const tier = PASS_TIERS[tierKey];
       const base = (env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
+      const entrySlug = sanitizeSlug(body.entrySlug || 'direct');
+      await recordFunnelEvent(env, entrySlug, 'checkout_click');
 
       const form = new URLSearchParams({
         mode: 'payment',
@@ -924,8 +956,10 @@ export default {
         cancel_url: `${base}/?checkout=cancelled`,
         'metadata[tier]': tierKey,
         'metadata[roomCode]': String(body.roomCode || ''),
+        'metadata[entry_slug]': entrySlug,
         'payment_intent_data[description]': tier.name,
         'payment_intent_data[metadata][tier]': tierKey,
+        'payment_intent_data[metadata][entry_slug]': entrySlug,
         allow_promotion_codes: 'true',
         billing_address_collection: 'auto',
         submit_type: 'pay',
@@ -942,6 +976,41 @@ export default {
       const j = await res.json();
       if (!res.ok) return json({ error: j?.error?.message || 'Stripe error' }, 502);
       return json({ ok: true, url: j.url, sessionId: j.id });
+    }
+
+    // 6b. Zero-Cookie First-Party SEO-to-Stripe Funnel Attribution (plugs into promo-engine)
+    if (pathname === '/api/funnel/event' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const ev = String(body.event || '').trim();
+      if (!['landing', 'step1', 'step2', 'checkout_click'].includes(ev)) {
+        return json({ error: 'Invalid event' }, 400);
+      }
+      await recordFunnelEvent(env, body.slug || 'direct', ev);
+      return json({ ok: true });
+    }
+
+    if (pathname === '/api/analytics/funnel' && request.method === 'GET') {
+      const vip = url.searchParams.get('vip') || '';
+      if (!env.VIP_HOST_CODE || !safeEqual(vip, env.VIP_HOST_CODE)) {
+        return json({ error: 'Unauthorized' }, 401);
+      }
+      const raw = env.STORE ? await env.STORE.get('funnel:stats') : null;
+      const stats = raw ? JSON.parse(raw) : {};
+      const rows = Object.entries(stats).map(([slug, s]) => {
+        const landings = s.landing || 0;
+        const paid = s.paid || 0;
+        return {
+          slug,
+          landings,
+          step1: s.step1 || 0,
+          step2: s.step2 || 0,
+          checkoutClicks: s.checkout_click || 0,
+          paid,
+          revenueUsd: Number(((s.revenueCents || 0) / 100).toFixed(2)),
+          visitToPaidPct: landings > 0 ? Number(((paid / landings) * 100).toFixed(2)) : 0,
+        };
+      }).sort((a, b) => (b.revenueUsd - a.revenueUsd) || (b.landings - a.landings));
+      return json({ ok: true, pages: rows });
     }
 
     // 7. Stripe Webhook -> Mint Party Pass Token in KV
@@ -984,6 +1053,7 @@ export default {
     // 8b. Mark the 1 free trial round complete for this IP (so Round 2 immediately prompts for a Pass)
     if (pathname === '/api/trial/complete' && request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
+      if (body.entrySlug) await recordFunnelEvent(env, body.entrySlug, 'step1');
       if (await isValidVipToken(env, body.passToken)) return json({ ok: true, tier: 'vip' });
       if (body.passToken && env.STORE) {
         const rawPass = await env.STORE.get(`pass:${body.passToken}`);
@@ -1421,6 +1491,15 @@ export default {
       const contentSignal = 'search=yes, ai-input=yes, ai-train=yes';
       const linkHeader = '</sitemap.xml>; rel="sitemap"; type="application/xml", </llms.txt>; rel="describedby"; type="text/markdown"';
 
+      // IndexNow ownership verification file (e.g., /<INDEXNOW_KEY>.txt)
+      const indexNowKey = String(env.INDEXNOW_KEY || '').trim();
+      if (indexNowKey && cleanPath === `/${indexNowKey}.txt`) {
+        return new Response(request.method === 'HEAD' ? null : indexNowKey, {
+          status: 200,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' },
+        });
+      }
+
       if (cleanPath === '/robots.txt') {
         const robots = [
           'User-agent: *',
@@ -1442,14 +1521,16 @@ export default {
       }
 
       if (cleanPath === '/sitemap.xml') {
-        const today = new Date().toISOString().slice(0, 10);
+        // Honest per-page lastmod dates so Google/Bing observe steady organic growth
         const pages = [
-          { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'weekly' },
-          { loc: `${baseUrl}/christmas-party-game`, priority: '0.9', changefreq: 'weekly' },
-          { loc: `${baseUrl}/office-holiday-party-game`, priority: '0.9', changefreq: 'weekly' },
-          { loc: `${baseUrl}/jackbox-alternative`, priority: '0.9', changefreq: 'weekly' },
+          { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'weekly', lastmod: '2026-12-31' },
+          { loc: `${baseUrl}/jackbox-alternative`, priority: '0.9', changefreq: 'weekly', lastmod: '2026-12-30' },
+          { loc: `${baseUrl}/prompt-engineering-game-for-teams`, priority: '0.9', changefreq: 'weekly', lastmod: '2026-12-31' },
+          { loc: `${baseUrl}/super-bowl-party-game`, priority: '0.9', changefreq: 'weekly', lastmod: '2026-12-31' },
+          { loc: `${baseUrl}/office-holiday-party-game`, priority: '0.85', changefreq: 'weekly', lastmod: '2026-12-30' },
+          { loc: `${baseUrl}/christmas-party-game`, priority: '0.85', changefreq: 'weekly', lastmod: '2026-12-30' },
         ];
-        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `  <url><loc>${p.loc}</loc><lastmod>${today}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`).join('\n')}\n</urlset>\n`;
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `  <url><loc>${p.loc}</loc><lastmod>${p.lastmod}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`).join('\n')}\n</urlset>\n`;
         return new Response(request.method === 'HEAD' ? null : xml, {
           status: 200,
           headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
@@ -1479,6 +1560,8 @@ export default {
         '## Key Pages',
         `- Play / Home: ${baseUrl}/`,
         `- Browser Jackbox Alternative: ${baseUrl}/jackbox-alternative`,
+        `- Prompt Engineering & AI Workshop Game for Teams: ${baseUrl}/prompt-engineering-game-for-teams`,
+        `- Super Bowl Watch Party Game on Phones: ${baseUrl}/super-bowl-party-game`,
         `- Office Party & Team Mixer Guide: ${baseUrl}/office-holiday-party-game`,
         `- Christmas & Holiday Party Game Guide: ${baseUrl}/christmas-party-game`,
         '',
@@ -1609,6 +1692,51 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
         ['Does it work on both iPhone and Android?', 'Yes! PromptClone runs smoothly in mobile Safari, Chrome, Edge, and Firefox on any modern phone.'],
       ],
     },
+    '/prompt-engineering-game-for-teams': {
+      slug: '/prompt-engineering-game-for-teams',
+      evergreen: true,
+      badge: '🤖 AI WORKSHOP & PROMPT ENGINEERING GAME · UP TO 40 PLAYERS',
+      title: 'Prompt Engineering Game for Teams & AI Workshops - PromptClone',
+      description: 'Teach prompt clarity in 5 minutes without boring slides. Up to 40 teammates scan a QR code, reverse-prompt a target image live, and get instant 5-axis AI scoring.',
+      h1: 'The Live Prompt Engineering Game That Gets Whole Teams Talking About AI',
+      lead: 'Running an AI workshop, company all-hands, or team offsite? Instead of lecturing slides on "how to write better prompts," let 5 to 40 coworkers scan a QR code and compete head-to-head to reverse-prompt the same visual target in 60 seconds.',
+      ctaHref: '/?from=prompt-engineering-game-for-teams',
+      ctaLabel: '🚀 Run 1 Free Team Trial Round →',
+      bullets: [
+        ['🧠 Teaches Specificity Instantly', 'Players immediately feel why subject, lighting, style, props, and composition matter when our 5-axis Vision AI scores every teammate\'s recreation side-by-side.'],
+        ['⚡ Zero IT Friction (In-Room or Zoom)', 'Runs 100% in Safari, Chrome, or Edge. Share the QR on a conference screen or drop the room link in Zoom/Teams/Slack—zero installs, zero employee logins.'],
+        ['🏢 Built for Workshops & Offsites ($149 Pass)', 'Our one-time Corporate Event Pass covers up to 40 live players and 800 AI images with built-in workplace safety filtering and an instant Stripe expense receipt.'],
+      ],
+      faqs: [
+        ['What are some fun AI-based team building activities for an AI workshop?', 'Reverse-prompting games like PromptClone are one of the highest-engagement AI workshop icebreakers because non-technical and technical staff compete on equal footing: everyone sees one picture, writes a 1-sentence prompt in 60 seconds, and immediately sees how precise wording changes AI output.'],
+        ['How many employees can play a round together?', 'PromptClone supports 2 to 20+ players on standard passes and up to 40 simultaneous players on the $149 Corporate Event Pass—ideal for team offsites, department meetings, and client workshops.'],
+        ['Can we upload our own product screenshot, mascot, or company photo?', 'Yes! In addition to 56 built-in studio artworks, hosts can upload any custom image from their laptop or phone as the round target.'],
+        ['Does our IT department need to approve software or accounts?', 'No. PromptClone runs completely in standard web browsers with zero downloads and zero guest account creation, and automatically filters prompts to stay HR- and workplace-safe.'],
+      ],
+    },
+    '/super-bowl-party-game': {
+      slug: '/super-bowl-party-game',
+      evergreen: true,
+      badge: '🏈 BIG GAME WATCH PARTY · PLAY ON PHONES',
+      title: 'Super Bowl Watch Party Game on Phones (No App) - PromptClone',
+      description: 'Need a hilarious Super Bowl party game for commercials and halftime? Guests scan a QR code on their phones (no download) and battle in 60-second AI art rounds!',
+      h1: 'The Halftime & Commercial-Break Party Game Everyone Plays on Their Phones',
+      lead: 'Super Bowl squares only get exciting once a quarter—what about the rest of the watch party? PromptClone keeps 2 to 20+ friends and family laughing through pre-game, commercial breaks, and halftime with 60-second AI reverse-prompt battles right from the couch.',
+      heroImg: '/assets/hero-superbowl.jpg?v=sb1',
+      heroAlt: 'Friends laughing on phones during a Big Game watch party with stadium-themed AI art cards',
+      ctaHref: '/?theme=superbowl&from=super-bowl-party-game',
+      ctaLabel: '🏈 Launch Big Game Theme Free →',
+      bullets: [
+        ['⏱️ Perfect for Halftime & Commercial Breaks', 'Each round takes just 2 minutes from start to reveal—easy to jump in between quarters without missing kickoff or dragging out a 90-minute board game.'],
+        ['📱 Zero App Download for Guests', 'Nobody wants to download an app mid-party. Guests point their camera at the QR code, type their name, and play live in 4 seconds on iPhone or Android.'],
+        ['🏆 Built-In Big Game Theme + Custom Photos', 'Launch with our dedicated Big Game Watch Party theme and 56 studio artworks—or upload a hilarious photo of your watch party host as a bonus round!'],
+      ],
+      faqs: [
+        ['What is a fun Super Bowl party game everyone can play on their phones?', 'PromptClone turns every guest\'s phone into a live AI art controller with zero app install. Everyone sees the same picture for 60 seconds, writes a quick description to recreate it, and laughs at the side-by-side AI reveal during commercials or halftime.'],
+        ['Do we have to take over the main TV during the game?', 'Not at all! You can host and view reveals completely on phones and tablets—so the Big Game never has to leave the living room TV.'],
+        ['How many people can join at a watch party?', 'Up to 20+ guests on a single one-time $12.99 48-Hour Party Pass (after 1 free trial round), and all guests play free.'],
+      ],
+    },
   };
 
   const cfg = PAGES[cleanPath];
@@ -1620,7 +1748,7 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
       '',
       `> ${cfg.lead}`,
       '',
-      `- Play Free Trial: ${baseUrl}/`,
+      `- Play Free Trial: ${baseUrl}${cfg.ctaHref || '/'}`,
       `- Party Passes (from $12.99, one-time): ${baseUrl}/?open_pass=1`,
       `- Canonical URL: ${pageUrl}`,
       '',
@@ -1646,10 +1774,12 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
   const themeMid = isEv ? '#242F6E' : '#155237';
   const themeAccent = isEv ? '#7C3AED' : '#C8102E';
   const brandMark = isEv ? '✨ PromptClone' : '🎄 PromptClone';
-  const heroImgSrc = isEv ? '/assets/hero-party.jpg?v=p1' : '/assets/hero-xmas.jpg?v=xmas3';
-  const heroImgAlt = isEv
+  const heroImgSrc = cfg.heroImg || (isEv ? '/assets/hero-party.jpg?v=p1' : '/assets/hero-xmas.jpg?v=xmas3');
+  const heroImgAlt = cfg.heroAlt || (isEv
     ? 'Friends playing PromptClone party game on their phones under festive string lights'
-    : 'Santa Claus riding his reindeer sleigh over a glowing Christmas tree and wrapped presents';
+    : 'Santa Claus riding his reindeer sleigh over a glowing Christmas tree and wrapped presents');
+  const ctaHref = cfg.ctaHref || `/?from=${cfg.slug.replace(/^\/+/, '')}`;
+  const ctaLabel = cfg.ctaLabel || '🚀 Play 1 Free Trial Round →';
   const artCards = isEv
     ? [
         ['/assets/nye-1.jpg', 'Disco Ball Astronaut DJ artwork', '🪩 Disco Ball Astronaut DJ'],
@@ -1697,6 +1827,7 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    (function(){try{var s=(location.pathname||'/').replace(/^\\/+|\\/+$/g,'')||'home';if(!sessionStorage.getItem('pc_entry_slug'))sessionStorage.setItem('pc_entry_slug',s);if(!sessionStorage.getItem('pc_ev_landing')){sessionStorage.setItem('pc_ev_landing','1');var b=JSON.stringify({slug:sessionStorage.getItem('pc_entry_slug')||s,event:'landing'});if(navigator.sendBeacon)navigator.sendBeacon('/api/funnel/event',new Blob([b],{type:'application/json'}));}}catch(_){}})();
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1755,7 +1886,7 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
 <body>
   <nav class="topbar">
     <a href="/">${brandMark}</a>
-    <a href="/" style="background:${themeAccent};color:#fff;padding:7px 14px;border-radius:10px;font-size:0.86rem;">🚀 Play Free Trial →</a>
+    <a href="${ctaHref}" style="background:${themeAccent};color:#fff;padding:7px 14px;border-radius:10px;font-size:0.86rem;">🚀 Play Free Trial →</a>
   </nav>
   <main class="wrap">
     <section class="hero">
@@ -1764,8 +1895,8 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
         <h1>${escapeHtml(cfg.h1)}</h1>
         <p class="lead">${escapeHtml(cfg.lead)}</p>
         <div class="ctas">
-          <a class="btn btn-red" href="/">🚀 Play 1 Free Trial Round →</a>
-          <a class="btn btn-ghost" href="/?open_pass=1">🎟️ View Party Passes ($12.99+)</a>
+          <a class="btn btn-red" href="${ctaHref}">${escapeHtml(ctaLabel)}</a>
+          <a class="btn btn-ghost" href="/?open_pass=1&from=${encodeURIComponent(cfg.slug.replace(/^\/+/, ''))}">🎟️ View Party Passes ($12.99+)</a>
         </div>
       </div>
       <div>
@@ -1813,7 +1944,7 @@ function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
     </section>
 
     <footer>
-      <span>${brandMark} · <a href="/" style="color:${themeDark};font-weight:700;text-decoration:none;">Start Playing Free →</a></span>
+      <span>${brandMark} · <a href="${ctaHref}" style="color:${themeDark};font-weight:700;text-decoration:none;">Start Playing Free →</a></span>
       <span>More guides: ${otherLinks}</span>
     </footer>
   </main>

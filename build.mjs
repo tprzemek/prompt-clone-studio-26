@@ -157,6 +157,7 @@ const html = `<!DOCTYPE html>
   <script type="application/ld+json">${ldJson}</script>
   <script>
     (function(){try{var q=new URLSearchParams(location.search).get('theme'),ov=q||localStorage.getItem('pc26_theme_override_v1')||'';var ok={nye:1,christmas:1,superbowl:1,valentines:1,stpatricks:1,cincodemayo:1,spring:1,july4:1,summer:1,halloween:1,thanksgiving:1,party:1};var id=ok[ov]?ov:(function(){var n=new Date(),y=n.getFullYear(),m=n.getMonth()+1,d=n.getDate();if((m===12&&d>=26)||(m===1&&d<=5))return'nye';if(m===12&&d<=25)return'christmas';if(m===2){var s=1+((7-new Date(y,1,1).getDay())%7)+7;if(d>=s-2&&d<=s)return'superbowl';if(d<=16)return'valentines';return'party';}if(m===3&&d>=10&&d<=20)return'stpatricks';if(m===5&&d>=1&&d<=6)return'cincodemayo';if((m===3&&d>=21)||m===4||m===5)return'spring';if(m===7&&d>=1&&d<=6)return'july4';if(m>=6&&m<=8)return'summer';if(m===10||(m===11&&d<=2))return'halloween';if(m===11&&d>=3)return'thanksgiving';return'party';})();document.documentElement.dataset.theme=id;}catch(_){}})();
+    (function(){try{var sp=new URLSearchParams(location.search),slug=sp.get('from')||(location.pathname||'/').replace(/^\\/+|\\/+$/g,'')||'home';if(!sessionStorage.getItem('pc_entry_slug'))sessionStorage.setItem('pc_entry_slug',slug);if(!sessionStorage.getItem('pc_ev_landing')){sessionStorage.setItem('pc_ev_landing','1');var b=JSON.stringify({slug:sessionStorage.getItem('pc_entry_slug')||slug,event:'landing'});if(navigator.sendBeacon&&location.protocol!=='file:')navigator.sendBeacon('/api/funnel/event',new Blob([b],{type:'application/json'}));}}catch(_){}})();
   </script>
   <style>
 ${css}
@@ -190,6 +191,8 @@ ${css}
         <h2>Party Guides</h2>
         <ul>
           <li><a href="/jackbox-alternative">Best Browser Jackbox Alternative on Phones</a></li>
+          <li><a href="/prompt-engineering-game-for-teams">Prompt Engineering &amp; AI Workshop Game for Teams</a></li>
+          <li><a href="/super-bowl-party-game">Super Bowl Watch Party Game on Phones</a></li>
           <li><a href="/office-holiday-party-game">Office Party &amp; Team Mixer Game (In-Person &amp; Zoom)</a></li>
           <li><a href="/christmas-party-game">Holiday &amp; Family Party Game (No Download)</a></li>
         </ul>

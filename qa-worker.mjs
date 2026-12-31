@@ -280,17 +280,43 @@ async function main() {
     'GET /christmas-party-game with Accept: text/markdown returns Markdown guide');
 
   const sitemapXml = await (await worker.fetch(req('/sitemap.xml'), env)).text();
-  assert(sitemapXml.includes('/christmas-party-game') && sitemapXml.includes('/jackbox-alternative'), '/sitemap.xml lists all SEO landing pages');
+  assert(
+    sitemapXml.includes('<loc>https://promptclone.party/prompt-engineering-game-for-teams</loc><lastmod>2026-12-31</lastmod>')
+    && sitemapXml.includes('<loc>https://promptclone.party/super-bowl-party-game</loc><lastmod>2026-12-31</lastmod>')
+    && sitemapXml.includes('<loc>https://promptclone.party/jackbox-alternative</loc><lastmod>2026-12-30</lastmod>'),
+    '/sitemap.xml lists all SEO landing pages with honest staggered lastmod dates'
+  );
 
   const llmsTxt = await (await worker.fetch(req('/llms.txt'), env)).text();
-  assert(llmsTxt.includes('PromptClone') && llmsTxt.includes('$12.99') && !/api key/i.test(llmsTxt), '/llms.txt serves clean AI-discovery brief (zero API key mentions)');
+  assert(
+    llmsTxt.includes('PromptClone') && llmsTxt.includes('$12.99') && llmsTxt.includes('/prompt-engineering-game-for-teams') && llmsTxt.includes('/super-bowl-party-game') && !/api key/i.test(llmsTxt),
+    '/llms.txt serves clean AI-discovery brief including Wave 1 pages (zero API key mentions)'
+  );
 
-  for (const slug of ['/christmas-party-game', '/office-holiday-party-game', '/jackbox-alternative']) {
+  for (const slug of ['/christmas-party-game', '/office-holiday-party-game', '/jackbox-alternative', '/prompt-engineering-game-for-teams', '/super-bowl-party-game']) {
     const r = await worker.fetch(req(slug), env);
     const html = await r.text();
-    assert(r.status === 200 && html.includes('application/ld+json') && html.includes(`https://promptclone.party${slug}`) && !/api key/i.test(html),
-      `SEO landing page ${slug} returns 200 with canonical + JSON-LD`);
+    for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
+    assert(r.status === 200 && html.includes('application/ld+json') && html.includes(`https://promptclone.party${slug}`) && html.includes('pc_entry_slug') && !/api key/i.test(html),
+      `SEO landing page ${slug} returns 200 with canonical + JSON-LD + valid inline JS`);
   }
+
+  // 9b. IndexNow ownership verification key file
+  const idxEnv = { ...env, INDEXNOW_KEY: 'pc7a4d9f1e8b3c602e5a9d4b8c1f7e23' };
+  const idxRes = await worker.fetch(req('/pc7a4d9f1e8b3c602e5a9d4b8c1f7e23.txt'), idxEnv);
+  assert(idxRes.status === 200 && (await idxRes.text()).trim() === 'pc7a4d9f1e8b3c602e5a9d4b8c1f7e23',
+    'IndexNow ownership verification key file returns 200 with exact key');
+
+  // 9c. Zero-Cookie Funnel Attribution (/api/funnel/event + /api/analytics/funnel)
+  const badFun = await worker.fetch(req('/api/funnel/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: 'super-bowl-party-game', event: 'paid' }) }), env);
+  assert(badFun.status === 400, 'Client cannot forge paid events on /api/funnel/event');
+  const okFun = await worker.fetch(req('/api/funnel/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: 'prompt-engineering-game-for-teams', event: 'landing' }) }), env);
+  assert(okFun.status === 200, 'POST /api/funnel/event records landing event');
+  const unauthFun = await worker.fetch(req('/api/analytics/funnel?vip=wrong'), env);
+  assert(unauthFun.status === 401, 'GET /api/analytics/funnel protected by VIP_HOST_CODE (401)');
+  const funStats = await (await worker.fetch(req('/api/analytics/funnel?vip=HolidayVIP2026'), env)).json();
+  assert(funStats.ok === true && funStats.pages.some(p => p.slug === 'prompt-engineering-game-for-teams' && p.landings === 1),
+    'GET /api/analytics/funnel returns per-page landings & revenue stats cleanly');
 
   const getApiRes = await worker.fetch(req('/api/checkout'), env);
   assert(getApiRes.status === 404 && (getApiRes.headers.get('x-robots-tag') || '').includes('noindex'),

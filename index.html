@@ -36,6 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"PromptClone","alternateName":"PromptClone AI Party Game","url":"https://promptclone.party/","image":"https://promptclone.party/assets/og-card-main.jpg?v=pc3","applicationCategory":"GameApplication","genre":["Party Game","AI Art Game","Browser Party Game","Group Game"],"operatingSystem":"Any (iOS, Android, macOS, Windows via Web Browser)","browserRequirements":"Requires Safari, Chrome, Edge, or Firefox. Zero app download.","inLanguage":"en","isAccessibleForFree":true,"description":"PromptClone is a zero-download browser AI party game for 2 to 40 players. Guests scan a QR code on their phones, study a studio artwork from 56 curated scenes across 12 seasonal themes (or upload any photo), race to describe it in their own words, and watch AI recreate every picture side-by-side.","audience":{"@type":"PeopleAudience","audienceType":"House parties, New Year's Eve, game nights, birthdays, office mixers, families, holidays"},"offers":[{"@type":"Offer","name":"Free Trial Round","price":"0","priceCurrency":"USD","description":"1 full free trial round included before buying so you can test PromptClone live with your group.","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"48-Hour Party Pass","price":"12.99","priceCurrency":"USD","description":"One-time pass with 80 live AI images for 1-2 parties (up to 20 guests, active 48 hours). No subscription.","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"Season Party Pass","price":"29.99","priceCurrency":"USD","description":"One-time pass with 250 live AI images across all 12 seasonal themes & 56 artworks (active 90 days). No subscription.","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"Corporate Event Pass","price":"149","priceCurrency":"USD","description":"One-time pass with 800 live AI images for office parties, team offsites & client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.","availability":"https://schema.org/InStock"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do guests need to download an app or sign up to play PromptClone?","acceptedAnswer":{"@type":"Answer","text":"No. Guests simply scan the host QR code with their normal phone camera, enter their name, and start playing in Safari or Chrome in under 5 seconds."}},{"@type":"Question","name":"Do I need a TV or laptop to host PromptClone?","acceptedAnswer":{"@type":"Answer","text":"No. Your phone is all you need to host and play. Connecting a TV or laptop is completely optional for big-screen viewing."}},{"@type":"Question","name":"How many people can play at a party or office event?","acceptedAnswer":{"@type":"Answer","text":"PromptClone works for 2 to 20+ players at house parties, birthdays, and family gatherings, and up to 40 guests with the Corporate Event Pass. Built-in kid-safe filtering keeps rounds family- and office-friendly."}},{"@type":"Question","name":"How is PromptClone similar to Jackbox?","acceptedAnswer":{"@type":"Answer","text":"Like Jackbox, everyone uses their own smartphone as a controller via a quick QR scan. Unlike Jackbox, PromptClone runs 100% in any web browser with zero console or Steam download, lets hosts run a party from just a phone, and uses live AI image generation and judging every round."}},{"@type":"Question","name":"How much does PromptClone cost?","acceptedAnswer":{"@type":"Answer","text":"Every host gets 1 free trial round to try the game first. One-time Party Passes start at $12.99 (80 live AI images / 48 hours), $29.99 Season Party Pass (250 images / 90 days), or $149 Corporate Event Pass (800 images / 14 days for up to 40 guests). Only the host needs a pass; all guests play free. All purchases are one-time with no subscription and all sales are final."}}]}]}</script>
   <script>
     (function(){try{var q=new URLSearchParams(location.search).get('theme'),ov=q||localStorage.getItem('pc26_theme_override_v1')||'';var ok={nye:1,christmas:1,superbowl:1,valentines:1,stpatricks:1,cincodemayo:1,spring:1,july4:1,summer:1,halloween:1,thanksgiving:1,party:1};var id=ok[ov]?ov:(function(){var n=new Date(),y=n.getFullYear(),m=n.getMonth()+1,d=n.getDate();if((m===12&&d>=26)||(m===1&&d<=5))return'nye';if(m===12&&d<=25)return'christmas';if(m===2){var s=1+((7-new Date(y,1,1).getDay())%7)+7;if(d>=s-2&&d<=s)return'superbowl';if(d<=16)return'valentines';return'party';}if(m===3&&d>=10&&d<=20)return'stpatricks';if(m===5&&d>=1&&d<=6)return'cincodemayo';if((m===3&&d>=21)||m===4||m===5)return'spring';if(m===7&&d>=1&&d<=6)return'july4';if(m>=6&&m<=8)return'summer';if(m===10||(m===11&&d<=2))return'halloween';if(m===11&&d>=3)return'thanksgiving';return'party';})();document.documentElement.dataset.theme=id;}catch(_){}})();
+    (function(){try{var sp=new URLSearchParams(location.search),slug=sp.get('from')||(location.pathname||'/').replace(/^\/+|\/+$/g,'')||'home';if(!sessionStorage.getItem('pc_entry_slug'))sessionStorage.setItem('pc_entry_slug',slug);if(!sessionStorage.getItem('pc_ev_landing')){sessionStorage.setItem('pc_ev_landing','1');var b=JSON.stringify({slug:sessionStorage.getItem('pc_entry_slug')||slug,event:'landing'});if(navigator.sendBeacon&&location.protocol!=='file:')navigator.sendBeacon('/api/funnel/event',new Blob([b],{type:'application/json'}));}}catch(_){}})();
   </script>
   <style>
 /* PromptClone — Christmas Holiday Party Design System (evergreen · holly red · gold · snow) */
@@ -1753,6 +1754,8 @@ h1, h2 { color: var(--ink); }
         <h2>Party Guides</h2>
         <ul>
           <li><a href="/jackbox-alternative">Best Browser Jackbox Alternative on Phones</a></li>
+          <li><a href="/prompt-engineering-game-for-teams">Prompt Engineering &amp; AI Workshop Game for Teams</a></li>
+          <li><a href="/super-bowl-party-game">Super Bowl Watch Party Game on Phones</a></li>
           <li><a href="/office-holiday-party-game">Office Party &amp; Team Mixer Game (In-Person &amp; Zoom)</a></li>
           <li><a href="/christmas-party-game">Holiday &amp; Family Party Game (No Download)</a></li>
         </ul>
@@ -5717,13 +5720,32 @@ const LiveAI = (() => {
     } catch (_) {}
     return cachedPassStatus;
   }
+  function getEntrySlug() {
+    try {
+      const saved = sessionStorage.getItem('pc_entry_slug');
+      if (saved) return saved;
+      const fromParam = new URLSearchParams(location.search).get('from');
+      let slug = fromParam || '';
+      if (!slug && document.referrer) {
+        try {
+          const ref = new URL(document.referrer);
+          if (ref.origin === location.origin) slug = ref.pathname.replace(/^\/+|\/+$/g, '') || 'home';
+        } catch (_) {}
+      }
+      slug = (slug || 'home').toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 80);
+      sessionStorage.setItem('pc_entry_slug', slug);
+      return slug;
+    } catch (_) {
+      return 'home';
+    }
+  }
   async function markTrialComplete(roundId = '') {
     if (!isManagedCloudAI()) return null;
     try {
       const res = await fetch('/api/trial/complete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passToken: getPassToken(), roundId }),
+        body: JSON.stringify({ passToken: getPassToken(), roundId, entrySlug: getEntrySlug() }),
       });
       if (res.ok) {
         const j = await res.json().catch(() => ({}));
@@ -5773,7 +5795,7 @@ const LiveAI = (() => {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier, roomCode: RoomSync.getRoomCode() }),
+        body: JSON.stringify({ tier, roomCode: RoomSync.getRoomCode(), entrySlug: getEntrySlug() }),
       });
       const j = await res.json();
       if (res.ok && j.url) {

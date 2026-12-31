@@ -25,7 +25,12 @@ run_worker_first = [
   "/office-holiday-party-game",
   "/office-holiday-party-game/",
   "/jackbox-alternative",
-  "/jackbox-alternative/"
+  "/jackbox-alternative/",
+  "/prompt-engineering-game-for-teams",
+  "/prompt-engineering-game-for-teams/",
+  "/super-bowl-party-game",
+  "/super-bowl-party-game/",
+  "/pc7a4d9f1e8b3c602e5a9d4b8c1f7e23.txt"
 ]
 
 # Durable Object for low-latency, zero-drop room WebSockets
@@ -52,3 +57,4 @@ id = "9cf51f82998e4ee2a530838e32f445ac"
 PUBLIC_URL = "https://promptclone.party"
 FREE_DAILY_LIMIT = "4"
 FREE_GLOBAL_DAILY_LIMIT = "500"
+INDEXNOW_KEY = "pc7a4d9f1e8b3c602e5a9d4b8c1f7e23"
