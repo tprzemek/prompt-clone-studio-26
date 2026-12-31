@@ -1537,3 +1537,139 @@ h1, h2 { color: var(--ink); }
     linear-gradient(135deg, #111636 0%, #1A2252 55%, #253070 100%) !important;
 }
 
+/* 🏈 Big Game / Watch Party (2nd Sunday of Feb Weekend): Turf Emerald · Stadium Charcoal · Trophy Gold */
+:root[data-theme="superbowl"] {
+  --bg: #F3F7F4;
+  --surface-alt: #E6F0E8;
+  --ink: #0F2117;
+  --ink-muted: #466153;
+  --border: #C9DFD0;
+  --border-strong: #9AC4A8;
+  --pumpkin: #D97706;
+  --pumpkin-dark: #B45309;
+  --sage: #15803D;
+  --sage-soft: #DCFCE7;
+  --gold: #F59E0B;
+  --gold-soft: #FEF3C7;
+  --pine-900: #0B1F14;
+  --pine-800: #113622;
+  --pine-700: #1A4E31;
+}
+:root[data-theme="superbowl"] body {
+  background:
+    radial-gradient(1100px 560px at 8% -10%, rgba(245, 158, 11, 0.16), transparent 60%),
+    radial-gradient(900px 540px at 96% -8%, rgba(21, 128, 61, 0.18), transparent 60%),
+    var(--bg);
+}
+:root[data-theme="superbowl"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #FDE047 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FFFFFF 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #4ADE80 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #F97316 0 4px, transparent 5px);
+}
+:root[data-theme="superbowl"] .btn-primary {
+  background: linear-gradient(180deg, #F59E0B 0%, #D97706 55%, #B45309 100%);
+  border-color: #92400E;
+}
+:root[data-theme="superbowl"] .tag-new { background: linear-gradient(180deg, #F59E0B, #D97706); }
+:root[data-theme="superbowl"] .hero-scene-pill.red { background: rgba(217, 119, 6, 0.94); }
+:root[data-theme="superbowl"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(245, 158, 11, 0.42), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(34, 197, 94, 0.34), transparent 60%),
+    linear-gradient(135deg, #0B1F14 0%, #113622 55%, #1A4E31 100%) !important;
+  border-color: rgba(245, 158, 11, 0.65) !important;
+}
+
+/* 🌮 Cinco de Mayo Fiesta (May 1 – May 6): Fiesta Cobalt · Papel Picado Magenta · Marigold · Lime */
+:root[data-theme="cincodemayo"] {
+  --bg: #FFF9F2;
+  --surface-alt: #FDF0E3;
+  --ink: #1B1836;
+  --ink-muted: #5A537A;
+  --border: #EED5C2;
+  --border-strong: #DFB395;
+  --pumpkin: #DB2777;
+  --pumpkin-dark: #BE185D;
+  --sage: #0D9488;
+  --sage-soft: #CCFBF1;
+  --gold: #F59E0B;
+  --gold-soft: #FEF3C7;
+  --pine-900: #141B52;
+  --pine-800: #1E2A78;
+  --pine-700: #29399C;
+}
+:root[data-theme="cincodemayo"] body {
+  background:
+    radial-gradient(1100px 560px at 8% -10%, rgba(245, 158, 11, 0.16), transparent 60%),
+    radial-gradient(900px 540px at 96% -8%, rgba(219, 39, 119, 0.14), transparent 60%),
+    var(--bg);
+}
+:root[data-theme="cincodemayo"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #EC4899 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FACC15 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #2DD4BF 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #FB923C 0 4px, transparent 5px);
+}
+:root[data-theme="cincodemayo"] .btn-primary {
+  background: linear-gradient(180deg, #EC4899 0%, #DB2777 55%, #BE185D 100%);
+  border-color: #9D174D;
+}
+:root[data-theme="cincodemayo"] .tag-new { background: linear-gradient(180deg, #EC4899, #DB2777); }
+:root[data-theme="cincodemayo"] .hero-scene-pill.red { background: rgba(219, 39, 119, 0.94); }
+:root[data-theme="cincodemayo"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(245, 158, 11, 0.44), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(236, 72, 153, 0.42), transparent 60%),
+    linear-gradient(135deg, #141B52 0%, #1E2A78 55%, #29399C 100%) !important;
+  border-color: rgba(250, 204, 21, 0.65) !important;
+}
+
+/* 🎆 4th of July / Independence Day (Jul 1 – Jul 6): Star-Spangled Navy · Firework Crimson · Sparkler Gold */
+:root[data-theme="july4"] {
+  --bg: #F4F6FC;
+  --surface-alt: #E9EEF9;
+  --ink: #0F1A3B;
+  --ink-muted: #4C587D;
+  --border: #D2DCF2;
+  --border-strong: #A6B8E0;
+  --pumpkin: #DC2626;
+  --pumpkin-dark: #B91C1C;
+  --sage: #1D4ED8;
+  --sage-soft: #DBEAFE;
+  --gold: #EAB308;
+  --gold-soft: #FEF9C3;
+  --pine-900: #0A1638;
+  --pine-800: #11245C;
+  --pine-700: #1B3680;
+}
+:root[data-theme="july4"] body {
+  background:
+    radial-gradient(1100px 560px at 8% -10%, rgba(220, 38, 38, 0.14), transparent 60%),
+    radial-gradient(900px 540px at 96% -8%, rgba(29, 78, 216, 0.16), transparent 60%),
+    var(--bg);
+}
+:root[data-theme="july4"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #EF4444 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FFFFFF 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #60A5FA 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #FDE047 0 4px, transparent 5px);
+}
+:root[data-theme="july4"] .btn-primary {
+  background: linear-gradient(180deg, #EF4444 0%, #DC2626 55%, #B91C1C 100%);
+  border-color: #991B1B;
+}
+:root[data-theme="july4"] .tag-new { background: linear-gradient(180deg, #EF4444, #DC2626); }
+:root[data-theme="july4"] .hero-scene-pill.red { background: rgba(220, 38, 38, 0.94); }
+:root[data-theme="july4"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(250, 204, 21, 0.36), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(239, 68, 68, 0.40), transparent 60%),
+    linear-gradient(135deg, #0A1638 0%, #11245C 55%, #1B3680 100%) !important;
+  border-color: rgba(250, 204, 21, 0.6) !important;
+}
+
+

@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-title" content="PromptClone" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"PromptClone","alternateName":"PromptClone Party Game","url":"https://promptclone.party/","image":"https://promptclone.party/assets/og-card.jpg?v=xmas3","applicationCategory":"GameApplication","genre":["Party Game","AI Art Game","Christmas Party Game","Trivia & Word Game"],"operatingSystem":"Any (iOS, Android, macOS, Windows via Web Browser)","browserRequirements":"Requires Safari, Chrome, Edge, or Firefox. Zero app download.","inLanguage":"en","isAccessibleForFree":true,"description":"PromptClone is a browser-based Christmas and holiday AI party game for 2 to 40 players. Guests scan a QR code on their phones with zero app download, study a studio holiday artwork, race to describe it in their own words, and watch AI recreate everyone's picture side-by-side.","audience":{"@type":"PeopleAudience","audienceType":"Families, Christmas parties, office holiday mixers, team events, friends"},"offers":[{"@type":"Offer","name":"Free Trial Round","price":"0","priceCurrency":"USD","description":"1 full free trial round included before buying so you can test PromptClone live with your group.","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"48-Hour Party Pass","price":"12.99","priceCurrency":"USD","description":"One-time pass with 80 live AI images for 1–2 holiday parties (up to 15 guests, active 48 hours). No subscription.","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"Holiday Season Pass","price":"29.99","priceCurrency":"USD","description":"One-time pass with 250 live AI images for Christmas, New Year's & family nights (active 90 days). No subscription.","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"Corporate Event Pass","price":"149","priceCurrency":"USD","description":"One-time pass with 800 live AI images for office holiday parties and client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.","availability":"https://schema.org/InStock"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do guests need to download an app or sign up to play PromptClone?","acceptedAnswer":{"@type":"Answer","text":"No. Guests simply scan the host QR code with their normal phone camera, enter their name, and start playing in Safari or Chrome in under 5 seconds."}},{"@type":"Question","name":"Do I need a TV or laptop to host PromptClone?","acceptedAnswer":{"@type":"Answer","text":"No. Your phone is all you need to host and play. Connecting a TV or laptop is completely optional for big-screen viewing."}},{"@type":"Question","name":"How many people can play at a Christmas or office holiday party?","acceptedAnswer":{"@type":"Answer","text":"PromptClone works for 2 to 20+ players at family and friend gatherings, and up to 40 guests with the Corporate Event Pass. Built-in kid-safe filtering keeps rounds family- and office-friendly."}},{"@type":"Question","name":"How is PromptClone similar to Jackbox?","acceptedAnswer":{"@type":"Answer","text":"Like Jackbox, everyone uses their own smartphone as a controller via a quick room code or QR scan. Unlike Jackbox, PromptClone runs 100% in any web browser with zero console or Steam download, lets hosts run a party from just a phone, and uses live AI image generation and judging every round."}},{"@type":"Question","name":"How much does PromptClone cost?","acceptedAnswer":{"@type":"Answer","text":"Every host gets 1 free trial round to try the game first. One-time Party Passes start at $12.99 (80 live AI images / 48 hours), $29.99 Holiday Season Pass (250 images / 90 days), or $149 Corporate Event Pass (800 images / 14 days for up to 40 guests). Only the host needs a pass; all guests play free. All purchases are one-time with no subscription and all sales are final."}}]}]}</script>
   <script>
-    (function(){try{var q=new URLSearchParams(location.search).get('theme'),ov=q||localStorage.getItem('pc26_theme_override_v1')||'';var ok={nye:1,christmas:1,valentines:1,stpatricks:1,spring:1,summer:1,halloween:1,thanksgiving:1,party:1};var id=ok[ov]?ov:(function(){var n=new Date(),m=n.getMonth()+1,d=n.getDate();if((m===12&&d>=26)||(m===1&&d<=5))return'nye';if(m===12&&d<=25)return'christmas';if(m===2&&d<=16)return'valentines';if(m===3&&d>=10&&d<=20)return'stpatricks';if((m===3&&d>=21)||m===4||m===5)return'spring';if(m>=6&&m<=8)return'summer';if(m===10||(m===11&&d<=2))return'halloween';if(m===11&&d>=3)return'thanksgiving';return'party';})();document.documentElement.dataset.theme=id;}catch(_){}})();
+    (function(){try{var q=new URLSearchParams(location.search).get('theme'),ov=q||localStorage.getItem('pc26_theme_override_v1')||'';var ok={nye:1,christmas:1,superbowl:1,valentines:1,stpatricks:1,cincodemayo:1,spring:1,july4:1,summer:1,halloween:1,thanksgiving:1,party:1};var id=ok[ov]?ov:(function(){var n=new Date(),y=n.getFullYear(),m=n.getMonth()+1,d=n.getDate();if((m===12&&d>=26)||(m===1&&d<=5))return'nye';if(m===12&&d<=25)return'christmas';if(m===2){var s=1+((7-new Date(y,1,1).getDay())%7)+7;if(d>=s-2&&d<=s)return'superbowl';if(d<=16)return'valentines';return'party';}if(m===3&&d>=10&&d<=20)return'stpatricks';if(m===5&&d>=1&&d<=6)return'cincodemayo';if((m===3&&d>=21)||m===4||m===5)return'spring';if(m===7&&d>=1&&d<=6)return'july4';if(m>=6&&m<=8)return'summer';if(m===10||(m===11&&d<=2))return'halloween';if(m===11&&d>=3)return'thanksgiving';return'party';})();document.documentElement.dataset.theme=id;}catch(_){}})();
   </script>
   <style>
 /* PromptClone — Christmas Holiday Party Design System (evergreen · holly red · gold · snow) */
@@ -1576,6 +1576,142 @@ h1, h2 { color: var(--ink); }
     radial-gradient(500px 300px at -5% 120%, rgba(225, 29, 72, 0.36), transparent 60%),
     linear-gradient(135deg, #111636 0%, #1A2252 55%, #253070 100%) !important;
 }
+
+/* 🏈 Big Game / Watch Party (2nd Sunday of Feb Weekend): Turf Emerald · Stadium Charcoal · Trophy Gold */
+:root[data-theme="superbowl"] {
+  --bg: #F3F7F4;
+  --surface-alt: #E6F0E8;
+  --ink: #0F2117;
+  --ink-muted: #466153;
+  --border: #C9DFD0;
+  --border-strong: #9AC4A8;
+  --pumpkin: #D97706;
+  --pumpkin-dark: #B45309;
+  --sage: #15803D;
+  --sage-soft: #DCFCE7;
+  --gold: #F59E0B;
+  --gold-soft: #FEF3C7;
+  --pine-900: #0B1F14;
+  --pine-800: #113622;
+  --pine-700: #1A4E31;
+}
+:root[data-theme="superbowl"] body {
+  background:
+    radial-gradient(1100px 560px at 8% -10%, rgba(245, 158, 11, 0.16), transparent 60%),
+    radial-gradient(900px 540px at 96% -8%, rgba(21, 128, 61, 0.18), transparent 60%),
+    var(--bg);
+}
+:root[data-theme="superbowl"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #FDE047 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FFFFFF 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #4ADE80 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #F97316 0 4px, transparent 5px);
+}
+:root[data-theme="superbowl"] .btn-primary {
+  background: linear-gradient(180deg, #F59E0B 0%, #D97706 55%, #B45309 100%);
+  border-color: #92400E;
+}
+:root[data-theme="superbowl"] .tag-new { background: linear-gradient(180deg, #F59E0B, #D97706); }
+:root[data-theme="superbowl"] .hero-scene-pill.red { background: rgba(217, 119, 6, 0.94); }
+:root[data-theme="superbowl"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(245, 158, 11, 0.42), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(34, 197, 94, 0.34), transparent 60%),
+    linear-gradient(135deg, #0B1F14 0%, #113622 55%, #1A4E31 100%) !important;
+  border-color: rgba(245, 158, 11, 0.65) !important;
+}
+
+/* 🌮 Cinco de Mayo Fiesta (May 1 – May 6): Fiesta Cobalt · Papel Picado Magenta · Marigold · Lime */
+:root[data-theme="cincodemayo"] {
+  --bg: #FFF9F2;
+  --surface-alt: #FDF0E3;
+  --ink: #1B1836;
+  --ink-muted: #5A537A;
+  --border: #EED5C2;
+  --border-strong: #DFB395;
+  --pumpkin: #DB2777;
+  --pumpkin-dark: #BE185D;
+  --sage: #0D9488;
+  --sage-soft: #CCFBF1;
+  --gold: #F59E0B;
+  --gold-soft: #FEF3C7;
+  --pine-900: #141B52;
+  --pine-800: #1E2A78;
+  --pine-700: #29399C;
+}
+:root[data-theme="cincodemayo"] body {
+  background:
+    radial-gradient(1100px 560px at 8% -10%, rgba(245, 158, 11, 0.16), transparent 60%),
+    radial-gradient(900px 540px at 96% -8%, rgba(219, 39, 119, 0.14), transparent 60%),
+    var(--bg);
+}
+:root[data-theme="cincodemayo"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #EC4899 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FACC15 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #2DD4BF 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #FB923C 0 4px, transparent 5px);
+}
+:root[data-theme="cincodemayo"] .btn-primary {
+  background: linear-gradient(180deg, #EC4899 0%, #DB2777 55%, #BE185D 100%);
+  border-color: #9D174D;
+}
+:root[data-theme="cincodemayo"] .tag-new { background: linear-gradient(180deg, #EC4899, #DB2777); }
+:root[data-theme="cincodemayo"] .hero-scene-pill.red { background: rgba(219, 39, 119, 0.94); }
+:root[data-theme="cincodemayo"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(245, 158, 11, 0.44), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(236, 72, 153, 0.42), transparent 60%),
+    linear-gradient(135deg, #141B52 0%, #1E2A78 55%, #29399C 100%) !important;
+  border-color: rgba(250, 204, 21, 0.65) !important;
+}
+
+/* 🎆 4th of July / Independence Day (Jul 1 – Jul 6): Star-Spangled Navy · Firework Crimson · Sparkler Gold */
+:root[data-theme="july4"] {
+  --bg: #F4F6FC;
+  --surface-alt: #E9EEF9;
+  --ink: #0F1A3B;
+  --ink-muted: #4C587D;
+  --border: #D2DCF2;
+  --border-strong: #A6B8E0;
+  --pumpkin: #DC2626;
+  --pumpkin-dark: #B91C1C;
+  --sage: #1D4ED8;
+  --sage-soft: #DBEAFE;
+  --gold: #EAB308;
+  --gold-soft: #FEF9C3;
+  --pine-900: #0A1638;
+  --pine-800: #11245C;
+  --pine-700: #1B3680;
+}
+:root[data-theme="july4"] body {
+  background:
+    radial-gradient(1100px 560px at 8% -10%, rgba(220, 38, 38, 0.14), transparent 60%),
+    radial-gradient(900px 540px at 96% -8%, rgba(29, 78, 216, 0.16), transparent 60%),
+    var(--bg);
+}
+:root[data-theme="july4"] .topbar::after {
+  background-image:
+    radial-gradient(circle at 12px 8px, #EF4444 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 8px, #FFFFFF 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 8px, #60A5FA 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 8px, #FDE047 0 4px, transparent 5px);
+}
+:root[data-theme="july4"] .btn-primary {
+  background: linear-gradient(180deg, #EF4444 0%, #DC2626 55%, #B91C1C 100%);
+  border-color: #991B1B;
+}
+:root[data-theme="july4"] .tag-new { background: linear-gradient(180deg, #EF4444, #DC2626); }
+:root[data-theme="july4"] .hero-scene-pill.red { background: rgba(220, 38, 38, 0.94); }
+:root[data-theme="july4"] .hero-xmas {
+  background:
+    radial-gradient(600px 260px at 85% -10%, rgba(250, 204, 21, 0.36), transparent 60%),
+    radial-gradient(500px 300px at -5% 120%, rgba(239, 68, 68, 0.40), transparent 60%),
+    linear-gradient(135deg, #0A1638 0%, #11245C 55%, #1B3680 100%) !important;
+  border-color: rgba(250, 204, 21, 0.6) !important;
+}
+
 
 
   </style>
@@ -4503,6 +4639,282 @@ const GAME_DATA = {
           { axis: 'palette', label: 'Black, Gold & Emerald Palette', words: ['gold', 'black', 'emerald', 'midnight', 'teal'], weight: 10 },
         ],
       },
+      {
+        id: 'val-1',
+        pack: 'valentines',
+        title: 'Cupid Cat Café Barista',
+        difficulty: 'Easy',
+        asset: 'assets/val-1.jpg',
+        secretPrompt: 'Cozy French watercolor and ink storybook illustration of a chubby ginger tabby cat wearing tiny pastel pink angel wings and a red heart-patterned apron standing on a wicker chair pouring frothy heart-shaped latte art from a silver pitcher into a giant ceramic mug on a mosaic Parisian bistro table with croissants, glowing outdoor string lights, and tiny floating red hearts',
+        tips: 'Spot the watercolor-and-ink style, the ginger cat with pink angel wings & heart apron pouring heart latte art at a Parisian sidewalk café with croissants!',
+        rubric: {
+          subject: 'Chubby ginger tabby cat wearing small pastel pink feathered angel wings and a red polka-heart apron pouring milk into a giant latte cup to make a heart',
+          setting: 'Cobblestone Parisian sidewalk bistro at twilight with warm glowing café awnings, ivy, and overhead string lights',
+          props: 'Giant teal ceramic mug with heart latte art, silver milk pitcher, plate of two golden croissants, red-and-white checkered napkin, tiny flower vase, floating red hearts',
+          style: 'Cozy French storybook watercolor and fine ink pen illustration with soft hand-painted washes',
+          palette: 'Warm ginger orange, blush pink wings, romantic crimson hearts, creamy café gold lights, soft twilight periwinkle sky',
+        },
+        checklist: [
+          { axis: 'subject', label: 'Ginger Cat with Angel Wings & Heart Apron', words: ['cat', 'tabby', 'ginger', 'orange', 'angel', 'wing', 'cupid', 'apron'], weight: 30 },
+          { axis: 'props', label: 'Pouring Heart Latte Art & Croissants', words: ['latte', 'coffee', 'mug', 'cup', 'heart', 'pour', 'milk', 'croissant'], weight: 24 },
+          { axis: 'setting', label: 'Parisian Sidewalk Café & String Lights', words: ['paris', 'cafe', 'bistro', 'table', 'street', 'string light', 'cobblestone'], weight: 20 },
+          { axis: 'style', label: 'Watercolor & Ink Storybook Style', words: ['watercolor', 'ink', 'storybook', 'illustration', 'painted', 'sketch'], weight: 16 },
+          { axis: 'palette', label: 'Warm Pink, Red & Café Glow', words: ['pink', 'red', 'warm', 'golden', 'twilight'], weight: 10 },
+        ],
+      },
+      {
+        id: 'val-2',
+        pack: 'valentines',
+        title: 'Disco Heart Roller Rink',
+        difficulty: 'Medium',
+        asset: 'assets/val-2.jpg',
+        secretPrompt: 'Vibrant 1970s retro gouache illustration of two happy penguins wearing sparkling sequined disco jumpsuits (one magenta-gold, one teal-pink) and pink heart-shaped sunglasses holding flippers while roller-skating together beneath a giant glowing ruby-red heart-shaped mirrored disco ball on a polished wooden skating rink with neon pink and champagne gold light beams',
+        tips: 'Describe the 70s gouache painting style, two penguins in glittery sequined jumpsuits & heart sunglasses holding hands on roller skates under a giant red heart disco ball!',
+        rubric: {
+          subject: 'Two joyful penguins wearing sparkling sequined 1970s jumpsuits (pink-gold and teal-pink) and oversized pink heart-shaped sunglasses holding flippers while roller-skating',
+          setting: 'Classic retro indoor wooden roller-skating rink with curved balconies, warm spotlights, and spectators in the background',
+          props: 'Giant glowing ruby-red mirrored heart-shaped disco ball hanging overhead, colorful vintage four-wheel roller skates, radiating pink and gold light beams, floating sparkles',
+          style: 'Vibrant 1970s retro gouache poster painting with textured brushwork and festive disco glow',
+          palette: 'Ruby red, neon magenta pink, sparkling turquoise teal, warm honey wood floor, champagne gold spotlights',
+        },
+        checklist: [
+          { axis: 'subject', label: 'Two Roller-Skating Penguins Holding Hands', words: ['penguin', 'two', '2', 'roller', 'skate', 'skating', 'holding'], weight: 30 },
+          { axis: 'props', label: 'Sequined Jumpsuits & Heart Sunglasses', words: ['sequin', 'glitter', 'jumpsuit', 'disco', 'heart', 'sunglass', 'glasses'], weight: 22 },
+          { axis: 'props', label: 'Giant Red Heart-Shaped Disco Ball', words: ['disco ball', 'heart', 'ruby', 'mirror', 'beam', 'spotlight'], weight: 22 },
+          { axis: 'setting', label: 'Retro Wooden Roller Rink', words: ['rink', 'wood', 'floor', 'roller', '70s', '1970s', 'retro'], weight: 16 },
+          { axis: 'style', label: 'Gouache / Painted Retro Poster', words: ['gouache', 'paint', 'poster', 'illustration', 'neon', 'pink'], weight: 10 },
+        ],
+      },
+      {
+        id: 'val-3',
+        pack: 'valentines',
+        title: 'Origami Love-Letter Balloon',
+        difficulty: 'Medium',
+        asset: 'assets/val-3.jpg',
+        secretPrompt: 'Whimsical 3D layered paper-cut shadowbox origami diorama of a giant hot air balloon folded from crimson, rose, and blush-pink origami hearts and sealed love-letter envelopes floating over snow-dusted lavender paper mountains and pine trees at golden peach sunset, carrying a tiny woven paper basket with two cute teddy bears hugging a giant red strawberry',
+        tips: 'Highlight the 3D layered paper-cut shadowbox diorama look, a hot air balloon made of folded origami envelopes & hearts, two teddy bears with a strawberry, and lavender mountains!',
+        rubric: {
+          subject: 'Giant hot air balloon crafted from folded crimson and blush-pink origami hearts and love-letter envelopes carrying two cute teddy bears sharing a big red strawberry in a woven basket',
+          setting: 'Layered 3D paper-cut mountain landscape with snow-capped lavender peaks, pastel pine trees, fluffy paper clouds, and a glowing warm golden-peach sunset inside a framed shadowbox',
+          props: 'Folded paper envelopes and origami hearts on balloon panels, braided twine ropes, woven miniature basket, oversized red strawberry, layered clouds',
+          style: 'Tactile 3D layered paper-cut shadowbox and origami craft diorama with soft backlit shadows',
+          palette: 'Crimson red, rose and blush pink, soft lavender purple mountains, warm peach-gold backlit sunset',
+        },
+        checklist: [
+          { axis: 'style', label: '3D Paper-Cut / Origami Shadowbox Diorama', words: ['paper', 'origami', 'papercut', 'paper-cut', 'diorama', 'shadowbox', 'layered', 'folded'], weight: 26 },
+          { axis: 'subject', label: 'Hot Air Balloon of Hearts & Love Letters', words: ['hot air balloon', 'balloon', 'envelope', 'letter', 'heart'], weight: 26 },
+          { axis: 'props', label: 'Two Teddy Bears Sharing a Strawberry', words: ['bear', 'teddy', 'two', '2', 'strawberry', 'basket'], weight: 24 },
+          { axis: 'setting', label: 'Lavender Snow Mountains & Clouds', words: ['mountain', 'lavender', 'purple', 'snow', 'cloud', 'tree', 'sunset'], weight: 14 },
+          { axis: 'palette', label: 'Pink, Crimson, Lavender & Peach Glow', words: ['pink', 'red', 'crimson', 'pastel', 'peach', 'gold'], weight: 10 },
+        ],
+      },
+      {
+        id: 'val-4',
+        pack: 'valentines',
+        title: 'Claymation Gondola Otters',
+        difficulty: 'Easy',
+        asset: 'assets/val-4.jpg',
+        secretPrompt: 'Charming stop-motion claymation scene of two adorable handmade clay otters wearing striped red-and-blue Venetian shirts and a straw boater hat cuddling inside a carved wooden gondola with heart details gliding down a sparkling moonlit Venetian canal, serenaded by a smiling little green clay frog playing a golden mandolin under a rose-covered arched brick bridge with warm lanterns',
+        tips: 'Capture the stop-motion claymation look, two otters in striped shirts cuddling in a Venetian gondola, a green frog playing mandolin, and a rose-draped stone bridge under a full moon!',
+        rubric: {
+          subject: 'Two adorable sculpted clay otters wearing red-striped and blue-striped shirts (one in a straw hat, one in a red neckerchief) cuddling on red cushions inside a wooden gondola, with a tiny green frog playing a mandolin on the bow',
+          setting: 'Moonlit Venetian canal lined with old warm plaster buildings, glowing street lamps, and an arched brick bridge draped with climbing pink roses under a full moon and starry sky',
+          props: 'Carved wooden gondola with heart filigree, red velvet seat pillows, miniature wooden mandolin, straw boater hat, hanging bridge lanterns, rippling turquoise canal water',
+          style: 'Tactile stop-motion claymation miniature with visible hand-sculpted clay textures and cozy cinematic lighting',
+          palette: 'Sparkling midnight blue-teal water, warm terracotta Venetian walls, crimson cushions and roses, moonlight silver, emerald green frog',
+        },
+        checklist: [
+          { axis: 'style', label: 'Stop-Motion Claymation Style', words: ['clay', 'claymation', 'stop motion', 'stop-motion', 'sculpted', 'miniature'], weight: 22 },
+          { axis: 'subject', label: 'Two Otters in Striped Shirts in Gondola', words: ['otter', 'two', '2', 'gondola', 'boat', 'stripe', 'shirt', 'hat'], weight: 30 },
+          { axis: 'props', label: 'Green Frog Playing Mandolin/Guitar', words: ['frog', 'mandolin', 'guitar', 'lute', 'music', 'playing', 'serenad'], weight: 20 },
+          { axis: 'setting', label: 'Venetian Canal, Rose Bridge & Full Moon', words: ['venice', 'venetian', 'canal', 'bridge', 'rose', 'moon', 'night', 'lantern'], weight: 18 },
+          { axis: 'palette', label: 'Moonlit Teal, Warm Lanterns & Red', words: ['teal', 'blue', 'warm', 'red', 'romantic', 'glow'], weight: 10 },
+        ],
+      },
+      {
+        id: 'hal-1',
+        pack: 'halloween',
+        title: 'Witch Corgi Potion Brewery',
+        difficulty: 'Easy',
+        asset: 'assets/hal-1.jpg',
+        secretPrompt: 'Whimsical storybook digital painting of a smiling fluffy corgi standing on a wooden stool wearing a crooked starry purple witch hat and round gold spectacles stirring a giant black iron cauldron bubbling with glowing neon-green potion overflowing with candy corn inside a cozy candlelit stone witch cottage with floating broomsticks, levitating spellbooks, potion shelves, and glowing carved jack-o-lantern pumpkins',
+        tips: 'Notice the corgi in a starry purple witch hat & round glasses on a stool stirring a bubbling green cauldron full of candy corn, plus floating brooms and glowing jack-o-lanterns!',
+        rubric: {
+          subject: 'Fluffy smiling orange-and-white corgi standing on a wooden stool wearing an oversized starry purple witch hat and round gold glasses stirring a cauldron with a wooden spoon',
+          setting: 'Cozy rustic candlelit stone-and-timber witch cottage lined with wooden shelves of glass potion bottles, spellbooks, dried herbs, and a moonlit arched window',
+          props: 'Giant black iron cauldron bubbling with neon-green brew overflowing with candy corn, two levitating wooden broomsticks, floating open spellbook, glowing carved jack-o-lanterns, dripping wax candles',
+          style: 'Whimsical richly detailed storybook fantasy digital painting with warm candlelight and magical sparkles',
+          palette: 'Rich witchy purple, glowing neon potion green, warm jack-o-lantern orange, cozy candlelight amber, rustic brown wood',
+        },
+        checklist: [
+          { axis: 'subject', label: 'Corgi in Purple Witch Hat & Glasses', words: ['corgi', 'dog', 'witch', 'hat', 'purple', 'glasses', 'spectacle', 'stool'], weight: 30 },
+          { axis: 'props', label: 'Bubbling Green Cauldron with Candy Corn', words: ['cauldron', 'potion', 'green', 'bubbl', 'candy corn', 'candy', 'spoon', 'stir'], weight: 24 },
+          { axis: 'props', label: 'Carved Pumpkins, Candles & Floating Brooms', words: ['pumpkin', 'jack', 'broom', 'candle', 'book', 'spell', 'bottle'], weight: 20 },
+          { axis: 'setting', label: 'Cozy Stone Witch Cottage', words: ['cottage', 'room', 'stone', 'shelf', 'window', 'wood', 'cozy'], weight: 14 },
+          { axis: 'style', label: 'Storybook Digital Painting', words: ['storybook', 'painting', 'illustration', 'whimsical', 'magical', 'fantasy'], weight: 12 },
+        ],
+      },
+      {
+        id: 'hal-2',
+        pack: 'halloween',
+        title: 'Skeleton Mariachi Rooftop Jam',
+        difficulty: 'Medium',
+        asset: 'assets/hal-2.jpg',
+        secretPrompt: 'Vibrant 3D animated film style scene of three cheerful colorful sugar-skull painted skeletons wearing ornate embroidered velvet sombreros playing an acoustic guitar, a golden trumpet, and a violin while dancing on a tiled Victorian rooftop at night surrounded by bright orange marigold flowers, tiny cartoon bats flying in the sky, and an enormous glowing golden harvest full moon over gothic city spires',
+        tips: 'Describe the Pixar-like 3D animated style, three cheerful sugar-skull skeletons in embroidered sombreros playing guitar, trumpet & violin on a rooftop with marigolds, bats, and a huge full moon!',
+        rubric: {
+          subject: 'Three cheerful colorful sugar-skull painted skeletons wearing embroidered velvet sombreros playing acoustic guitar (left), brass trumpet (center), and violin (right) while dancing',
+          setting: 'Dark slate-tiled Victorian mansion rooftop overlooking gothic city spires under a starry indigo sky dominated by a massive glowing harvest full moon',
+          props: 'Decorated acoustic guitar, shiny golden trumpet, wooden violin, embroidered sombreros and vest, lush orange marigold garlands and blossoms, cute flying cartoon bats',
+          style: 'Vibrant polished 3D animated movie style (Pixar/Coco feel) with cinematic moonlight and warm rim glow',
+          palette: 'Deep starry violet-indigo night, bright festive marigold orange, warm golden full moon, ivory bones with colorful painted accents',
+        },
+        checklist: [
+          { axis: 'subject', label: 'Three Skeletons in Embroidered Sombreros', words: ['skeleton', 'three', '3', 'sombrero', 'hat', 'mariachi', 'skull', 'danc'], weight: 30 },
+          { axis: 'props', label: 'Playing Guitar, Trumpet & Violin', words: ['guitar', 'trumpet', 'violin', 'fiddle', 'music', 'band', 'play'], weight: 24 },
+          { axis: 'setting', label: 'Moonlit Rooftop & Giant Full Moon', words: ['roof', 'rooftop', 'moon', 'full moon', 'night', 'victorian', 'city'], weight: 20 },
+          { axis: 'props', label: 'Orange Marigolds & Flying Bats', words: ['marigold', 'flower', 'orange', 'bat', 'flying'], weight: 14 },
+          { axis: 'style', label: 'Vibrant 3D Animated Film Style', words: ['3d', 'pixar', 'coco', 'animated', 'cartoon', 'movie', 'render'], weight: 12 },
+        ],
+      },
+      {
+        id: 'hal-3',
+        pack: 'halloween',
+        title: 'Stained-Glass Ghost Train',
+        difficulty: 'Hard',
+        asset: 'assets/hal-3.jpg',
+        secretPrompt: 'Luminous Art Nouveau stained-glass mosaic window illustration with ornate dark lead lines and decorative corner borders showing a friendly smiling translucent teal ghost wearing a conductor cap waving a glowing golden brass lantern out of a vintage purple-and-gold steam locomotive puffing swirling opalescent smoke across a stone arched viaduct bridge over a river surrounded by swirling autumn leaves and a starry crescent-moon midnight sky',
+        tips: 'Spot the backlit stained-glass mosaic style, a friendly teal ghost conductor waving a glowing lantern from a purple steam train crossing a stone bridge with swirling autumn leaves!',
+        rubric: {
+          subject: 'Friendly smiling translucent teal ghost wearing a train conductor cap floating beside the cab of an ornate purple-and-gold vintage steam locomotive while holding up a glowing brass lantern',
+          setting: 'Multi-arched stone viaduct railway bridge spanning a wooded river valley beneath a starry stained-glass midnight sky with a crescent moon and billowing swirling smoke clouds',
+          props: 'Glowing brass hand lantern, vintage purple steam train with brass headlamp and trailing passenger cars, ornate swirling golden-orange autumn leaves, Art Nouveau decorative stained-glass frame',
+          style: 'Backlit Art Nouveau stained-glass mosaic artwork with bold black lead lines and luminous segmented glass panes',
+          palette: 'Glowing spectral cyan-teal, royal amethyst purple, starry cobalt night blue, warm amber lantern and autumn maple orange',
+        },
+        checklist: [
+          { axis: 'style', label: 'Art Nouveau Stained-Glass Mosaic', words: ['stained glass', 'stained-glass', 'mosaic', 'glass', 'art nouveau', 'lead', 'window'], weight: 26 },
+          { axis: 'subject', label: 'Friendly Teal Ghost Conductor & Lantern', words: ['ghost', 'conductor', 'lantern', 'teal', 'cyan', 'smiling', 'waving'], weight: 26 },
+          { axis: 'subject', label: 'Vintage Purple Steam Train Locomotive', words: ['train', 'locomotive', 'steam', 'purple', 'smoke'], weight: 22 },
+          { axis: 'setting', label: 'Stone Arched Bridge, Moon & Autumn Leaves', words: ['bridge', 'viaduct', 'arch', 'leaves', 'autumn', 'moon', 'star', 'night'], weight: 16 },
+          { axis: 'palette', label: 'Jewel-Tone Purple, Blue, Teal & Orange', words: ['purple', 'blue', 'gold', 'orange', 'glowing'], weight: 10 },
+        ],
+      },
+      {
+        id: 'hal-4',
+        pack: 'halloween',
+        title: 'Pixel-Art Vampire Pizzeria',
+        difficulty: 'Medium',
+        asset: 'assets/hal-4.jpg',
+        secretPrompt: 'Crisp colorful 16-bit retro pixel art arcade scene of a cheerful cartoon vampire pizza chef wearing a tall white chef hat, red bow tie, black vest, and red-lined cape tossing pizza dough high in the air behind a flour-dusted wooden counter with pepperoni slices and tomato sauce inside a cozy stone-walled dungeon pizzeria lit by wall torches and a glowing roaring brick pizza oven while a friendly wrapped mummy and a flannel-wearing werewolf happily eat pizza slices at red-and-white checkered tables',
+        tips: 'Nail the 16-bit retro pixel art style, a vampire chef in a cape tossing pizza dough in a brick-oven dungeon pizzeria with a mummy and werewolf eating pizza at checkered tables!',
+        rubric: {
+          subject: 'Smiling cartoon vampire chef with fangs wearing a tall white chef toque, red bow tie, and red-lined black cape tossing round pizza dough in the air behind a wooden prep counter',
+          setting: 'Cozy underground arched stone dungeon pizzeria lit by flickering wall torches and a blazing dome-shaped brick pizza oven with hanging bats and sausages',
+          props: 'Flying spun pizza dough, bowl of red sauce and sliced pepperoni on counter, roaring brick oven, friendly bandaged mummy and flannel-shirt werewolf eating pizza at red-checkered tables with candles',
+          style: 'Crisp colorful 16-bit retro SNES-era pixel art video game scene with clean pixel outlines and warm dithering',
+          palette: 'Warm brick-oven orange and firelight, stony dungeon grey, vampire crimson cape, crisp white chef hat, red-and-white checkered tablecloths',
+        },
+        checklist: [
+          { axis: 'style', label: '16-Bit Retro Pixel Art Style', words: ['pixel', 'pixel art', '8-bit', '16-bit', 'retro', 'arcade', 'game'], weight: 24 },
+          { axis: 'subject', label: 'Vampire Chef Tossing Pizza Dough', words: ['vampire', 'dracula', 'chef', 'pizza', 'dough', 'toss', 'cape', 'hat'], weight: 28 },
+          { axis: 'props', label: 'Mummy & Werewolf Eating Pizza', words: ['mummy', 'werewolf', 'wolf', 'monster', 'eating', 'table', 'checker'], weight: 22 },
+          { axis: 'setting', label: 'Stone Dungeon Pizzeria & Brick Oven', words: ['oven', 'brick', 'dungeon', 'stone', 'pizzeria', 'torch', 'bat'], weight: 16 },
+          { axis: 'palette', label: 'Warm Firelight, Red & Stone Grey', words: ['fire', 'warm', 'red', 'orange', 'grey'], weight: 10 },
+        ],
+      },
+      {
+        id: 'sum-1',
+        pack: 'summer',
+        title: 'Surfing Golden Taco Wave',
+        difficulty: 'Easy',
+        asset: 'assets/sum-1.jpg',
+        secretPrompt: 'Bright retro California surf-poster gouache illustration of a joyful golden retriever wearing neon teal sunglasses and a red floral hibiscus Hawaiian shirt riding a bright yellow surfboard inside a huge curling turquoise ocean wave barrel while carefully balancing a round plate of three loaded crunchy tacos on the nose of the board, with silhouetted palm trees and a huge glowing orange sunset over the ocean behind',
+        tips: 'Describe the retro California surf-poster painting, a golden retriever in teal sunglasses & red Hawaiian shirt surfing a yellow board inside a turquoise wave with a plate of 3 tacos at sunset!',
+        rubric: {
+          subject: 'Smiling golden retriever wearing teal sunglasses and a red hibiscus-print Hawaiian shirt surfing on a yellow surfboard while balancing a plate of three crunchy tacos',
+          setting: 'Inside a dramatic curling turquoise-and-white ocean wave barrel with tropical palm trees silhouetted on both sides against a glowing orange-and-coral California sunset sky',
+          props: 'Bright yellow surfboard, white plate holding three loaded hard-shell tacos, teal sunglasses, red floral Hawaiian shirt, splashing white sea foam',
+          style: 'Bold vintage retro California surf-poster gouache illustration with painterly wave texture and sunlit warmth',
+          palette: 'Electric turquoise ocean, warm sunset orange and coral, sunny yellow surfboard, bright red hibiscus shirt, golden fur',
+        },
+        checklist: [
+          { axis: 'subject', label: 'Golden Retriever in Sunglasses & Hawaiian Shirt', words: ['golden', 'retriever', 'dog', 'sunglass', 'shades', 'hawaiian', 'shirt', 'hibiscus'], weight: 30 },
+          { axis: 'props', label: 'Yellow Surfboard & Plate of Three Tacos', words: ['surf', 'surfboard', 'taco', 'plate', 'yellow', 'three', '3'], weight: 26 },
+          { axis: 'setting', label: 'Curling Ocean Wave, Palm Trees & Sunset', words: ['wave', 'ocean', 'beach', 'palm', 'sunset', 'sun', 'water'], weight: 20 },
+          { axis: 'style', label: 'Retro California Surf Poster / Gouache', words: ['retro', 'poster', 'gouache', 'paint', 'vintage', 'california', 'illustration'], weight: 14 },
+          { axis: 'palette', label: 'Turquoise, Orange Sunset & Bright Red', words: ['turquoise', 'teal', 'orange', 'red', 'bright'], weight: 10 },
+        ],
+      },
+      {
+        id: 'sum-2',
+        pack: 'summer',
+        title: 'Flamingo Pineapple Pool DJ',
+        difficulty: 'Medium',
+        asset: 'assets/sum-2.jpg',
+        secretPrompt: 'Vibrant tropical 3D animated film style render of a cool pink flamingo wearing white retro shutter sunglasses and teal DJ headphones spinning twin vinyl turntables inside a gigantic floating yellow inflatable pineapple DJ booth in the middle of a glowing turquoise backyard swimming pool flanked by two colorful striped beach balls, flaming wooden tiki torches, palm trees, and overhead warm string lights at twilight',
+        tips: 'Spot the glossy 3D animated look, a pink flamingo in white shutter shades & headphones DJing inside a giant floating inflatable pineapple booth in a lit pool with beach balls and tiki torches!',
+        rubric: {
+          subject: 'Cool smiling pink flamingo wearing white shutter sunglasses and teal headphones mixing records on twin DJ turntables inside a giant arched inflatable pineapple pool float',
+          setting: 'Sparkling backlit turquoise backyard swimming pool lined with tropical palm trees, wooden fence, lit tiki torches, and glowing patio string lights under a purple-pink twilight sky',
+          props: 'Gigantic glossy yellow-and-green inflatable pineapple DJ booth, twin vinyl turntables and mixer, two striped beach balls floating on left and right, flaming tiki torches',
+          style: 'Vibrant polished 3D animated film render with realistic glossy vinyl inflatable reflections and glowing water caustics',
+          palette: 'Glowing turquoise pool water, bright golden pineapple yellow, tropical pink flamingo, twilight violet-peach sky, warm tiki torch amber',
+        },
+        checklist: [
+          { axis: 'subject', label: 'Pink Flamingo DJ in Shutter Shades & Headphones', words: ['flamingo', 'pink', 'dj', 'sunglass', 'shutter', 'headphone', 'turntable', 'record'], weight: 30 },
+          { axis: 'props', label: 'Giant Floating Inflatable Pineapple Booth', words: ['pineapple', 'inflatable', 'float', 'yellow', 'booth'], weight: 26 },
+          { axis: 'setting', label: 'Backyard Swimming Pool, Palms & String Lights', words: ['pool', 'swimming', 'backyard', 'palm', 'string light', 'twilight', 'night'], weight: 20 },
+          { axis: 'props', label: 'Beach Balls & Lit Tiki Torches', words: ['beach ball', 'ball', 'tiki', 'torch', 'flame'], weight: 12 },
+          { axis: 'style', label: 'Vibrant 3D Animated Render', words: ['3d', 'pixar', 'animated', 'render', 'glossy', 'tropical'], weight: 12 },
+        ],
+      },
+      {
+        id: 'sum-3',
+        pack: 'summer',
+        title: 'Backyard Grillmaster Bear',
+        difficulty: 'Easy',
+        asset: 'assets/sum-3.jpg',
+        secretPrompt: 'Warm mid-century storybook digital illustration of a friendly smiling grizzly brown bear wearing a red-and-white checkered apron and tall white puffy chef hat using metal tongs to flip towering double cheeseburgers on a smoking black charcoal kettle grill in a lush grassy backyard with a wooden fence, a picnic table holding sliced watermelon and ketchup/mustard bottles, a retro red picnic cooler, a cozy porch house, and glowing golden fireflies at sunset',
+        tips: 'Capture the warm storybook illustration style, a grizzly bear in a checkered apron & chef hat grilling huge cheeseburgers on a charcoal grill, plus watermelon on a picnic table, red cooler, and fireflies!',
+        rubric: {
+          subject: 'Friendly smiling brown grizzly bear standing upright wearing a tall white chef hat and red-and-white gingham checkered apron holding metal tongs over a grill',
+          setting: 'Warm golden-hour grassy suburban backyard enclosed by a wooden picket fence with big shade trees, a cozy yellow house porch, and glowing yellow fireflies floating in the air',
+          props: 'Round black smoking charcoal kettle grill stacked with giant cheeseburgers, wooden picnic table with a plate of red watermelon wedges and ketchup/mustard bottles, retro red cooler on the grass',
+          style: 'Warm nostalgic mid-century children\'s storybook illustration with soft ink outlines and golden summer sunlight',
+          palette: 'Lush summer meadow green, warm honey-golden sunset light, cheerful gingham red, rich grizzly brown, crisp white chef hat',
+        },
+        checklist: [
+          { axis: 'subject', label: 'Grizzly Bear in Chef Hat & Checkered Apron', words: ['bear', 'grizzly', 'chef', 'hat', 'apron', 'checker', 'red', 'tongs'], weight: 30 },
+          { axis: 'props', label: 'Grilling Cheeseburgers on Charcoal Grill', words: ['burger', 'cheeseburger', 'grill', 'bbq', 'barbecue', 'charcoal', 'smoke'], weight: 24 },
+          { axis: 'props', label: 'Watermelon Picnic Table & Red Cooler', words: ['watermelon', 'picnic', 'table', 'cooler', 'ketchup', 'mustard'], weight: 20 },
+          { axis: 'setting', label: 'Backyard Fence, Trees & Glowing Fireflies', words: ['backyard', 'yard', 'fence', 'tree', 'firefl', 'house', 'sunset'], weight: 16 },
+          { axis: 'style', label: 'Warm Storybook Illustration', words: ['storybook', 'illustration', 'vintage', 'mid-century', 'warm', 'drawn'], weight: 10 },
+        ],
+      },
+      {
+        id: 'sum-4',
+        pack: 'summer',
+        title: 'Ice-Cream Cone Lighthouse',
+        difficulty: 'Hard',
+        asset: 'assets/sum-4.jpg',
+        secretPrompt: 'Cute miniature isometric 3D diorama on a soft cream studio background of a whimsical seaside lighthouse built from a giant waffle cone tower stacked with three massive scoops of ice cream (mint chocolate chip, strawberry pink, and vanilla with colorful rainbow sprinkles) topped by a glowing brass lighthouse lantern beaming warm light over a tiny sandy beach with striped beach umbrellas, a rocky grass cliff with seagulls, a wooden pier with a rowboat, and a red sailboat gliding on translucent turquoise waves',
+        tips: 'Highlight the miniature isometric 3D diorama on a clean pastel backdrop, a lighthouse made of a waffle cone + 3 ice cream scoops (mint, strawberry, vanilla sprinkles), tiny beach umbrellas, wooden pier, and red sailboat!',
+        rubric: {
+          subject: 'Whimsical seaside lighthouse shaped like a waffle-cone tower with tiny arched windows and spiral stairs stacked with three scoops of ice cream (mint chip, strawberry, rainbow-sprinkle vanilla) topped by a glowing brass lighthouse beacon',
+          setting: 'Floating square cutaway miniature isometric 3D island diorama on a clean soft blush-cream background featuring a sandy beach, rocky grassy bluff with seagulls, and clear translucent turquoise ocean water',
+          props: 'Red-and-white and yellow-and-white striped beach umbrellas with towels, wooden dock pier with a tiny rowboat, miniature red-hulled white sailboat, glowing lighthouse beam',
+          style: 'Clean cute miniature isometric 3D cutaway diorama (clay/toy architectural model aesthetic) with soft studio lighting',
+          palette: 'Soft pastel blush cream backdrop, mint green, strawberry pink, vanilla cream with rainbow sprinkles, crystal turquoise sea, toasted waffle tan',
+        },
+        checklist: [
+          { axis: 'style', label: 'Miniature Isometric 3D Cutaway Diorama', words: ['isometric', 'diorama', 'miniature', '3d', 'tiny', 'model', 'cutaway'], weight: 24 },
+          { axis: 'subject', label: 'Waffle-Cone Triple-Scoop Ice-Cream Lighthouse', words: ['lighthouse', 'ice cream', 'ice-cream', 'cone', 'waffle', 'scoop', 'sprinkle', 'mint', 'strawberry'], weight: 32 },
+          { axis: 'setting', label: 'Tiny Sandy Beach, Cliff & Turquoise Ocean', words: ['beach', 'sand', 'ocean', 'sea', 'water', 'wave', 'cliff', 'island'], weight: 18 },
+          { axis: 'props', label: 'Beach Umbrellas, Wooden Pier & Sailboat', words: ['umbrella', 'pier', 'dock', 'boat', 'sailboat', 'beam', 'light'], weight: 16 },
+          { axis: 'palette', label: 'Pastel Cream Backdrop & Ice-Cream Colors', words: ['pastel', 'pink', 'turquoise', 'mint', 'vanilla', 'cream'], weight: 10 },
+        ],
+      },
     ],
   },
 };
@@ -5768,24 +6180,21 @@ const Games = (() => {
   // =========================================================================
   function createPromptClone(App) {
     const initialTheme = App.getActiveTheme ? App.getActiveTheme() : null;
-    let activePack = initialTheme?.defaultPack || 'holiday'; // 'nye' | 'holiday' | 'studio' | 'all'
+    let activePack = initialTheme?.defaultPack || 'holiday'; // 'nye' | 'valentines' | 'summer' | 'halloween' | 'holiday' | 'studio' | 'all'
+    const SEASONAL_PACKS = new Set(['nye', 'valentines', 'summer', 'halloween', 'holiday']);
     function buildDeck(packKey) {
       const list = GAME_DATA.promptClone.challenges;
       const allIdxs = list.map((_, i) => i);
-      if (packKey === 'nye') {
-        const nye = shuffle(allIdxs.filter(i => list[i].pack === 'nye'));
-        return nye.length ? nye : shuffle(allIdxs);
-      }
-      if (packKey === 'holiday') {
-        const hol = shuffle(allIdxs.filter(i => list[i].pack === 'holiday'));
-        return hol.length ? hol : shuffle(allIdxs);
+      if (SEASONAL_PACKS.has(packKey)) {
+        const sub = shuffle(allIdxs.filter(i => list[i].pack === packKey));
+        return sub.length ? sub : shuffle(allIdxs);
       }
       if (packKey === 'studio') {
-        const stu = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday' && list[i].pack !== 'nye'));
+        const stu = shuffle(allIdxs.filter(i => !SEASONAL_PACKS.has(list[i].pack)));
         return stu.length ? stu : shuffle(allIdxs);
       }
-      const featured = shuffle(allIdxs.filter(i => list[i].pack === 'nye' || list[i].pack === 'holiday'));
-      const rest = shuffle(allIdxs.filter(i => list[i].pack !== 'nye' && list[i].pack !== 'holiday'));
+      const featured = shuffle(allIdxs.filter(i => SEASONAL_PACKS.has(list[i].pack)));
+      const rest = shuffle(allIdxs.filter(i => !SEASONAL_PACKS.has(list[i].pack)));
       return [...featured, ...rest];
     }
     let deck = buildDeck(activePack);
@@ -6608,13 +7017,24 @@ const Games = (() => {
       const aiImgLabel = LiveAI.getActiveImageLabel();
 
       if (phase === 'lobby') {
-        const nyeCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'nye').length;
-        const holCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'holiday').length;
-        const stuCount = GAME_DATA.promptClone.challenges.length - holCount - nyeCount;
+        const allChallenges = GAME_DATA.promptClone.challenges;
+        const nyeCount = allChallenges.filter(c => c.pack === 'nye').length;
+        const valCount = allChallenges.filter(c => c.pack === 'valentines').length;
+        const sumCount = allChallenges.filter(c => c.pack === 'summer').length;
+        const halCount = allChallenges.filter(c => c.pack === 'halloween').length;
+        const holCount = allChallenges.filter(c => c.pack === 'holiday').length;
+        const stuCount = allChallenges.filter(c => !SEASONAL_PACKS.has(c.pack)).length;
         const paywallLocked = needsPassToContinue();
         const curPassSt = LiveAI.getCachedPassStatus ? LiveAI.getCachedPassStatus() : null;
         const globalFull = paywallLocked && !!curPassSt?.globalExhausted;
-        const packBadge = target.pack === 'nye' ? '🥂 NYE Pack' : target.pack === 'holiday' ? '🎄 Holiday Pack' : '🎨 Studio Mix';
+        const packBadgeMap = {
+          nye: '🥂 NYE Pack',
+          valentines: '💘 Valentine\'s Pack',
+          summer: '☀️ Summer Pack',
+          halloween: '🎃 Halloween Pack',
+          holiday: '🎄 Holiday Pack',
+        };
+        const packBadge = packBadgeMap[target.pack] || '🎨 Studio Mix';
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
@@ -6646,9 +7066,12 @@ const Games = (() => {
                 <div class="row" style="flex-wrap:wrap;gap:6px;">
                   <strong class="xs muted">Art Pack:</strong>
                   <button class="btn btn-sm ${activePack === 'nye' ? 'btn-primary' : ''}" data-pack="nye">🥂 NYE (${nyeCount})</button>
+                  <button class="btn btn-sm ${activePack === 'valentines' ? 'btn-primary' : ''}" data-pack="valentines">💘 Valentine's (${valCount})</button>
+                  <button class="btn btn-sm ${activePack === 'summer' ? 'btn-primary' : ''}" data-pack="summer">☀️ Summer (${sumCount})</button>
+                  <button class="btn btn-sm ${activePack === 'halloween' ? 'btn-primary' : ''}" data-pack="halloween">🎃 Halloween (${halCount})</button>
                   <button class="btn btn-sm ${activePack === 'holiday' ? 'btn-primary' : ''}" data-pack="holiday">🎄 Holiday &amp; Winter (${holCount})</button>
                   <button class="btn btn-sm ${activePack === 'studio' ? 'btn-primary' : ''}" data-pack="studio">🎨 Studio Classics (${stuCount})</button>
-                  <button class="btn btn-sm ${activePack === 'all' ? 'btn-primary' : ''}" data-pack="all">✨ All ${GAME_DATA.promptClone.challenges.length}</button>
+                  <button class="btn btn-sm ${activePack === 'all' ? 'btn-primary' : ''}" data-pack="all">✨ All ${allChallenges.length}</button>
                 </div>
                 <span class="tag ${LiveAI.hasRealImageAI() ? 'tag-kid' : 'tag-gold'}">🤖 ${esc(aiImgLabel)}</span>
               </div>
@@ -8576,6 +8999,27 @@ const App = (() => {
         { img: 'assets/holiday-1.jpg', alt: 'Gingerbread Ski Resort holiday artwork', score: '🏆 90% Match', title: '🎿 Gingerbread Ski Resort', prompt: '"Candy-cane ski lift over a frosting mountain with gingerbread skiers and gumdrops…"' },
       ],
     },
+    superbowl: {
+      id: 'superbowl',
+      label: '🏈 Big Game Watch Party (Feb Weekend)',
+      emoji: '🏈',
+      themeColor: '#113622',
+      badge: '🏈 BIG GAME WATCH PARTY EDITION',
+      heroTitle: 'The AI Big Game & Halftime Party Game',
+      heroSub: 'Keep the whole living room hyped during commercials and halftime! Guests scan a QR code on their phone (zero app download) and race to clone hilarious studio art live.',
+      heroImg: 'assets/hero-superbowl.jpg?v=sb1',
+      heroAlt: 'Friends cheering at a Big Game living-room football watch party with nachos, wings, foam fingers, and stadium lights',
+      pillLeft: '🏈 Halftime Ready',
+      defaultPack: 'all',
+      showcaseTitle: '🏈 Fan-Favorite Studio Artworks',
+      footerTag: 'Zero-install watch-party & halftime game',
+      guestCta: '🏈 Want to Host PromptClone at Your Next Watch Party?',
+      showcase: [
+        { img: 'assets/sum-3.jpg', alt: 'Backyard Grillmaster Bear artwork', score: '🏆 93% Match', title: '🐻 Tailgate Grillmaster Bear', prompt: '"Grizzly bear in a checkered apron and chef hat flipping towering cheeseburgers on a smoking grill…"' },
+        { img: 'assets/nye-1.jpg', alt: 'Disco Ball Astronaut DJ artwork', score: '🏆 91% Match', title: '🪩 Halftime Astronaut DJ', prompt: '"Astronaut in neon shutter shades spinning vinyl under a giant disco ball and fireworks…"' },
+        { img: 'assets/sum-1.jpg', alt: 'Surfing Golden Taco Wave artwork', score: '🏆 90% Match', title: '🌮 Surfing Golden Retriever', prompt: '"Golden retriever in teal sunglasses and Hawaiian shirt surfing a turquoise wave with tacos…"' },
+      ],
+    },
     valentines: {
       id: 'valentines',
       label: '💘 Valentine\'s & Galentine\'s (Feb 1 – Feb 16)',
@@ -8583,18 +9027,18 @@ const App = (() => {
       themeColor: '#4A1028',
       badge: '💘 VALENTINE\'S & GALENTINE\'S EDITION',
       heroTitle: 'The AI Valentine\'s & Date-Night Party Game',
-      heroSub: 'Perfect for Galentine\'s nights, couples parties, and friend dinners! Everyone scans a QR code on their phone (zero app download) and races to recreate studio artwork with AI.',
+      heroSub: 'Perfect for Galentine\'s nights, couples parties, and friend dinners! Everyone scans a QR code on their phone (zero app download) and races to recreate Valentine\'s studio artwork with AI.',
       heroImg: 'assets/hero-valentines.jpg?v=val1',
       heroAlt: 'Parisian rooftop Valentine\'s celebration with floating heart balloons, rose-gold lights, and friends toasting',
-      pillLeft: '💘 Date-Night Ready',
-      defaultPack: 'all',
-      showcaseTitle: '✨ Peek Inside the Studio Pack',
-      footerTag: 'Zero-install Valentine\'s & party game',
+      pillLeft: '💘 Valentine\'s Pack Live',
+      defaultPack: 'valentines',
+      showcaseTitle: '💘 Peek Inside the Valentine\'s Pack',
+      footerTag: 'Zero-install Valentine\'s & date-night party game',
       guestCta: '💘 Want to Host PromptClone at Your Valentine\'s or Next Party?',
       showcase: [
-        { img: 'assets/nye-4.jpg', alt: 'Art Deco Masquerade Gondola artwork', score: '🏆 91% Match', title: '🎭 Masquerade Gondola', prompt: '"Art Deco tuxedo foxes in golden masks gliding down a lantern-lit Venetian canal…"' },
-        { img: 'assets/nye-2.jpg', alt: 'Tuxedo Corgi Champagne Toast artwork', score: '🏆 90% Match', title: '🐶 Tuxedo Corgi Toast', prompt: '"Oil painting of a dapper corgi raising a champagne coupe on a rooftop balcony…"' },
-        { img: 'assets/holiday-4.jpg', alt: 'Stained-Glass Snow Globe Fox artwork', score: '🏆 89% Match', title: '🦊 Stained-Glass Fox', prompt: '"Backlit stained-glass fox curled up under northern lights inside a snow globe…"' },
+        { img: 'assets/val-1.jpg', alt: 'Cupid Cat Café Barista artwork', score: '🏆 94% Match', title: '🐱 Cupid Cat Barista', prompt: '"Watercolor ginger tabby cat with tiny pink angel wings pouring heart latte art at a Parisian café…"' },
+        { img: 'assets/val-2.jpg', alt: 'Disco Heart Roller Rink artwork', score: '🏆 91% Match', title: '🐧 Disco Heart Penguins', prompt: '"Two penguins in sequined jumpsuits and heart sunglasses roller-skating under a giant ruby heart disco ball…"' },
+        { img: 'assets/val-3.jpg', alt: 'Origami Love-Letter Balloon artwork', score: '🏆 90% Match', title: '🎈 Origami Love Balloon', prompt: '"3D paper-cut hot air balloon folded from pink love letters carrying two teddy bears sharing a strawberry…"' },
       ],
     },
     stpatricks: {
@@ -8614,6 +9058,27 @@ const App = (() => {
       guestCta: '🍀 Want to Host PromptClone at Your Next Party?',
       showcase: null,
     },
+    cincodemayo: {
+      id: 'cincodemayo',
+      label: '🌮 Cinco de Mayo Fiesta (May 1 – May 6)',
+      emoji: '🌮',
+      themeColor: '#1E2A78',
+      badge: '🌮 CINCO DE MAYO FIESTA EDITION',
+      heroTitle: 'The AI Cinco de Mayo & Fiesta Party Game',
+      heroSub: 'Spice up your courtyard fiesta, taco night, or office Cinco de Mayo celebration! Guests scan a QR code on their phone (zero app download) and battle to clone studio art with AI.',
+      heroImg: 'assets/hero-cincodemayo.jpg?v=cdm1',
+      heroAlt: 'Twilight Cinco de Mayo courtyard fiesta with colorful papel picado banners, marigolds, tacos, and toasting friends',
+      pillLeft: '🌮 Fiesta Ready',
+      defaultPack: 'all',
+      showcaseTitle: '🌮 Fiesta Favorites Inside the Studio Pack',
+      footerTag: 'Zero-install Cinco de Mayo & fiesta party game',
+      guestCta: '🌮 Want to Host PromptClone at Your Fiesta or Next Party?',
+      showcase: [
+        { img: 'assets/sum-1.jpg', alt: 'Surfing Golden Taco Wave artwork', score: '🏆 93% Match', title: '🌮 Surfing Taco Retriever', prompt: '"Golden retriever in teal sunglasses surfing a turquoise ocean wave balancing a plate of three crunchy tacos…"' },
+        { img: 'assets/hal-2.jpg', alt: 'Skeleton Mariachi Rooftop Jam artwork', score: '🏆 92% Match', title: '🎸 Rooftop Mariachi Band', prompt: '"Three cheerful sugar-skull skeletons in embroidered sombreros playing guitar, trumpet, and violin under marigolds…"' },
+        { img: 'assets/sum-2.jpg', alt: 'Flamingo Pineapple Pool DJ artwork', score: '🏆 90% Match', title: '🦩 Pineapple Pool DJ', prompt: '"Pink flamingo in shutter shades spinning records inside a giant floating inflatable pineapple booth…"' },
+      ],
+    },
     spring: {
       id: 'spring',
       label: '🌸 Spring & Patio Party (Mar 21 – May 31)',
@@ -8624,12 +9089,33 @@ const App = (() => {
       heroSub: 'Built for patio hangouts, spring birthdays, showers, and office mixers! Everyone scans a QR code on their phone (zero app download) and races to clone studio artwork with AI.',
       heroImg: 'assets/hero-party.jpg?v=p1',
       heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
-      pillLeft: '🌸 44 Studio Artworks',
+      pillLeft: '🌸 56 Studio Artworks',
       defaultPack: 'all',
       showcaseTitle: '✨ Peek Inside the Studio Pack',
       footerTag: 'Zero-install spring & group party game',
       guestCta: '🌸 Want to Host PromptClone at Your Next Party?',
       showcase: null,
+    },
+    july4: {
+      id: 'july4',
+      label: '🎆 4th of July Celebration (Jul 1 – Jul 6)',
+      emoji: '🎆',
+      themeColor: '#11245C',
+      badge: '🎆 4TH OF JULY EDITION',
+      heroTitle: 'The AI 4th of July & Fireworks Party Game',
+      heroSub: 'Perfect while waiting for the fireworks or hanging out at a backyard cookout! Guests scan a QR code on their phone (zero app download) and compete for the closest AI clone.',
+      heroImg: 'assets/hero-july4.jpg?v=j4_1',
+      heroAlt: '4th of July waterfront deck celebration with red, white, blue, and gold fireworks and friends holding glowing sparklers',
+      pillLeft: '🎆 Summer Pack Live',
+      defaultPack: 'summer',
+      showcaseTitle: '🎆 Peek Inside the Cookout & Summer Pack',
+      footerTag: 'Zero-install 4th of July & cookout party game',
+      guestCta: '🎆 Want to Host PromptClone at Your 4th of July Cookout?',
+      showcase: [
+        { img: 'assets/sum-3.jpg', alt: 'Backyard Grillmaster Bear artwork', score: '🏆 93% Match', title: '🐻 Backyard Grillmaster Bear', prompt: '"Storybook grizzly bear in a checkered apron and chef hat grilling towering cheeseburgers with watermelon and fireflies…"' },
+        { img: 'assets/sum-4.jpg', alt: 'Ice-Cream Cone Lighthouse artwork', score: '🏆 91% Match', title: '🍦 Ice-Cream Cone Lighthouse', prompt: '"Isometric 3D diorama of a seaside lighthouse built like a triple-scoop waffle cone with sprinkles and a red sailboat…"' },
+        { img: 'assets/sum-2.jpg', alt: 'Flamingo Pineapple Pool DJ artwork', score: '🏆 90% Match', title: '🦩 Pineapple Pool DJ', prompt: '"Pink flamingo in white shutter shades DJing inside a giant floating inflatable pineapple in a glowing pool…"' },
+      ],
     },
     summer: {
       id: 'summer',
@@ -8638,15 +9124,19 @@ const App = (() => {
       themeColor: '#113257',
       badge: '☀️ SUMMER & BBQ EDITION',
       heroTitle: 'The AI Summer BBQ & Backyard Party Game',
-      heroSub: 'Play anywhere — backyard BBQ, beach house, cabin weekend, or team offsite! No TV or app download required; everyone scans a QR on their phone and laughs at the AI reveals.',
-      heroImg: 'assets/hero-party.jpg?v=p1',
-      heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
-      pillLeft: '☀️ Summer Party Ready',
-      defaultPack: 'all',
-      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      heroSub: 'Play anywhere — backyard BBQ, beach house, cabin weekend, or team offsite! No TV or app download required; everyone scans a QR on their phone and laughs at the Summer Pack AI reveals.',
+      heroImg: 'assets/hero-summer.jpg?v=sum1',
+      heroAlt: 'Golden-hour backyard summer BBQ and pool party with glowing string lights, flamingo float, grill, and laughing friends',
+      pillLeft: '☀️ Summer Pack Live',
+      defaultPack: 'summer',
+      showcaseTitle: '☀️ Peek Inside the Summer & BBQ Pack',
       footerTag: 'Zero-install summer & backyard party game',
       guestCta: '☀️ Want to Host PromptClone at Your Summer Party?',
-      showcase: null,
+      showcase: [
+        { img: 'assets/sum-1.jpg', alt: 'Surfing Golden Taco Wave artwork', score: '🏆 94% Match', title: '🏄 Surfing Taco Retriever', prompt: '"Retro surf-poster golden retriever in teal sunglasses and Hawaiian shirt riding a wave with three crunchy tacos…"' },
+        { img: 'assets/sum-2.jpg', alt: 'Flamingo Pineapple Pool DJ artwork', score: '🏆 91% Match', title: '🦩 Pineapple Pool DJ', prompt: '"3D pink flamingo in shutter shades mixing records inside a giant floating inflatable pineapple in a backyard pool…"' },
+        { img: 'assets/sum-3.jpg', alt: 'Backyard Grillmaster Bear artwork', score: '🏆 90% Match', title: '🐻 Backyard Grillmaster Bear', prompt: '"Friendly grizzly bear in a red checkered apron and chef hat flipping towering cheeseburgers with fireflies…"' },
+      ],
     },
     halloween: {
       id: 'halloween',
@@ -8655,15 +9145,19 @@ const App = (() => {
       themeColor: '#291247',
       badge: '🎃 HALLOWEEN PARTY EDITION',
       heroTitle: 'The AI Halloween & Spooky Party Game',
-      heroSub: 'Costume party, office Halloween mixer, or spooky game night! Guests scan a QR code on their phones (zero app download) and race to recreate wild artworks with AI.',
-      heroImg: 'assets/hero-party.jpg?v=p1',
-      heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
-      pillLeft: '🎃 Spooky Party Ready',
-      defaultPack: 'all',
-      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      heroSub: 'Costume party, office Halloween mixer, or spooky game night! Guests scan a QR code on their phones (zero app download) and race to recreate our new Halloween Pack artworks with AI.',
+      heroImg: 'assets/hero-halloween.jpg?v=hal1',
+      heroAlt: 'Cozy-spooky Halloween porch party with glowing jack-o-lanterns, purple fairy lights, costumed friends, and full moon',
+      pillLeft: '🎃 Halloween Pack Live',
+      defaultPack: 'halloween',
+      showcaseTitle: '🎃 Peek Inside the Halloween Pack',
       footerTag: 'Zero-install Halloween & costume party game',
       guestCta: '🎃 Want to Host PromptClone at Your Halloween Party?',
-      showcase: null,
+      showcase: [
+        { img: 'assets/hal-1.jpg', alt: 'Witch Corgi Potion Brewery artwork', score: '🏆 94% Match', title: '🧙 Witch Corgi Cauldron', prompt: '"Fluffy corgi in a crooked starry purple witch hat and gold glasses stirring a glowing green candy-corn cauldron…"' },
+        { img: 'assets/hal-2.jpg', alt: 'Skeleton Mariachi Rooftop Jam artwork', score: '🏆 92% Match', title: '💀 Rooftop Skeleton Mariachi', prompt: '"Three colorful sugar-skull skeletons in embroidered sombreros playing guitar, trumpet, and violin under a huge full moon…"' },
+        { img: 'assets/hal-3.jpg', alt: 'Stained-Glass Ghost Train artwork', score: '🏆 90% Match', title: '🚂 Stained-Glass Ghost Train', prompt: '"Art Nouveau stained-glass mosaic of a friendly teal ghost conductor waving a lantern from a purple steam train…"' },
+      ],
     },
     thanksgiving: {
       id: 'thanksgiving',
@@ -8692,27 +9186,41 @@ const App = (() => {
       heroSub: 'Everyone scans a QR code on their phone (zero app download!), studies the same studio artwork, and races to describe it in their own words. AI recreates every guest\'s picture live!',
       heroImg: 'assets/hero-party.jpg?v=p1',
       heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
-      pillLeft: '🎉 44 Studio Artworks',
+      pillLeft: '🎉 56 Studio Artworks',
       defaultPack: 'all',
       showcaseTitle: '✨ Peek Inside the Studio Pack',
       footerTag: 'Zero-install AI party game for 2–40 phones',
       guestCta: '🎉 Want to Host PromptClone at Your Next Party?',
       showcase: [
         { img: 'assets/nye-1.jpg', alt: 'Disco Ball Astronaut DJ artwork', score: '🏆 93% Match', title: '🪩 Disco Ball Astronaut DJ', prompt: '"Astronaut in neon shutter shades spinning vinyl under a giant disco ball…"' },
-        { img: 'assets/holiday-5.jpg', alt: 'Claymation Penguin Chaos artwork', score: '🏆 88% Match', title: '🐧 Claymation Penguin Chaos', prompt: '"Stop-motion clay penguins tangled in twinkling lights on a wooden ladder…"' },
-        { img: 'assets/nye-3.jpg', alt: 'Claymation Midnight Clock Raccoons artwork', score: '🏆 89% Match', title: '🕰️ Clock Tower Raccoons', prompt: '"Three claymation raccoons in sparkly hats hanging off giant golden clock hands…"' },
+        { img: 'assets/val-1.jpg', alt: 'Cupid Cat Café Barista artwork', score: '🏆 92% Match', title: '🐱 Cupid Cat Barista', prompt: '"Watercolor ginger cat with tiny pink angel wings pouring heart latte art at a Parisian café…"' },
+        { img: 'assets/sum-1.jpg', alt: 'Surfing Golden Taco Wave artwork', score: '🏆 91% Match', title: '🏄 Surfing Taco Retriever', prompt: '"Retro surf-poster golden retriever in teal sunglasses riding a turquoise wave with three tacos…"' },
       ],
     },
   };
 
+  function getSuperBowlSundayDay(year) {
+    // 2nd Sunday of February for any year
+    const feb1Dow = new Date(year, 1, 1).getDay();
+    return 1 + ((7 - feb1Dow) % 7) + 7;
+  }
+
   function getCalendarThemeId(now = new Date()) {
+    const y = now.getFullYear();
     const m = now.getMonth() + 1; // 1–12
     const d = now.getDate();      // 1–31
     if ((m === 12 && d >= 26) || (m === 1 && d <= 5)) return 'nye';
     if (m === 12 && d <= 25) return 'christmas';
-    if (m === 2 && d <= 16) return 'valentines';
+    if (m === 2) {
+      const sbSun = getSuperBowlSundayDay(y);
+      if (d >= sbSun - 2 && d <= sbSun) return 'superbowl';
+      if (d <= 16) return 'valentines';
+      return 'party';
+    }
     if (m === 3 && d >= 10 && d <= 20) return 'stpatricks';
+    if (m === 5 && d >= 1 && d <= 6) return 'cincodemayo';
     if ((m === 3 && d >= 21) || m === 4 || m === 5) return 'spring';
+    if (m === 7 && d >= 1 && d <= 6) return 'july4';
     if (m >= 6 && m <= 8) return 'summer';
     if (m === 10 || (m === 11 && d <= 2)) return 'halloween';
     if (m === 11 && d >= 3) return 'thanksgiving';
@@ -9987,7 +10495,7 @@ const App = (() => {
         title: 'Holiday Season Pass',
         price: '$29.99',
         sub: 'One-time · 90 days',
-        perks: ['250 live AI images for every gathering', 'Christmas, NYE &amp; family parties covered', 'All 40 artworks + Custom Photo Mode'],
+        perks: ['250 live AI images for every gathering', 'Christmas, NYE &amp; seasonal parties covered', 'All 56 artworks + Custom Photo Mode'],
         featured: true,
       },
       {
@@ -10563,7 +11071,7 @@ const App = (() => {
     const themeBlockHtml = `
       <div class="card stack-sm">
         <strong class="small">🎨 Party Theme (Auto Calendar)</strong>
-        <p class="xs muted" style="margin:0;">Automatically switches across the year (Christmas → NYE → Valentine's → St. Patrick's → Spring → Summer → Halloween → Thanksgiving). Or pick any theme manually:</p>
+        <p class="xs muted" style="margin:0;">Automatically switches across all 12 seasonal themes (NYE → Big Game → Valentine's → St. Patrick's → Cinco de Mayo → 4th of July → Summer → Halloween → Thanksgiving → Christmas). Or pick any theme manually:</p>
         <select class="select" id="set-theme-sel">
           <option value="" ${!curOv ? 'selected' : ''}>🗓️ Auto by Calendar (Today: ${esc(calTheme.label)})</option>
           ${Object.values(SEASONAL_THEMES).map(t => `<option value="${t.id}" ${curOv === t.id ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}

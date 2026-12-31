@@ -27,24 +27,21 @@ const Games = (() => {
   // =========================================================================
   function createPromptClone(App) {
     const initialTheme = App.getActiveTheme ? App.getActiveTheme() : null;
-    let activePack = initialTheme?.defaultPack || 'holiday'; // 'nye' | 'holiday' | 'studio' | 'all'
+    let activePack = initialTheme?.defaultPack || 'holiday'; // 'nye' | 'valentines' | 'summer' | 'halloween' | 'holiday' | 'studio' | 'all'
+    const SEASONAL_PACKS = new Set(['nye', 'valentines', 'summer', 'halloween', 'holiday']);
     function buildDeck(packKey) {
       const list = GAME_DATA.promptClone.challenges;
       const allIdxs = list.map((_, i) => i);
-      if (packKey === 'nye') {
-        const nye = shuffle(allIdxs.filter(i => list[i].pack === 'nye'));
-        return nye.length ? nye : shuffle(allIdxs);
-      }
-      if (packKey === 'holiday') {
-        const hol = shuffle(allIdxs.filter(i => list[i].pack === 'holiday'));
-        return hol.length ? hol : shuffle(allIdxs);
+      if (SEASONAL_PACKS.has(packKey)) {
+        const sub = shuffle(allIdxs.filter(i => list[i].pack === packKey));
+        return sub.length ? sub : shuffle(allIdxs);
       }
       if (packKey === 'studio') {
-        const stu = shuffle(allIdxs.filter(i => list[i].pack !== 'holiday' && list[i].pack !== 'nye'));
+        const stu = shuffle(allIdxs.filter(i => !SEASONAL_PACKS.has(list[i].pack)));
         return stu.length ? stu : shuffle(allIdxs);
       }
-      const featured = shuffle(allIdxs.filter(i => list[i].pack === 'nye' || list[i].pack === 'holiday'));
-      const rest = shuffle(allIdxs.filter(i => list[i].pack !== 'nye' && list[i].pack !== 'holiday'));
+      const featured = shuffle(allIdxs.filter(i => SEASONAL_PACKS.has(list[i].pack)));
+      const rest = shuffle(allIdxs.filter(i => !SEASONAL_PACKS.has(list[i].pack)));
       return [...featured, ...rest];
     }
     let deck = buildDeck(activePack);
@@ -867,13 +864,24 @@ const Games = (() => {
       const aiImgLabel = LiveAI.getActiveImageLabel();
 
       if (phase === 'lobby') {
-        const nyeCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'nye').length;
-        const holCount = GAME_DATA.promptClone.challenges.filter(c => c.pack === 'holiday').length;
-        const stuCount = GAME_DATA.promptClone.challenges.length - holCount - nyeCount;
+        const allChallenges = GAME_DATA.promptClone.challenges;
+        const nyeCount = allChallenges.filter(c => c.pack === 'nye').length;
+        const valCount = allChallenges.filter(c => c.pack === 'valentines').length;
+        const sumCount = allChallenges.filter(c => c.pack === 'summer').length;
+        const halCount = allChallenges.filter(c => c.pack === 'halloween').length;
+        const holCount = allChallenges.filter(c => c.pack === 'holiday').length;
+        const stuCount = allChallenges.filter(c => !SEASONAL_PACKS.has(c.pack)).length;
         const paywallLocked = needsPassToContinue();
         const curPassSt = LiveAI.getCachedPassStatus ? LiveAI.getCachedPassStatus() : null;
         const globalFull = paywallLocked && !!curPassSt?.globalExhausted;
-        const packBadge = target.pack === 'nye' ? '🥂 NYE Pack' : target.pack === 'holiday' ? '🎄 Holiday Pack' : '🎨 Studio Mix';
+        const packBadgeMap = {
+          nye: '🥂 NYE Pack',
+          valentines: '💘 Valentine\'s Pack',
+          summer: '☀️ Summer Pack',
+          halloween: '🎃 Halloween Pack',
+          holiday: '🎄 Holiday Pack',
+        };
+        const packBadge = packBadgeMap[target.pack] || '🎨 Studio Mix';
         root.innerHTML = `
           <div class="stack fade-in">
             <div class="row-between">
@@ -905,9 +913,12 @@ const Games = (() => {
                 <div class="row" style="flex-wrap:wrap;gap:6px;">
                   <strong class="xs muted">Art Pack:</strong>
                   <button class="btn btn-sm ${activePack === 'nye' ? 'btn-primary' : ''}" data-pack="nye">🥂 NYE (${nyeCount})</button>
+                  <button class="btn btn-sm ${activePack === 'valentines' ? 'btn-primary' : ''}" data-pack="valentines">💘 Valentine's (${valCount})</button>
+                  <button class="btn btn-sm ${activePack === 'summer' ? 'btn-primary' : ''}" data-pack="summer">☀️ Summer (${sumCount})</button>
+                  <button class="btn btn-sm ${activePack === 'halloween' ? 'btn-primary' : ''}" data-pack="halloween">🎃 Halloween (${halCount})</button>
                   <button class="btn btn-sm ${activePack === 'holiday' ? 'btn-primary' : ''}" data-pack="holiday">🎄 Holiday &amp; Winter (${holCount})</button>
                   <button class="btn btn-sm ${activePack === 'studio' ? 'btn-primary' : ''}" data-pack="studio">🎨 Studio Classics (${stuCount})</button>
-                  <button class="btn btn-sm ${activePack === 'all' ? 'btn-primary' : ''}" data-pack="all">✨ All ${GAME_DATA.promptClone.challenges.length}</button>
+                  <button class="btn btn-sm ${activePack === 'all' ? 'btn-primary' : ''}" data-pack="all">✨ All ${allChallenges.length}</button>
                 </div>
                 <span class="tag ${LiveAI.hasRealImageAI() ? 'tag-kid' : 'tag-gold'}">🤖 ${esc(aiImgLabel)}</span>
               </div>

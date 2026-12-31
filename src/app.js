@@ -53,6 +53,27 @@ const App = (() => {
         { img: 'assets/holiday-1.jpg', alt: 'Gingerbread Ski Resort holiday artwork', score: '🏆 90% Match', title: '🎿 Gingerbread Ski Resort', prompt: '"Candy-cane ski lift over a frosting mountain with gingerbread skiers and gumdrops…"' },
       ],
     },
+    superbowl: {
+      id: 'superbowl',
+      label: '🏈 Big Game Watch Party (Feb Weekend)',
+      emoji: '🏈',
+      themeColor: '#113622',
+      badge: '🏈 BIG GAME WATCH PARTY EDITION',
+      heroTitle: 'The AI Big Game & Halftime Party Game',
+      heroSub: 'Keep the whole living room hyped during commercials and halftime! Guests scan a QR code on their phone (zero app download) and race to clone hilarious studio art live.',
+      heroImg: 'assets/hero-superbowl.jpg?v=sb1',
+      heroAlt: 'Friends cheering at a Big Game living-room football watch party with nachos, wings, foam fingers, and stadium lights',
+      pillLeft: '🏈 Halftime Ready',
+      defaultPack: 'all',
+      showcaseTitle: '🏈 Fan-Favorite Studio Artworks',
+      footerTag: 'Zero-install watch-party & halftime game',
+      guestCta: '🏈 Want to Host PromptClone at Your Next Watch Party?',
+      showcase: [
+        { img: 'assets/sum-3.jpg', alt: 'Backyard Grillmaster Bear artwork', score: '🏆 93% Match', title: '🐻 Tailgate Grillmaster Bear', prompt: '"Grizzly bear in a checkered apron and chef hat flipping towering cheeseburgers on a smoking grill…"' },
+        { img: 'assets/nye-1.jpg', alt: 'Disco Ball Astronaut DJ artwork', score: '🏆 91% Match', title: '🪩 Halftime Astronaut DJ', prompt: '"Astronaut in neon shutter shades spinning vinyl under a giant disco ball and fireworks…"' },
+        { img: 'assets/sum-1.jpg', alt: 'Surfing Golden Taco Wave artwork', score: '🏆 90% Match', title: '🌮 Surfing Golden Retriever', prompt: '"Golden retriever in teal sunglasses and Hawaiian shirt surfing a turquoise wave with tacos…"' },
+      ],
+    },
     valentines: {
       id: 'valentines',
       label: '💘 Valentine\'s & Galentine\'s (Feb 1 – Feb 16)',
@@ -60,18 +81,18 @@ const App = (() => {
       themeColor: '#4A1028',
       badge: '💘 VALENTINE\'S & GALENTINE\'S EDITION',
       heroTitle: 'The AI Valentine\'s & Date-Night Party Game',
-      heroSub: 'Perfect for Galentine\'s nights, couples parties, and friend dinners! Everyone scans a QR code on their phone (zero app download) and races to recreate studio artwork with AI.',
+      heroSub: 'Perfect for Galentine\'s nights, couples parties, and friend dinners! Everyone scans a QR code on their phone (zero app download) and races to recreate Valentine\'s studio artwork with AI.',
       heroImg: 'assets/hero-valentines.jpg?v=val1',
       heroAlt: 'Parisian rooftop Valentine\'s celebration with floating heart balloons, rose-gold lights, and friends toasting',
-      pillLeft: '💘 Date-Night Ready',
-      defaultPack: 'all',
-      showcaseTitle: '✨ Peek Inside the Studio Pack',
-      footerTag: 'Zero-install Valentine\'s & party game',
+      pillLeft: '💘 Valentine\'s Pack Live',
+      defaultPack: 'valentines',
+      showcaseTitle: '💘 Peek Inside the Valentine\'s Pack',
+      footerTag: 'Zero-install Valentine\'s & date-night party game',
       guestCta: '💘 Want to Host PromptClone at Your Valentine\'s or Next Party?',
       showcase: [
-        { img: 'assets/nye-4.jpg', alt: 'Art Deco Masquerade Gondola artwork', score: '🏆 91% Match', title: '🎭 Masquerade Gondola', prompt: '"Art Deco tuxedo foxes in golden masks gliding down a lantern-lit Venetian canal…"' },
-        { img: 'assets/nye-2.jpg', alt: 'Tuxedo Corgi Champagne Toast artwork', score: '🏆 90% Match', title: '🐶 Tuxedo Corgi Toast', prompt: '"Oil painting of a dapper corgi raising a champagne coupe on a rooftop balcony…"' },
-        { img: 'assets/holiday-4.jpg', alt: 'Stained-Glass Snow Globe Fox artwork', score: '🏆 89% Match', title: '🦊 Stained-Glass Fox', prompt: '"Backlit stained-glass fox curled up under northern lights inside a snow globe…"' },
+        { img: 'assets/val-1.jpg', alt: 'Cupid Cat Café Barista artwork', score: '🏆 94% Match', title: '🐱 Cupid Cat Barista', prompt: '"Watercolor ginger tabby cat with tiny pink angel wings pouring heart latte art at a Parisian café…"' },
+        { img: 'assets/val-2.jpg', alt: 'Disco Heart Roller Rink artwork', score: '🏆 91% Match', title: '🐧 Disco Heart Penguins', prompt: '"Two penguins in sequined jumpsuits and heart sunglasses roller-skating under a giant ruby heart disco ball…"' },
+        { img: 'assets/val-3.jpg', alt: 'Origami Love-Letter Balloon artwork', score: '🏆 90% Match', title: '🎈 Origami Love Balloon', prompt: '"3D paper-cut hot air balloon folded from pink love letters carrying two teddy bears sharing a strawberry…"' },
       ],
     },
     stpatricks: {
@@ -91,6 +112,27 @@ const App = (() => {
       guestCta: '🍀 Want to Host PromptClone at Your Next Party?',
       showcase: null,
     },
+    cincodemayo: {
+      id: 'cincodemayo',
+      label: '🌮 Cinco de Mayo Fiesta (May 1 – May 6)',
+      emoji: '🌮',
+      themeColor: '#1E2A78',
+      badge: '🌮 CINCO DE MAYO FIESTA EDITION',
+      heroTitle: 'The AI Cinco de Mayo & Fiesta Party Game',
+      heroSub: 'Spice up your courtyard fiesta, taco night, or office Cinco de Mayo celebration! Guests scan a QR code on their phone (zero app download) and battle to clone studio art with AI.',
+      heroImg: 'assets/hero-cincodemayo.jpg?v=cdm1',
+      heroAlt: 'Twilight Cinco de Mayo courtyard fiesta with colorful papel picado banners, marigolds, tacos, and toasting friends',
+      pillLeft: '🌮 Fiesta Ready',
+      defaultPack: 'all',
+      showcaseTitle: '🌮 Fiesta Favorites Inside the Studio Pack',
+      footerTag: 'Zero-install Cinco de Mayo & fiesta party game',
+      guestCta: '🌮 Want to Host PromptClone at Your Fiesta or Next Party?',
+      showcase: [
+        { img: 'assets/sum-1.jpg', alt: 'Surfing Golden Taco Wave artwork', score: '🏆 93% Match', title: '🌮 Surfing Taco Retriever', prompt: '"Golden retriever in teal sunglasses surfing a turquoise ocean wave balancing a plate of three crunchy tacos…"' },
+        { img: 'assets/hal-2.jpg', alt: 'Skeleton Mariachi Rooftop Jam artwork', score: '🏆 92% Match', title: '🎸 Rooftop Mariachi Band', prompt: '"Three cheerful sugar-skull skeletons in embroidered sombreros playing guitar, trumpet, and violin under marigolds…"' },
+        { img: 'assets/sum-2.jpg', alt: 'Flamingo Pineapple Pool DJ artwork', score: '🏆 90% Match', title: '🦩 Pineapple Pool DJ', prompt: '"Pink flamingo in shutter shades spinning records inside a giant floating inflatable pineapple booth…"' },
+      ],
+    },
     spring: {
       id: 'spring',
       label: '🌸 Spring & Patio Party (Mar 21 – May 31)',
@@ -101,12 +143,33 @@ const App = (() => {
       heroSub: 'Built for patio hangouts, spring birthdays, showers, and office mixers! Everyone scans a QR code on their phone (zero app download) and races to clone studio artwork with AI.',
       heroImg: 'assets/hero-party.jpg?v=p1',
       heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
-      pillLeft: '🌸 44 Studio Artworks',
+      pillLeft: '🌸 56 Studio Artworks',
       defaultPack: 'all',
       showcaseTitle: '✨ Peek Inside the Studio Pack',
       footerTag: 'Zero-install spring & group party game',
       guestCta: '🌸 Want to Host PromptClone at Your Next Party?',
       showcase: null,
+    },
+    july4: {
+      id: 'july4',
+      label: '🎆 4th of July Celebration (Jul 1 – Jul 6)',
+      emoji: '🎆',
+      themeColor: '#11245C',
+      badge: '🎆 4TH OF JULY EDITION',
+      heroTitle: 'The AI 4th of July & Fireworks Party Game',
+      heroSub: 'Perfect while waiting for the fireworks or hanging out at a backyard cookout! Guests scan a QR code on their phone (zero app download) and compete for the closest AI clone.',
+      heroImg: 'assets/hero-july4.jpg?v=j4_1',
+      heroAlt: '4th of July waterfront deck celebration with red, white, blue, and gold fireworks and friends holding glowing sparklers',
+      pillLeft: '🎆 Summer Pack Live',
+      defaultPack: 'summer',
+      showcaseTitle: '🎆 Peek Inside the Cookout & Summer Pack',
+      footerTag: 'Zero-install 4th of July & cookout party game',
+      guestCta: '🎆 Want to Host PromptClone at Your 4th of July Cookout?',
+      showcase: [
+        { img: 'assets/sum-3.jpg', alt: 'Backyard Grillmaster Bear artwork', score: '🏆 93% Match', title: '🐻 Backyard Grillmaster Bear', prompt: '"Storybook grizzly bear in a checkered apron and chef hat grilling towering cheeseburgers with watermelon and fireflies…"' },
+        { img: 'assets/sum-4.jpg', alt: 'Ice-Cream Cone Lighthouse artwork', score: '🏆 91% Match', title: '🍦 Ice-Cream Cone Lighthouse', prompt: '"Isometric 3D diorama of a seaside lighthouse built like a triple-scoop waffle cone with sprinkles and a red sailboat…"' },
+        { img: 'assets/sum-2.jpg', alt: 'Flamingo Pineapple Pool DJ artwork', score: '🏆 90% Match', title: '🦩 Pineapple Pool DJ', prompt: '"Pink flamingo in white shutter shades DJing inside a giant floating inflatable pineapple in a glowing pool…"' },
+      ],
     },
     summer: {
       id: 'summer',
@@ -115,15 +178,19 @@ const App = (() => {
       themeColor: '#113257',
       badge: '☀️ SUMMER & BBQ EDITION',
       heroTitle: 'The AI Summer BBQ & Backyard Party Game',
-      heroSub: 'Play anywhere — backyard BBQ, beach house, cabin weekend, or team offsite! No TV or app download required; everyone scans a QR on their phone and laughs at the AI reveals.',
-      heroImg: 'assets/hero-party.jpg?v=p1',
-      heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
-      pillLeft: '☀️ Summer Party Ready',
-      defaultPack: 'all',
-      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      heroSub: 'Play anywhere — backyard BBQ, beach house, cabin weekend, or team offsite! No TV or app download required; everyone scans a QR on their phone and laughs at the Summer Pack AI reveals.',
+      heroImg: 'assets/hero-summer.jpg?v=sum1',
+      heroAlt: 'Golden-hour backyard summer BBQ and pool party with glowing string lights, flamingo float, grill, and laughing friends',
+      pillLeft: '☀️ Summer Pack Live',
+      defaultPack: 'summer',
+      showcaseTitle: '☀️ Peek Inside the Summer & BBQ Pack',
       footerTag: 'Zero-install summer & backyard party game',
       guestCta: '☀️ Want to Host PromptClone at Your Summer Party?',
-      showcase: null,
+      showcase: [
+        { img: 'assets/sum-1.jpg', alt: 'Surfing Golden Taco Wave artwork', score: '🏆 94% Match', title: '🏄 Surfing Taco Retriever', prompt: '"Retro surf-poster golden retriever in teal sunglasses and Hawaiian shirt riding a wave with three crunchy tacos…"' },
+        { img: 'assets/sum-2.jpg', alt: 'Flamingo Pineapple Pool DJ artwork', score: '🏆 91% Match', title: '🦩 Pineapple Pool DJ', prompt: '"3D pink flamingo in shutter shades mixing records inside a giant floating inflatable pineapple in a backyard pool…"' },
+        { img: 'assets/sum-3.jpg', alt: 'Backyard Grillmaster Bear artwork', score: '🏆 90% Match', title: '🐻 Backyard Grillmaster Bear', prompt: '"Friendly grizzly bear in a red checkered apron and chef hat flipping towering cheeseburgers with fireflies…"' },
+      ],
     },
     halloween: {
       id: 'halloween',
@@ -132,15 +199,19 @@ const App = (() => {
       themeColor: '#291247',
       badge: '🎃 HALLOWEEN PARTY EDITION',
       heroTitle: 'The AI Halloween & Spooky Party Game',
-      heroSub: 'Costume party, office Halloween mixer, or spooky game night! Guests scan a QR code on their phones (zero app download) and race to recreate wild artworks with AI.',
-      heroImg: 'assets/hero-party.jpg?v=p1',
-      heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
-      pillLeft: '🎃 Spooky Party Ready',
-      defaultPack: 'all',
-      showcaseTitle: '✨ Peek Inside the Studio Pack',
+      heroSub: 'Costume party, office Halloween mixer, or spooky game night! Guests scan a QR code on their phones (zero app download) and race to recreate our new Halloween Pack artworks with AI.',
+      heroImg: 'assets/hero-halloween.jpg?v=hal1',
+      heroAlt: 'Cozy-spooky Halloween porch party with glowing jack-o-lanterns, purple fairy lights, costumed friends, and full moon',
+      pillLeft: '🎃 Halloween Pack Live',
+      defaultPack: 'halloween',
+      showcaseTitle: '🎃 Peek Inside the Halloween Pack',
       footerTag: 'Zero-install Halloween & costume party game',
       guestCta: '🎃 Want to Host PromptClone at Your Halloween Party?',
-      showcase: null,
+      showcase: [
+        { img: 'assets/hal-1.jpg', alt: 'Witch Corgi Potion Brewery artwork', score: '🏆 94% Match', title: '🧙 Witch Corgi Cauldron', prompt: '"Fluffy corgi in a crooked starry purple witch hat and gold glasses stirring a glowing green candy-corn cauldron…"' },
+        { img: 'assets/hal-2.jpg', alt: 'Skeleton Mariachi Rooftop Jam artwork', score: '🏆 92% Match', title: '💀 Rooftop Skeleton Mariachi', prompt: '"Three colorful sugar-skull skeletons in embroidered sombreros playing guitar, trumpet, and violin under a huge full moon…"' },
+        { img: 'assets/hal-3.jpg', alt: 'Stained-Glass Ghost Train artwork', score: '🏆 90% Match', title: '🚂 Stained-Glass Ghost Train', prompt: '"Art Nouveau stained-glass mosaic of a friendly teal ghost conductor waving a lantern from a purple steam train…"' },
+      ],
     },
     thanksgiving: {
       id: 'thanksgiving',
@@ -169,27 +240,41 @@ const App = (() => {
       heroSub: 'Everyone scans a QR code on their phone (zero app download!), studies the same studio artwork, and races to describe it in their own words. AI recreates every guest\'s picture live!',
       heroImg: 'assets/hero-party.jpg?v=p1',
       heroAlt: 'Friends celebrating game night with confetti, string lights, and glowing party Polaroids',
-      pillLeft: '🎉 44 Studio Artworks',
+      pillLeft: '🎉 56 Studio Artworks',
       defaultPack: 'all',
       showcaseTitle: '✨ Peek Inside the Studio Pack',
       footerTag: 'Zero-install AI party game for 2–40 phones',
       guestCta: '🎉 Want to Host PromptClone at Your Next Party?',
       showcase: [
         { img: 'assets/nye-1.jpg', alt: 'Disco Ball Astronaut DJ artwork', score: '🏆 93% Match', title: '🪩 Disco Ball Astronaut DJ', prompt: '"Astronaut in neon shutter shades spinning vinyl under a giant disco ball…"' },
-        { img: 'assets/holiday-5.jpg', alt: 'Claymation Penguin Chaos artwork', score: '🏆 88% Match', title: '🐧 Claymation Penguin Chaos', prompt: '"Stop-motion clay penguins tangled in twinkling lights on a wooden ladder…"' },
-        { img: 'assets/nye-3.jpg', alt: 'Claymation Midnight Clock Raccoons artwork', score: '🏆 89% Match', title: '🕰️ Clock Tower Raccoons', prompt: '"Three claymation raccoons in sparkly hats hanging off giant golden clock hands…"' },
+        { img: 'assets/val-1.jpg', alt: 'Cupid Cat Café Barista artwork', score: '🏆 92% Match', title: '🐱 Cupid Cat Barista', prompt: '"Watercolor ginger cat with tiny pink angel wings pouring heart latte art at a Parisian café…"' },
+        { img: 'assets/sum-1.jpg', alt: 'Surfing Golden Taco Wave artwork', score: '🏆 91% Match', title: '🏄 Surfing Taco Retriever', prompt: '"Retro surf-poster golden retriever in teal sunglasses riding a turquoise wave with three tacos…"' },
       ],
     },
   };
 
+  function getSuperBowlSundayDay(year) {
+    // 2nd Sunday of February for any year
+    const feb1Dow = new Date(year, 1, 1).getDay();
+    return 1 + ((7 - feb1Dow) % 7) + 7;
+  }
+
   function getCalendarThemeId(now = new Date()) {
+    const y = now.getFullYear();
     const m = now.getMonth() + 1; // 1–12
     const d = now.getDate();      // 1–31
     if ((m === 12 && d >= 26) || (m === 1 && d <= 5)) return 'nye';
     if (m === 12 && d <= 25) return 'christmas';
-    if (m === 2 && d <= 16) return 'valentines';
+    if (m === 2) {
+      const sbSun = getSuperBowlSundayDay(y);
+      if (d >= sbSun - 2 && d <= sbSun) return 'superbowl';
+      if (d <= 16) return 'valentines';
+      return 'party';
+    }
     if (m === 3 && d >= 10 && d <= 20) return 'stpatricks';
+    if (m === 5 && d >= 1 && d <= 6) return 'cincodemayo';
     if ((m === 3 && d >= 21) || m === 4 || m === 5) return 'spring';
+    if (m === 7 && d >= 1 && d <= 6) return 'july4';
     if (m >= 6 && m <= 8) return 'summer';
     if (m === 10 || (m === 11 && d <= 2)) return 'halloween';
     if (m === 11 && d >= 3) return 'thanksgiving';
@@ -1464,7 +1549,7 @@ const App = (() => {
         title: 'Holiday Season Pass',
         price: '$29.99',
         sub: 'One-time · 90 days',
-        perks: ['250 live AI images for every gathering', 'Christmas, NYE &amp; family parties covered', 'All 40 artworks + Custom Photo Mode'],
+        perks: ['250 live AI images for every gathering', 'Christmas, NYE &amp; seasonal parties covered', 'All 56 artworks + Custom Photo Mode'],
         featured: true,
       },
       {
@@ -2040,7 +2125,7 @@ const App = (() => {
     const themeBlockHtml = `
       <div class="card stack-sm">
         <strong class="small">🎨 Party Theme (Auto Calendar)</strong>
-        <p class="xs muted" style="margin:0;">Automatically switches across the year (Christmas → NYE → Valentine's → St. Patrick's → Spring → Summer → Halloween → Thanksgiving). Or pick any theme manually:</p>
+        <p class="xs muted" style="margin:0;">Automatically switches across all 12 seasonal themes (NYE → Big Game → Valentine's → St. Patrick's → Cinco de Mayo → 4th of July → Summer → Halloween → Thanksgiving → Christmas). Or pick any theme manually:</p>
         <select class="select" id="set-theme-sel">
           <option value="" ${!curOv ? 'selected' : ''}>🗓️ Auto by Calendar (Today: ${esc(calTheme.label)})</option>
           ${Object.values(SEASONAL_THEMES).map(t => `<option value="${t.id}" ${curOv === t.id ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}
