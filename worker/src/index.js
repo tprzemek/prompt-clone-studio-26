@@ -124,10 +124,102 @@ async function verifyStripeSignature(rawBody, sigHeader, secret) {
 }
 
 const FUNNEL_EVENTS = new Set(['landing', 'step1', 'step2', 'checkout_click', 'paid']);
+const ALLOWED_FUNNEL_SLUGS = new Set([
+  'home',
+  'direct',
+  'christmas-party-game',
+  'office-holiday-party-game',
+  'jackbox-alternative',
+  'prompt-engineering-game-for-teams',
+  'super-bowl-party-game',
+]);
+const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+function normalizeClientIp(request) {
+  const raw = String(request?.headers?.get('CF-Connecting-IP') || 'anon').trim();
+  if (!raw || raw === 'anon') return 'anon';
+  // Collapse IPv6 to /56 prefix so single residential connections cannot bypass limits by rotating host bits
+  if (raw.includes(':')) {
+    const clean = raw.toLowerCase().split('%')[0];
+    return `v6:${clean.split(':').slice(0, 4).join(':')}`;
+  }
+  return raw;
+}
+
+function isAllowedOrigin(request, env, url) {
+  const origin = request.headers.get('Origin');
+  if (!origin) return true; // Non-CORS / same-origin / server-side
+  try {
+    const o = new URL(origin);
+    if (o.origin === url.origin) return true;
+    if (env.PUBLIC_URL && o.origin === new URL(env.PUBLIC_URL).origin) return true;
+    if (o.hostname === 'localhost' || o.hostname === '127.0.0.1') return true;
+  } catch (_) {}
+  return false;
+}
+
+function extractVipHeader(request, url) {
+  const hdr = request.headers.get('X-Vip-Code') || '';
+  if (hdr) return hdr.trim();
+  const auth = request.headers.get('Authorization') || '';
+  if (auth.startsWith('Bearer ')) return auth.slice(7).trim();
+  return (url.searchParams.get('vip') || '').trim();
+}
+
+function detectImageMagic(u8) {
+  if (!u8 || u8.byteLength < 12) return null;
+  if (u8[0] === 0xff && u8[1] === 0xd8 && u8[2] === 0xff) return 'image/jpeg';
+  if (u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4e && u8[3] === 0x47) return 'image/png';
+  if (
+    u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 &&
+    u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50
+  ) return 'image/webp';
+  return null;
+}
 
 function sanitizeSlug(raw) {
   const s = String(raw || '').trim().toLowerCase().replace(/^\/+/, '').replace(/\/+$/, '').replace(/[^a-z0-9_-]/g, '-').slice(0, 80);
-  return s || 'direct';
+  if (!s) return 'direct';
+  return ALLOWED_FUNNEL_SLUGS.has(s) ? s : 'other';
+}
+
+// Single-threaded atomic Durable Object RPC helper (reuses SQLite-backed ROOM_HUB with reserved __Q__ prefix)
+async function callQuotaDO(env, scopeName, path, payload) {
+  if (!env.ROOM_HUB) return null;
+  try {
+    const id = env.ROOM_HUB.idFromName(scopeName);
+    const stub = env.ROOM_HUB.get(id);
+    const res = await stub.fetch(`https://quota.internal${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Internal-Quota': '1' },
+      body: JSON.stringify(payload || {}),
+    });
+    return await res.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+// Atomic sliding/fixed-window rate-limit counter via DO (with safe KV fallback if DO not bound in local mock)
+const LOCAL_MEM_RL = new Map();
+async function bumpQuotaCounter(env, scopeName, key, limit, windowMs, { peekOnly = false } = {}) {
+  const doRes = await callQuotaDO(env, scopeName, '/__quota/bump-counter', { key, limit, windowMs, peekOnly });
+  if (doRes && typeof doRes.allowed === 'boolean') return doRes;
+
+  // Fallback when ROOM_HUB isn't mocked in minimal test harnesses
+  const now = Date.now();
+  const fullKey = `${scopeName}:${key}`;
+  const cur = LOCAL_MEM_RL.get(fullKey);
+  if (!cur || now >= cur.resetAt) {
+    if (peekOnly) return { allowed: true, count: 0, remaining: limit };
+    const next = { count: 1, resetAt: now + windowMs };
+    LOCAL_MEM_RL.set(fullKey, next);
+    return { allowed: true, count: 1, remaining: Math.max(0, limit - 1) };
+  }
+  if (cur.count >= limit) return { allowed: false, count: cur.count, remaining: 0 };
+  if (peekOnly) return { allowed: true, count: cur.count, remaining: Math.max(0, limit - cur.count) };
+  cur.count += 1;
+  return { allowed: true, count: cur.count, remaining: Math.max(0, limit - cur.count) };
 }
 
 async function recordFunnelEvent(env, rawSlug, event, revenueCents = 0) {
@@ -201,6 +293,8 @@ async function revokePassToken(env, passToken, reason = 'refunded') {
     rec.creditsRemaining = 0;
     const ttl = Math.max(86400, Math.floor(((rec.expiresAt || Date.now() + 86400000) - Date.now()) / 1000));
     await env.STORE.put(`pass:${passToken}`, JSON.stringify(rec), { expirationTtl: ttl });
+    // Immediately invalidate atomic DO cache so revoked pass cannot squeeze extra generations during KV propagation
+    await callQuotaDO(env, `__QPASS__:${passToken}`, '/__quota/revoke-pass', { reason });
     return true;
   } catch (_) {
     return false;
@@ -225,11 +319,11 @@ function pacificDayKey(date = new Date()) {
 
 async function getFreeUsage(env, request) {
   const limit = Number(env.FREE_DAILY_LIMIT || 4);
-  const globalLimit = Number(env.FREE_GLOBAL_DAILY_LIMIT || 500);
+  const globalLimit = Number(env.FREE_GLOBAL_DAILY_LIMIT || 150);
   if (!env.STORE) {
-    return { used: 0, limit, remaining: limit, trialUsed: false, globalExhausted: false, key: null, globalKey: null, record: null };
+    return { used: 0, limit, remaining: limit, trialUsed: false, globalExhausted: false, key: null, globalKey: null, record: null, ip: 'anon' };
   }
-  const ip = request.headers.get('CF-Connecting-IP') || 'anon';
+  const ip = normalizeClientIp(request);
   const day = pacificDayKey();
   const key = `trial30:${ip}`;
   const globalKey = `free_global:${day}`;
@@ -252,7 +346,7 @@ async function getFreeUsage(env, request) {
   const trialUsed = !!rec.completed || rec.used >= limit || !!windowExpired;
   const globalExhausted = globalUsed >= globalLimit;
   const remaining = (trialUsed || globalExhausted) ? 0 : Math.max(0, limit - rec.used);
-  return { used: rec.used, limit, remaining, trialUsed, globalUsed, globalLimit, globalExhausted, key, globalKey, record: rec };
+  return { used: rec.used, limit, remaining, trialUsed, globalUsed, globalLimit, globalExhausted, key, globalKey, record: rec, ip, day };
 }
 
 async function checkAndConsumeCredit(env, request, passToken, roundId = '') {
@@ -261,7 +355,7 @@ async function checkAndConsumeCredit(env, request, passToken, roundId = '') {
     return { ok: true, tier: 'vip', remaining: 999 };
   }
 
-  // 1. Paid Party Pass in KV (NEVER throttled by free-trial caps!)
+  // 1. Paid Party Pass — strictly atomic check-and-decrement via Durable Object (closes KV race condition!)
   if (passToken && env.STORE) {
     const raw = await env.STORE.get(`pass:${passToken}`);
     if (raw) {
@@ -272,6 +366,23 @@ async function checkAndConsumeCredit(env, request, passToken, roundId = '') {
       if (rec.expiresAt && Date.now() > rec.expiresAt) {
         return { ok: false, status: 402, error: 'Your Party Pass has expired. Grab a fresh pass to keep generating!' };
       }
+      const doRes = await callQuotaDO(env, `__QPASS__:${passToken}`, '/__quota/consume-pass', {
+        seed: {
+          tier: rec.tier,
+          creditsRemaining: rec.creditsRemaining || 0,
+          creditsTotal: rec.creditsTotal || rec.creditsRemaining || 80,
+          expiresAt: rec.expiresAt || (Date.now() + 86400000),
+          revoked: !!rec.revoked,
+        },
+      });
+      if (doRes) {
+        if (!doRes.ok) return { ok: false, status: 402, error: doRes.error || 'All Party Pass credits used!' };
+        rec.creditsRemaining = doRes.remaining;
+        const ttl = Math.max(60, Math.floor(((rec.expiresAt || Date.now() + 86400000) - Date.now()) / 1000));
+        await env.STORE.put(`pass:${passToken}`, JSON.stringify(rec), { expirationTtl: ttl });
+        return { ok: true, tier: rec.tier, remaining: doRes.remaining };
+      }
+      // Fallback if DO is not bound (unit test without ROOM_HUB)
       if ((rec.creditsRemaining || 0) <= 0) {
         return { ok: false, status: 402, error: 'All Party Pass credits used! Upgrade or add another pass to continue.' };
       }
@@ -282,10 +393,14 @@ async function checkAndConsumeCredit(env, request, passToken, roundId = '') {
     }
   }
 
-  // 2. Free Trial: strictly 1 trial round (up to 4 AI images) per IP per 30 days + global daily ceiling
+  // 2. Free Trial: strictly atomic 1 trial round per normalized IP (/56 for IPv6) + atomic global daily ceiling
   const free = await getFreeUsage(env, request);
   if (!env.STORE) return { ok: true, tier: 'dev', remaining: 99 };
-  if (free.globalExhausted) {
+  const cleanRound = String(roundId || '').trim().slice(0, 48);
+
+  // Check atomic global daily ceiling first
+  const globalGate = await bumpQuotaCounter(env, `__QGLOBAL__:${free.day}`, 'free_img', free.globalLimit, 86400 * 1000);
+  if (!globalGate.allowed || free.globalExhausted) {
     return {
       ok: false,
       status: 402,
@@ -293,7 +408,32 @@ async function checkAndConsumeCredit(env, request, passToken, roundId = '') {
       error: 'Free trial slots are full for today! Unlock a Party Night Pass ($12.99) for instant access.',
     };
   }
-  const cleanRound = String(roundId || '').trim().slice(0, 48);
+
+  // Atomic per-IP trial check & increment via DO
+  const doTrial = await callQuotaDO(env, `__QIP__:${free.ip}`, '/__quota/consume-trial', {
+    limit: free.limit,
+    roundId: cleanRound,
+    windowMs: TRIAL_ROUND_WINDOW_MS,
+    ttlMs: TRIAL_TTL_SECONDS * 1000,
+    seed: free.record,
+  });
+  if (doTrial) {
+    if (!doTrial.ok) {
+      return {
+        ok: false,
+        status: 402,
+        trialUsed: true,
+        error: `Your free trial round is complete! Unlock a Party Night Pass ($12.99) for 80 live AI images to continue playing.`,
+      };
+    }
+    await Promise.all([
+      env.STORE.put(free.key, JSON.stringify(doTrial.record), { expirationTtl: TRIAL_TTL_SECONDS }),
+      env.STORE.put(free.globalKey, String(Math.max(free.globalUsed + 1, globalGate.count || 0)), { expirationTtl: 86400 }),
+    ]);
+    return { ok: true, tier: 'free', remaining: Math.max(0, free.limit - doTrial.record.used) };
+  }
+
+  // KV fallback when ROOM_HUB not bound
   const differentRound = !!(free.record?.roundId && cleanRound && free.record.roundId !== cleanRound);
   if (free.trialUsed || differentRound) {
     return {
@@ -314,6 +454,55 @@ async function checkAndConsumeCredit(env, request, passToken, roundId = '') {
     env.STORE.put(free.globalKey, String((free.globalUsed || 0) + 1), { expirationTtl: 86400 }),
   ]);
   return { ok: true, tier: 'free', remaining: Math.max(0, free.limit - nextRec.used) };
+}
+
+// Gate /api/ai/grade so anonymous internet callers cannot use PromptClone as a free unlimited Gemini Vision proxy!
+async function checkAndConsumeGradeQuota(env, request, passToken) {
+  if (await isValidVipToken(env, passToken)) {
+    return { ok: true, tier: 'vip' };
+  }
+
+  // 1. Paid Party Pass: generous 1.5x creditsTotal grading allowance (e.g., 120 grades on 80-credit Night Pass)
+  if (passToken && env.STORE) {
+    const raw = await env.STORE.get(`pass:${passToken}`);
+    if (raw) {
+      const rec = JSON.parse(raw);
+      if (rec.revoked) return { ok: false, status: 402, error: 'Party Pass was refunded and deactivated.' };
+      if (rec.expiresAt && Date.now() > rec.expiresAt) return { ok: false, status: 402, error: 'Party Pass has expired.' };
+      const maxGrades = Math.max(20, Math.ceil((rec.creditsTotal || 80) * 1.5));
+      const doRes = await callQuotaDO(env, `__QPASS__:${passToken}`, '/__quota/consume-grade', {
+        maxGrades,
+        seed: {
+          tier: rec.tier,
+          creditsRemaining: rec.creditsRemaining || 0,
+          creditsTotal: rec.creditsTotal || 80,
+          expiresAt: rec.expiresAt || (Date.now() + 86400000),
+          revoked: !!rec.revoked,
+        },
+      });
+      if (doRes && !doRes.ok) {
+        return { ok: false, status: 402, error: doRes.error || 'Vision grading allowance reached for this pass.' };
+      }
+      return { ok: true, tier: rec.tier };
+    }
+  }
+
+  // 2. Free Trial: only allowed if this IP actually generated >= 1 trial image, capped at (freeLimit + 2) grades + global daily cap
+  const free = await getFreeUsage(env, request);
+  if (!env.STORE) return { ok: true, tier: 'dev' };
+  if ((free.used || 0) <= 0) {
+    return { ok: false, status: 401, error: 'Active Party Pass or active free trial round required for AI Vision judging.' };
+  }
+  const globalVision = await bumpQuotaCounter(env, `__QGLOBAL__:${free.day}`, 'vision_free', 400, 86400 * 1000);
+  if (!globalVision.allowed) {
+    return { ok: false, status: 429, error: 'Free AI Vision judging slots are full for today. Unlock a Party Pass for instant judging!' };
+  }
+  const perIpGradeLimit = free.limit + 2;
+  const ipGrade = await bumpQuotaCounter(env, `__QIP__:${free.ip}`, 'trial_grade', perIpGradeLimit, TRIAL_TTL_SECONDS * 1000);
+  if (!ipGrade.allowed) {
+    return { ok: false, status: 402, error: 'Free trial judging limit reached. Unlock a Party Pass to keep playing!' };
+  }
+  return { ok: true, tier: 'free' };
 }
 
 async function callGeminiImage(apiKey, prompt) {
@@ -345,6 +534,8 @@ async function callGeminiImage(apiKey, prompt) {
       });
       if (!res.ok) {
         lastErr = `${a.model}: HTTP ${res.status}`;
+        // Abort early on explicit client/safety policy rejection (400/403) instead of burning expensive fallbacks
+        if (res.status === 400 && a.modalities.includes('TEXT')) break;
         continue;
       }
       const j = await res.json();
@@ -364,14 +555,31 @@ async function callGeminiImage(apiKey, prompt) {
 }
 
 async function callGeminiVisionGrade(apiKey, body) {
-  const { targetDataUrl, playerDataUrl, refPrompt, playerPrompt, playerName, rubric } = body;
+  const { targetDataUrl, playerDataUrl } = body;
+  if (String(targetDataUrl || '').length > 2_000_000 || String(playerDataUrl || '').length > 2_000_000) {
+    return { error: 'Image payload too large (2MB max)', status: 413 };
+  }
   const splitB64 = (du) => {
-    const m = String(du || '').match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
-    return m ? { mimeType: m[1], data: m[2] } : null;
+    const m = String(du || '').match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return null;
+    const mimeType = m[1] === 'image/jpg' ? 'image/jpeg' : m[1];
+    return { mimeType, data: m[2] };
   };
   const imgA = splitB64(targetDataUrl);
   const imgB = splitB64(playerDataUrl);
-  if (!imgA || !imgB) return { error: 'Invalid image data URL' };
+  if (!imgA || !imgB) return { error: 'Invalid image data URL (JPEG/PNG/WebP base64 required)', status: 400 };
+
+  const refPrompt = String(body.refPrompt || '').trim().slice(0, 400);
+  const playerPrompt = String(body.playerPrompt || '').trim().slice(0, 400);
+  const playerName = String(body.playerName || 'Player').trim().slice(0, 40);
+  const rawRubric = body.rubric && typeof body.rubric === 'object' ? body.rubric : null;
+  const rubric = rawRubric ? {
+    subject: String(rawRubric.subject || '').slice(0, 160),
+    setting: String(rawRubric.setting || '').slice(0, 160),
+    props: String(rawRubric.props || '').slice(0, 160),
+    style: String(rawRubric.style || '').slice(0, 160),
+    palette: String(rawRubric.palette || '').slice(0, 160),
+  } : null;
 
   const rubricText = rubric
     ? `\nOFFICIAL GROUND-TRUTH VISUAL REFERENCE KEY FOR IMAGE 1:\n- Subject (30 pts): ${rubric.subject}\n- Setting (20 pts): ${rubric.setting}\n- Props (20 pts): ${rubric.props}\n- Style (15 pts): ${rubric.style}\n- Palette & Layout (15 pts): ${rubric.palette}\n`
@@ -501,8 +709,8 @@ function makeTicketId() {
 
 async function isOwnerAuthorized(env, request, url) {
   if (!env.VIP_HOST_CODE) return false;
-  const vipParam = url.searchParams.get('vip') || '';
-  if (vipParam && safeEqual(vipParam, env.VIP_HOST_CODE)) return true;
+  const vipCode = extractVipHeader(request, url);
+  if (vipCode && safeEqual(vipCode, env.VIP_HOST_CODE)) return true;
   const passHeader = request.headers.get('X-Pass-Token') || url.searchParams.get('passToken') || '';
   if (passHeader && (await isValidVipToken(env, passHeader))) return true;
   return false;
@@ -747,35 +955,164 @@ Return ONLY valid JSON:
   return null;
 }
 
-// ---- Hibernatable WebSocket Room Hub Durable Object ----
+// ---- Hibernatable WebSocket Room Hub & Atomic Quota Guard Durable Object ----
 export class RoomHub {
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env;
     this.retained = null;
+    this.hostSender = null;
   }
 
   async ensureRetained() {
     if (this.retained) return this.retained;
     const saved = await this.ctx.storage.get('retained');
     this.retained = saved && typeof saved === 'object' ? saved : {};
+    this.hostSender = (await this.ctx.storage.get('hostSender')) || null;
     return this.retained;
   }
 
   async persistRetained() {
     if (!this.retained) return;
     const keys = Object.keys(this.retained);
-    if (keys.length > 70) {
-      for (const k of keys.slice(0, keys.length - 60)) {
+    if (keys.length > 60) {
+      for (const k of keys.slice(0, keys.length - 50)) {
         if (k !== 'state' && k !== 'results') delete this.retained[k];
       }
     }
     await this.ctx.storage.put('retained', this.retained);
   }
 
+  // Strictly single-threaded atomic quota & rate-limit operations (eliminates KV TOCTOU races!)
+  async handleInternalQuota(request, pathname) {
+    const body = await request.json().catch(() => ({}));
+    const now = Date.now();
+
+    if (pathname === '/__quota/consume-pass') {
+      let rec = await this.ctx.storage.get('pass_state');
+      if (!rec && body.seed) {
+        rec = {
+          tier: body.seed.tier || 'night',
+          creditsRemaining: Number(body.seed.creditsRemaining || 0),
+          creditsTotal: Number(body.seed.creditsTotal || 80),
+          gradesUsed: 0,
+          expiresAt: Number(body.seed.expiresAt || (now + 86400000)),
+          revoked: !!body.seed.revoked,
+        };
+      }
+      if (!rec) return json({ ok: false, error: 'Pass not found' }, 404);
+      if (rec.revoked) return json({ ok: false, error: 'This Party Pass was refunded and deactivated. Grab a fresh pass to keep playing!' }, 402);
+      if (rec.expiresAt && now > rec.expiresAt) return json({ ok: false, error: 'Your Party Pass has expired. Grab a fresh pass to keep generating!' }, 402);
+      if ((rec.creditsRemaining || 0) <= 0) return json({ ok: false, error: 'All Party Pass credits used! Upgrade or add another pass to continue.' }, 402);
+      rec.creditsRemaining -= 1;
+      await this.ctx.storage.put('pass_state', rec);
+      return json({ ok: true, tier: rec.tier, remaining: rec.creditsRemaining, creditsTotal: rec.creditsTotal });
+    }
+
+    if (pathname === '/__quota/consume-grade') {
+      let rec = await this.ctx.storage.get('pass_state');
+      if (!rec && body.seed) {
+        rec = {
+          tier: body.seed.tier || 'night',
+          creditsRemaining: Number(body.seed.creditsRemaining || 0),
+          creditsTotal: Number(body.seed.creditsTotal || 80),
+          gradesUsed: 0,
+          expiresAt: Number(body.seed.expiresAt || (now + 86400000)),
+          revoked: !!body.seed.revoked,
+        };
+      }
+      if (!rec) return json({ ok: false, error: 'Pass not found' }, 404);
+      if (rec.revoked) return json({ ok: false, error: 'Party Pass was refunded and deactivated.' }, 402);
+      if (rec.expiresAt && now > rec.expiresAt) return json({ ok: false, error: 'Party Pass has expired.' }, 402);
+      const maxGrades = Number(body.maxGrades || Math.max(20, Math.ceil((rec.creditsTotal || 80) * 1.5)));
+      if ((rec.gradesUsed || 0) >= maxGrades) {
+        return json({ ok: false, error: 'Vision grading allowance reached for this pass.' }, 402);
+      }
+      rec.gradesUsed = (rec.gradesUsed || 0) + 1;
+      await this.ctx.storage.put('pass_state', rec);
+      return json({ ok: true, gradesUsed: rec.gradesUsed, maxGrades });
+    }
+
+    if (pathname === '/__quota/revoke-pass') {
+      const rec = (await this.ctx.storage.get('pass_state')) || { creditsTotal: 0 };
+      rec.revoked = true;
+      rec.revokedReason = String(body.reason || 'revoked');
+      rec.creditsRemaining = 0;
+      await this.ctx.storage.put('pass_state', rec);
+      return json({ ok: true });
+    }
+
+    if (pathname === '/__quota/consume-trial') {
+      const limit = Number(body.limit || 4);
+      const windowMs = Number(body.windowMs || TRIAL_ROUND_WINDOW_MS);
+      const ttlMs = Number(body.ttlMs || TRIAL_TTL_SECONDS * 1000);
+      const cleanRound = String(body.roundId || '').trim().slice(0, 48);
+      let rec = await this.ctx.storage.get('trial_state');
+      if (!rec && body.seed && body.seed.used > 0) {
+        rec = { ...body.seed, resetAt: (body.seed.firstAt || now) + ttlMs };
+      }
+      if (!rec || (rec.resetAt && now >= rec.resetAt)) {
+        rec = { used: 0, roundId: '', firstAt: 0, completed: false, resetAt: now + ttlMs };
+      }
+      const windowExpired = rec.used > 0 && rec.firstAt && (now - rec.firstAt > windowMs);
+      const differentRound = !!(rec.roundId && cleanRound && rec.roundId !== cleanRound);
+      if (rec.completed || rec.used >= limit || windowExpired || differentRound) {
+        return json({ ok: false, record: rec });
+      }
+      rec.used += 1;
+      if (!rec.roundId && cleanRound) rec.roundId = cleanRound;
+      if (!rec.firstAt) rec.firstAt = now;
+      await this.ctx.storage.put('trial_state', rec);
+      return json({ ok: true, record: rec });
+    }
+
+    if (pathname === '/__quota/complete-trial') {
+      const ttlMs = Number(body.ttlMs || TRIAL_TTL_SECONDS * 1000);
+      let rec = (await this.ctx.storage.get('trial_state')) || { used: 0, roundId: '', firstAt: now, completed: false, resetAt: now + ttlMs };
+      rec.used = Math.max(1, rec.used || 0);
+      if (!rec.roundId && body.roundId) rec.roundId = String(body.roundId).slice(0, 48);
+      rec.completed = true;
+      await this.ctx.storage.put('trial_state', rec);
+      return json({ ok: true, record: rec });
+    }
+
+    if (pathname === '/__quota/bump-counter') {
+      const key = `ctr:${String(body.key || 'default').slice(0, 64)}`;
+      const limit = Number(body.limit || 10);
+      const windowMs = Number(body.windowMs || 3600000);
+      const peekOnly = !!body.peekOnly;
+      let cur = await this.ctx.storage.get(key);
+      if (!cur || now >= cur.resetAt) {
+        if (peekOnly) return json({ allowed: true, count: 0, remaining: limit });
+        cur = { count: 1, resetAt: now + windowMs };
+        await this.ctx.storage.put(key, cur);
+        return json({ allowed: true, count: 1, remaining: Math.max(0, limit - 1) });
+      }
+      if (cur.count >= limit) {
+        return json({ allowed: false, count: cur.count, remaining: 0, resetAt: cur.resetAt });
+      }
+      if (peekOnly) {
+        return json({ allowed: true, count: cur.count, remaining: Math.max(0, limit - cur.count) });
+      }
+      cur.count += 1;
+      await this.ctx.storage.put(key, cur);
+      return json({ allowed: true, count: cur.count, remaining: Math.max(0, limit - cur.count) });
+    }
+
+    return json({ error: 'Unknown quota op' }, 404);
+  }
+
   async fetch(request) {
+    const reqUrl = new URL(request.url);
+    if (request.headers.get('X-Internal-Quota') === '1' && reqUrl.pathname.startsWith('/__quota/')) {
+      return this.handleInternalQuota(request, reqUrl.pathname);
+    }
+
     if (request.headers.get('Upgrade') !== 'websocket') {
       return new Response('Expected WebSocket upgrade', { status: 426 });
+    }
+    if (this.ctx.getWebSockets().length >= 60) {
+      return new Response('Room is full (max 60 connections)', { status: 429 });
     }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
@@ -790,6 +1127,10 @@ export class RoomHub {
   }
 
   async webSocketMessage(ws, raw) {
+    // Reject oversized frames (>512 KB) to prevent Durable Object SQLite storage exhaustion
+    const byteLen = typeof raw === 'string' ? raw.length : (raw?.byteLength || 0);
+    if (byteLen > 524288) return;
+
     let pkt;
     try { pkt = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw)); } catch (_) { return; }
 
@@ -807,15 +1148,33 @@ export class RoomHub {
       return;
     }
 
-    if (pkt.op === 'clear' && pkt.subTopic) {
-      delete retained[pkt.subTopic];
+    if (pkt.op === 'clear' && typeof pkt.subTopic === 'string') {
+      const topic = pkt.subTopic.slice(0, 64);
+      // Only the room host who owns state can clear protected host topics
+      if ((topic === 'state' || topic === 'results') && this.hostSender && pkt.sender !== this.hostSender) {
+        return;
+      }
+      delete retained[topic];
       await this.persistRetained();
       return;
     }
 
-    if (pkt.op === 'pub' && pkt.msg) {
-      if (pkt.retain && pkt.subTopic) {
-        retained[pkt.subTopic] = pkt.msg;
+    if (pkt.op === 'pub' && pkt.msg && typeof pkt.msg === 'object') {
+      const topic = typeof pkt.subTopic === 'string' ? pkt.subTopic.slice(0, 64) : '';
+      const sender = typeof pkt.msg.sender === 'string' ? pkt.msg.sender.slice(0, 64) : '';
+
+      // Bind first state publisher as room host so random guests cannot hijack/overwrite party state
+      if (topic === 'state' || topic === 'results') {
+        if (!this.hostSender && sender) {
+          this.hostSender = sender;
+          await this.ctx.storage.put('hostSender', sender);
+        } else if (this.hostSender && sender && sender !== this.hostSender) {
+          return;
+        }
+      }
+
+      if (pkt.retain && topic) {
+        retained[topic] = pkt.msg;
         await this.persistRetained();
       }
       const out = JSON.stringify({ op: 'msg', msg: pkt.msg });
@@ -836,6 +1195,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
+    const clientIp = normalizeClientIp(request);
 
     // 0. Canonical host redirect (www.promptclone.party -> https://promptclone.party)
     if (url.hostname === 'www.promptclone.party' && !pathname.startsWith('/api/') && (request.method === 'GET' || request.method === 'HEAD')) {
@@ -858,17 +1218,23 @@ export default {
       });
     }
 
-    // 2. Durable Object WebSocket Room Bridge
-    const wsMatch = pathname.match(/^\/api\/room\/([A-Za-z0-9_-]{2,16})\/ws$/);
+    // 2. Durable Object WebSocket Room Bridge (same-origin + rejects reserved internal __ prefix)
+    const wsMatch = pathname.match(/^\/api\/room\/([A-Za-z0-9][A-Za-z0-9-]{1,15})\/ws$/);
     if (wsMatch) {
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
       const code = wsMatch[1].toUpperCase();
+      if (code.startsWith('_')) return json({ error: 'Invalid room code' }, 400);
       const id = env.ROOM_HUB.idFromName(code);
-      return env.ROOM_HUB.get(id).fetch(request);
+      // Strip any spoofed internal quota header before forwarding to RoomHub
+      const cleanHeaders = new Headers(request.headers);
+      cleanHeaders.delete('X-Internal-Quota');
+      return env.ROOM_HUB.get(id).fetch(new Request(request.url, { method: request.method, headers: cleanHeaders }));
     }
 
-    // 3. Managed AI Image Generation (Credit-Gated Nano Banana Proxy)
+    // 3. Managed AI Image Generation (Atomically Credit-Gated Nano Banana Proxy)
     if (pathname === '/api/ai/generate' && request.method === 'POST') {
       if (!env.GEMINI_API_KEY) return json({ error: 'Managed AI not configured on this server.' }, 503);
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
       const body = await request.json().catch(() => ({}));
       const prompt = String(body.prompt || '').trim().slice(0, 600);
       if (!prompt) return json({ error: 'Missing prompt' }, 400);
@@ -903,34 +1269,73 @@ export default {
       });
     }
 
-    // 4. Managed 5-Axis Vision Grading Proxy
+    // 4. Managed 5-Axis Vision Grading Proxy (Auth-Gated + Metered + Payload-Bounded!)
     if (pathname === '/api/ai/grade' && request.method === 'POST') {
       if (!env.GEMINI_API_KEY) return json({ error: 'Managed AI not configured' }, 503);
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
       const body = await request.json().catch(() => ({}));
+      const passToken = String(body.passToken || request.headers.get('X-Pass-Token') || '').trim();
+      const gate = await checkAndConsumeGradeQuota(env, request, passToken);
+      if (!gate.ok) return json({ error: gate.error }, gate.status);
+
       const graded = await callGeminiVisionGrade(env.GEMINI_API_KEY, body);
-      if (!graded || graded.error) return json({ error: 'Vision grading unavailable', detail: graded?.error || 'unknown' }, 502);
+      if (!graded || graded.error) {
+        return json({ error: graded?.error || 'Vision grading unavailable', detail: graded?.error || 'unknown' }, graded?.status || 502);
+      }
       return json(graded);
     }
 
-    // 5. R2 Media Upload & Serving
+    // 5. R2 Media Upload & Serving (Strict Image Allowlist + Magic-Byte Check + Anti-XSS Headers)
     if (pathname === '/api/media' && request.method === 'POST') {
       if (!env.MEDIA) return json({ error: 'R2 media bucket not bound' }, 503);
-      const ct = request.headers.get('Content-Type') || 'image/jpeg';
-      const ext = ct.includes('png') ? 'png' : 'jpg';
-      const key = `up/${Date.now()}_${randomToken('u', 10)}.${ext}`;
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
+      const passToken = String(request.headers.get('X-Pass-Token') || '').trim();
+      const hasVip = await isValidVipToken(env, passToken);
+      let hasPaid = false;
+      if (!hasVip && passToken && env.STORE) {
+        const rawPass = await env.STORE.get(`pass:${passToken}`);
+        if (rawPass) {
+          try {
+            const p = JSON.parse(rawPass);
+            hasPaid = !p.revoked && Date.now() < p.expiresAt;
+          } catch (_) {}
+        }
+      }
+      const rl = await bumpQuotaCounter(env, `__QIP__:${clientIp}`, 'media_up', hasVip || hasPaid ? 80 : 12, 3600 * 1000);
+      if (!rl.allowed) return json({ error: 'Upload rate limit reached. Please try again later.' }, 429);
+
+      const rawCt = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+      if (!ALLOWED_IMAGE_MIMES.has(rawCt)) {
+        return json({ error: 'Only JPEG, PNG, or WebP images are allowed.' }, 415);
+      }
       const buf = await request.arrayBuffer();
       if (buf.byteLength > 4 * 1024 * 1024) return json({ error: 'Image too large (4MB max)' }, 413);
-      await env.MEDIA.put(key, buf, { httpMetadata: { contentType: ct } });
+      const detectedMime = detectImageMagic(new Uint8Array(buf));
+      if (!detectedMime) {
+        return json({ error: 'Invalid image file signature.' }, 400);
+      }
+      const ext = detectedMime === 'image/png' ? 'png' : detectedMime === 'image/webp' ? 'webp' : 'jpg';
+      const key = `up/${Date.now()}_${randomToken('u', 10)}.${ext}`;
+      await env.MEDIA.put(key, buf, { httpMetadata: { contentType: detectedMime } });
       return json({ url: `/api/media/${key}` });
     }
 
     if (pathname.startsWith('/api/media/') && request.method === 'GET') {
       if (!env.MEDIA) return new Response('Not found', { status: 404 });
       const key = pathname.slice('/api/media/'.length);
+      if (!key || key.includes('..') || !/^(?:gen|up)\/[A-Za-z0-9_.-]+$/.test(key)) {
+        return new Response('Not found', { status: 404 });
+      }
       const obj = await env.MEDIA.get(key);
       if (!obj) return new Response('Not found', { status: 404 });
       const headers = new Headers();
       obj.writeHttpMetadata(headers);
+      const storedCt = String(headers.get('Content-Type') || '').toLowerCase();
+      if (!ALLOWED_IMAGE_MIMES.has(storedCt)) {
+        headers.set('Content-Type', 'application/octet-stream');
+      }
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('Content-Security-Policy', "default-src 'none'; sandbox");
       headers.set('Cache-Control', 'public, max-age=86400');
       return new Response(obj.body, { headers });
     }
@@ -938,6 +1343,10 @@ export default {
     // 6. Stripe Checkout Session Creation ($12.99 Night / $29.99 Season / $149 Team)
     if (pathname === '/api/checkout' && request.method === 'POST') {
       if (!env.STRIPE_SECRET_KEY) return json({ error: 'Stripe Checkout not configured yet' }, 503);
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
+      const rl = await bumpQuotaCounter(env, `__QIP__:${clientIp}`, 'checkout', 10, 3600 * 1000);
+      if (!rl.allowed) return json({ error: 'Too many checkout attempts. Please wait a bit and try again.' }, 429);
+
       const body = await request.json().catch(() => ({}));
       const tierKey = PASS_TIERS[body.tier] ? body.tier : 'night';
       const tier = PASS_TIERS[tierKey];
@@ -978,8 +1387,11 @@ export default {
       return json({ ok: true, url: j.url, sessionId: j.id });
     }
 
-    // 6b. Zero-Cookie First-Party SEO-to-Stripe Funnel Attribution (plugs into promo-engine)
+    // 6b. Zero-Cookie First-Party SEO-to-Stripe Funnel Attribution (same-origin + allowlisted slugs + rate-limited)
     if (pathname === '/api/funnel/event' && request.method === 'POST') {
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
+      const rl = await bumpQuotaCounter(env, `__QIP__:${clientIp}`, 'funnel', 30, 3600 * 1000);
+      if (!rl.allowed) return json({ ok: true, throttled: true });
       const body = await request.json().catch(() => ({}));
       const ev = String(body.event || '').trim();
       if (!['landing', 'step1', 'step2', 'checkout_click'].includes(ev)) {
@@ -990,8 +1402,7 @@ export default {
     }
 
     if (pathname === '/api/analytics/funnel' && request.method === 'GET') {
-      const vip = url.searchParams.get('vip') || '';
-      if (!env.VIP_HOST_CODE || !safeEqual(vip, env.VIP_HOST_CODE)) {
+      if (!(await isOwnerAuthorized(env, request, url))) {
         return json({ error: 'Unauthorized' }, 401);
       }
       const raw = env.STORE ? await env.STORE.get('funnel:stats') : null;
@@ -1013,7 +1424,7 @@ export default {
       return json({ ok: true, pages: rows });
     }
 
-    // 7. Stripe Webhook -> Mint Party Pass Token in KV
+    // 7. Stripe Webhook -> Mint Party Pass Token in KV & Atomically Revoke on Refund/Dispute
     if (pathname === '/api/stripe-webhook' && request.method === 'POST') {
       const rawBody = await request.text();
       const sig = request.headers.get('Stripe-Signature');
@@ -1021,7 +1432,7 @@ export default {
       if (!valid) return json({ error: 'Invalid webhook signature' }, 400);
 
       const event = JSON.parse(rawBody);
-      if (event.type === 'checkout.session.completed') {
+      if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
         await mintPaidPassForSession(env, event.data?.object);
       } else if (event.type === 'charge.refunded' || event.type === 'charge.dispute.created') {
         const obj = event.data?.object || {};
@@ -1034,12 +1445,18 @@ export default {
       return json({ received: true });
     }
 
-    // 8. VIP Host Code Redemption (for the owner's own live parties!)
+    // 8. VIP Host Code Redemption (with atomic 5-fail / 15-min IP brute-force lockout!)
     if (pathname === '/api/pass/vip' && request.method === 'POST') {
       if (!env.VIP_HOST_CODE) return json({ ok: false, error: 'VIP codes not configured.' }, 403);
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
+      const lockCheck = await bumpQuotaCounter(env, `__QIP__:${clientIp}`, 'vip_fail', 5, 15 * 60 * 1000, { peekOnly: true });
+      if (!lockCheck.allowed) {
+        return json({ ok: false, error: 'Too many failed VIP attempts. Locked for 15 minutes.' }, 429);
+      }
       const body = await request.json().catch(() => ({}));
       const code = String(body.code || '').trim();
       if (!safeEqual(code, env.VIP_HOST_CODE)) {
+        await bumpQuotaCounter(env, `__QIP__:${clientIp}`, 'vip_fail', 5, 15 * 60 * 1000);
         return json({ ok: false, error: 'Invalid VIP host code.' }, 401);
       }
       const passToken = await mintVipToken(env);
@@ -1050,8 +1467,9 @@ export default {
       });
     }
 
-    // 8b. Mark the 1 free trial round complete for this IP (so Round 2 immediately prompts for a Pass)
+    // 8b. Mark the 1 free trial round complete for this IP (synced atomically to DO + KV)
     if (pathname === '/api/trial/complete' && request.method === 'POST') {
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
       const body = await request.json().catch(() => ({}));
       if (body.entrySlug) await recordFunnelEvent(env, body.entrySlug, 'step1');
       if (await isValidVipToken(env, body.passToken)) return json({ ok: true, tier: 'vip' });
@@ -1067,6 +1485,10 @@ export default {
         }
       }
       const free = await getFreeUsage(env, request);
+      await callQuotaDO(env, `__QIP__:${free.ip}`, '/__quota/complete-trial', {
+        roundId: String(body.roundId || '').slice(0, 48),
+        ttlMs: TRIAL_TTL_SECONDS * 1000,
+      });
       if (env.STORE && free.key) {
         const nextRec = {
           used: Math.max(1, free.record?.used || 0),
@@ -1133,9 +1555,17 @@ export default {
       return json({ active: false, tier: 'free', creditsRemaining: free.remaining, creditsTotal: free.limit, ...baseMeta });
     }
 
-    // 10. Host Link Email + Seasonal Theme Subscriber Capture (KV + Resend) & Owner Export
+    // 10. Host Link Email + Seasonal Theme Subscriber Capture (KV + Resend — Per-IP & Global Daily Capped!)
     if (pathname === '/api/waitlist' && request.method === 'POST') {
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
       const body = await request.json().catch(() => ({}));
+      if (String(body.website || '').trim()) return json({ ok: true, emailed: false });
+
+      const ipRl = await bumpQuotaCounter(env, `__QIP__:${clientIp}`, 'waitlist_hr', 5, 3600 * 1000);
+      if (!ipRl.allowed) {
+        return json({ error: 'Too many signup requests from this network. Please wait an hour.' }, 429);
+      }
+
       const email = String(body.email || '').trim().toLowerCase();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return json({ error: 'Please enter a valid email address.' }, 400);
@@ -1156,18 +1586,22 @@ export default {
         const cooldownKey = `waitlist_sent:${email}`;
         const recentlySent = env.STORE ? await env.STORE.get(cooldownKey) : null;
         if (!recentlySent) {
-          const baseUrl = String(env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
-          const mail = buildHostWelcomeEmail(baseUrl, name);
-          const sent = await sendResendEmail(env, {
-            to: email,
-            subject: mail.subject,
-            html: mail.html,
-            text: mail.text,
-          });
-          if (sent.ok) {
-            emailed = true;
-            if (env.STORE) {
-              await env.STORE.put(cooldownKey, '1', { expirationTtl: 300 });
+          const day = pacificDayKey();
+          const globalMail = await bumpQuotaCounter(env, `__QGLOBAL__:${day}`, 'resend_waitlist', 100, 86400 * 1000);
+          if (globalMail.allowed) {
+            const baseUrl = String(env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
+            const mail = buildHostWelcomeEmail(baseUrl, name);
+            const sent = await sendResendEmail(env, {
+              to: email,
+              subject: mail.subject,
+              html: mail.html,
+              text: mail.text,
+            });
+            if (sent.ok) {
+              emailed = true;
+              if (env.STORE) {
+                await env.STORE.put(cooldownKey, '1', { expirationTtl: 300 });
+              }
             }
           }
         } else {
@@ -1226,22 +1660,22 @@ export default {
       return json({ count: leads.length, leads });
     }
 
-    // 10b. AI-Triaged Support Desk (KV-backed DB — AI resolves routine questions, only escalates exceptions to owner)
+    // 10b. AI-Triaged Support Desk (Atomically Per-IP & Global Daily Capped!)
     if (pathname === '/api/support/ask' && request.method === 'POST') {
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
       const body = await request.json().catch(() => ({}));
       const message = String(body.message || '').trim().slice(0, 1000);
       if (!message) return json({ error: 'Please enter a question or issue.' }, 400);
 
-      // Soft per-IP rate limit (25 support messages/day) so bots cannot abuse Gemini
-      if (env.STORE) {
-        const ip = request.headers.get('CF-Connecting-IP') || 'anon';
-        const day = pacificDayKey();
-        const rlKey = `sup_rl:${day}:${ip}`;
-        const used = Number((await env.STORE.get(rlKey)) || 0);
-        if (used >= 25) {
-          return json({ error: 'Daily support chat limit reached from this network. Please try again tomorrow.' }, 429);
-        }
-        await env.STORE.put(rlKey, String(used + 1), { expirationTtl: 86400 });
+      // Strict atomic per-IP (10/day) + global daily (150/day) caps so bots cannot drain Gemini via support chat
+      const day = pacificDayKey();
+      const ipRl = await bumpQuotaCounter(env, `__QIP__:${clientIp}`, `sup_ask:${day}`, 10, 86400 * 1000);
+      if (!ipRl.allowed) {
+        return json({ error: 'Daily support chat limit reached from this network. Please try again tomorrow.' }, 429);
+      }
+      const globalSup = await bumpQuotaCounter(env, `__QGLOBAL__:${day}`, 'sup_ask', 150, 86400 * 1000);
+      if (!globalSup.allowed) {
+        return json({ error: 'Support chat is busy right now. Please email hello@promptclone.party directly.' }, 429);
       }
 
       // Inspect user's live pass status read-only (never store raw passToken)
@@ -1265,7 +1699,7 @@ export default {
             passCtx = {
               ...passCtx,
               tier: rec.tier || 'night',
-              active: Date.now() < rec.expiresAt && rec.creditsRemaining > 0,
+              active: !rec.revoked && Date.now() < rec.expiresAt && rec.creditsRemaining > 0,
               creditsRemaining: rec.creditsRemaining ?? 0,
               expiresAt: rec.expiresAt || null,
             };
@@ -1349,7 +1783,20 @@ export default {
     }
 
     if (pathname === '/api/support/escalate' && request.method === 'POST') {
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
       const body = await request.json().catch(() => ({}));
+      if (String(body.website || '').trim()) return json({ ok: true, ticketId: 'PC-000000', status: 'escalated' });
+
+      const day = pacificDayKey();
+      const ipEsc = await bumpQuotaCounter(env, `__QIP__:${clientIp}`, `sup_esc:${day}`, 3, 86400 * 1000);
+      if (!ipEsc.allowed) {
+        return json({ error: 'Daily support escalation limit reached. Please wait 24 hours or reply to your existing confirmation email.' }, 429);
+      }
+      const globalEsc = await bumpQuotaCounter(env, `__QGLOBAL__:${day}`, 'sup_esc', 40, 86400 * 1000);
+      if (!globalEsc.allowed) {
+        return json({ error: 'Support inbox is at daily capacity. Please try again shortly.' }, 429);
+      }
+
       const ticketId = String(body.ticketId || '').trim();
       const contact = String(body.contact || '').trim().slice(0, 120);
       const note = String(body.note || '').trim().slice(0, 600);

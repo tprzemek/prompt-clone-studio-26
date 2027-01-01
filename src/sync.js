@@ -529,7 +529,7 @@ const RoomSync = (() => {
   function clearRetained(subTopic) {
     if (!roomCode) return;
     if (mode === 'worker') {
-      outbox.push({ subTopic, workerPayload: { op: 'clear', subTopic } });
+      outbox.push({ subTopic, workerPayload: { op: 'clear', subTopic, sender: clientId } });
       flushOutbox();
       return;
     }
@@ -604,9 +604,14 @@ const RoomSync = (() => {
       try {
         const blob = dataUrlToBlob(dataUrl);
         const endpoint = mode === 'worker' ? '/api/media' : '/api/upload';
+        const headers = { 'Content-Type': blob.type };
+        try {
+          const tok = localStorage.getItem('pclone26_pass_token') || '';
+          if (tok) headers['X-Pass-Token'] = tok;
+        } catch (_) {}
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': blob.type },
+          headers,
           body: blob,
         });
         if (res.ok) {
