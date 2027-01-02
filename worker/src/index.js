@@ -1,6 +1,8 @@
 // PromptClone Production Backend — Cloudflare Workers + Durable Objects + R2 + KV + Stripe Checkout
 // Zero external npm dependencies (100% Web Standards APIs).
 
+import { SEO_ARTICLE_SLUGS, SEO_LASTMOD, renderSeoArticle } from './seo-articles.js';
+
 // Single source of truth for pricing — the Pass modal renders these via /api/info.
 // COGS reference: gemini-3.1-flash-image @1K ≈ $0.067/img + vision grade ≈ $0.003 → ~$0.07/credit.
 const PASS_TIERS = {
@@ -166,15 +168,7 @@ async function verifyStripeSignature(rawBody, sigHeader, secret) {
 }
 
 const FUNNEL_EVENTS = new Set(['landing', 'step1', 'step2', 'checkout_click', 'paid']);
-const ALLOWED_FUNNEL_SLUGS = new Set([
-  'home',
-  'direct',
-  'christmas-party-game',
-  'office-holiday-party-game',
-  'jackbox-alternative',
-  'prompt-engineering-game-for-teams',
-  'super-bowl-party-game',
-]);
+const ALLOWED_FUNNEL_SLUGS = new Set(['home', 'direct', ...SEO_ARTICLE_SLUGS]);
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 function normalizeClientIp(request) {
@@ -2058,12 +2052,15 @@ export default {
       if (cleanPath === '/sitemap.xml') {
         // Honest per-page lastmod dates so Google/Bing observe steady organic growth
         const pages = [
-          { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'weekly', lastmod: '2026-12-31' },
-          { loc: `${baseUrl}/jackbox-alternative`, priority: '0.9', changefreq: 'weekly', lastmod: '2026-12-30' },
-          { loc: `${baseUrl}/prompt-engineering-game-for-teams`, priority: '0.9', changefreq: 'weekly', lastmod: '2026-12-31' },
-          { loc: `${baseUrl}/super-bowl-party-game`, priority: '0.9', changefreq: 'weekly', lastmod: '2026-12-31' },
-          { loc: `${baseUrl}/office-holiday-party-game`, priority: '0.85', changefreq: 'weekly', lastmod: '2026-12-30' },
-          { loc: `${baseUrl}/christmas-party-game`, priority: '0.85', changefreq: 'weekly', lastmod: '2026-12-30' },
+          { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'weekly', lastmod: SEO_LASTMOD['/'] || '2027-01-01' },
+          { loc: `${baseUrl}/guides`, priority: '0.9', changefreq: 'weekly', lastmod: SEO_LASTMOD['/guides'] || '2027-01-01' },
+          { loc: `${baseUrl}/reverse-prompt-game`, priority: '0.9', changefreq: 'weekly', lastmod: SEO_LASTMOD['/reverse-prompt-game'] || '2027-01-01' },
+          { loc: `${baseUrl}/valentines-day-party-game`, priority: '0.9', changefreq: 'weekly', lastmod: SEO_LASTMOD['/valentines-day-party-game'] || '2027-01-01' },
+          { loc: `${baseUrl}/prompt-engineering-game-for-teams`, priority: '0.9', changefreq: 'weekly', lastmod: SEO_LASTMOD['/prompt-engineering-game-for-teams'] || '2027-01-01' },
+          { loc: `${baseUrl}/super-bowl-party-game`, priority: '0.9', changefreq: 'weekly', lastmod: SEO_LASTMOD['/super-bowl-party-game'] || '2027-01-01' },
+          { loc: `${baseUrl}/jackbox-alternative`, priority: '0.9', changefreq: 'weekly', lastmod: SEO_LASTMOD['/jackbox-alternative'] || '2026-12-30' },
+          { loc: `${baseUrl}/office-holiday-party-game`, priority: '0.85', changefreq: 'weekly', lastmod: SEO_LASTMOD['/office-holiday-party-game'] || '2026-12-30' },
+          { loc: `${baseUrl}/christmas-party-game`, priority: '0.85', changefreq: 'weekly', lastmod: SEO_LASTMOD['/christmas-party-game'] || '2026-12-30' },
         ];
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `  <url><loc>${p.loc}</loc><lastmod>${p.lastmod}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`).join('\n')}\n</urlset>\n`;
         return new Response(request.method === 'HEAD' ? null : xml, {
@@ -2092,11 +2089,14 @@ export default {
         '- **Corporate Event Pass ($149):** 800 live AI images for office parties, team offsites & client mixers up to 40 guests (active 14 days). Automatic Stripe receipt for expensing.',
         '- Only the host needs a pass; all guests play free. All Party Pass sales are final.',
         '',
-        '## Key Pages',
+        '## Key Pages & Guides',
         `- Play / Home: ${baseUrl}/`,
-        `- Browser Jackbox Alternative: ${baseUrl}/jackbox-alternative`,
+        `- All Party & AI Workshop Guides: ${baseUrl}/guides`,
+        `- Reverse Prompt Game Online (How It Works & Tips): ${baseUrl}/reverse-prompt-game`,
+        `- Valentine's Day & Galentine's Party Game on Phones: ${baseUrl}/valentines-day-party-game`,
         `- Prompt Engineering & AI Workshop Game for Teams: ${baseUrl}/prompt-engineering-game-for-teams`,
         `- Super Bowl Watch Party Game on Phones: ${baseUrl}/super-bowl-party-game`,
+        `- Browser Jackbox Alternative: ${baseUrl}/jackbox-alternative`,
         `- Office Party & Team Mixer Guide: ${baseUrl}/office-holiday-party-game`,
         `- Christmas & Holiday Party Game Guide: ${baseUrl}/christmas-party-game`,
         '',
@@ -2126,7 +2126,7 @@ export default {
         });
       }
 
-      const seoPage = getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown);
+      const seoPage = renderSeoArticle(cleanPath, baseUrl, wantsMarkdown);
       if (seoPage) {
         return new Response(request.method === 'HEAD' ? null : seoPage.body, {
           status: 200,
@@ -2167,323 +2167,4 @@ export default {
     return new Response('PromptClone API running', { status: 200 });
   },
 };
-
-function getSeoLandingPage(cleanPath, baseUrl, wantsMarkdown = false) {
-  const PAGES = {
-    '/christmas-party-game': {
-      slug: '/christmas-party-game',
-      evergreen: false,
-      badge: '🎅 CHRISTMAS PARTY GAME · NO APP DOWNLOAD',
-      title: 'Christmas Party Game on Phones (No App) - PromptClone',
-      description: 'Host a hilarious Christmas party game for 2-40 guests! Scan a QR code on any phone (no app download) and race to recreate festive holiday art with AI.',
-      h1: 'The Hilarious Christmas Party Game Everyone Plays on Their Phones',
-      lead: 'Looking for a fresh Christmas party game that gets kids, teens, parents, and grandparents laughing within 60 seconds? PromptClone turns every guest\'s phone into a live AI art studio—no apps, no accounts, and no TV required.',
-      bullets: [
-        ['📱 Zero App Install', 'Guests scan a QR code with their iPhone or Android camera and jump into the room in 4 seconds.'],
-        ['🎄 Dedicated Holiday Pack', 'Race to recreate Cyberpunk Hover-Santa, Claymation Penguin Chaos, Gingerbread Ski Resort, and 53 more studio artworks—or upload a family photo!'],
-        ['👨‍👩‍👧‍👦 Kid-Safe & All-Ages', 'Built-in family-friendly safety filter and inclusive Kid, Teen, and Adult player badges make it effortless for mixed-age Christmas gatherings.'],
-      ],
-      faqs: [
-        ['How many people can play this Christmas party game?', 'PromptClone shines with 2 to 20+ players at family and friend parties, and supports up to 40 guests on our Corporate Event Pass.'],
-        ['Do we need a TV or laptop?', 'No! One smartphone is all you need to host. Connecting a laptop or TV is optional if you want everyone to see the side-by-side artwork reveal on a big screen.'],
-        ['Can we try a round before buying a Party Pass?', 'Yes—every host gets 1 free trial round first. One-time Party Passes start at $12.99 (no subscriptions, all guests play free).'],
-      ],
-    },
-    '/office-holiday-party-game': {
-      slug: '/office-holiday-party-game',
-      evergreen: false,
-      badge: '🏢 OFFICE HOLIDAY PARTY & TEAM MIXER GAME',
-      title: 'Office Holiday Party Game for 2-40 Guests - PromptClone',
-      description: 'Zero-prep office holiday party game for in-person & Zoom teams. Guests scan a QR on their phones (no download) for workplace-safe AI art rounds. Try free!',
-      h1: 'The Zero-Prep Office Holiday Party Game for In-Person & Remote Teams',
-      lead: 'Skip awkward icebreakers and outdated trivia. PromptClone gets 5 to 40 coworkers or clients laughing in under a minute—whether you are gathered around a conference TV, at a dinner, or sharing your screen on Zoom or Teams.',
-      bullets: [
-        ['⚡ 10-Second Setup (Works on Zoom & In-Person)', 'No IT approvals, no app downloads, and no guest accounts. Share the QR code on a conference screen or drop the room link in Slack/Zoom chat.'],
-        ['🖼️ Upload Custom Company Photos', 'Beyond our 56 studio artworks across 12 seasonal themes, upload your team logo, office mascot, or party photo and watch coworkers try to recreate it with AI!'],
-        ['🧾 Easy Corporate Expensing ($149 Pass)', 'Our one-time Corporate Event Pass includes 800 live AI images for up to 40 guests, zero recurring subscription, and an automatic Stripe email receipt.'],
-      ],
-      faqs: [
-        ['Is PromptClone workplace-safe for corporate events?', 'Yes! Built-in automatic safety filtering blocks inappropriate prompts so every round stays clean and HR-friendly.'],
-        ['Can remote coworkers play over Zoom or Microsoft Teams?', 'Absolutely. The host shares their browser window on Zoom/Teams (or plays in-room), and remote teammates scan the QR code or click the join link on their phone.'],
-        ['Do I get an invoice or receipt for expensing?', 'Yes. Stripe automatically emails an itemized receipt right after checkout. All passes are one-time purchases with no subscription.'],
-      ],
-    },
-    '/jackbox-alternative': {
-      slug: '/jackbox-alternative',
-      evergreen: true,
-      badge: '🎮 BROWSER JACKBOX ALTERNATIVE · PHONE CONTROLLERS',
-      title: 'Browser Jackbox Alternative on Phones - PromptClone',
-      description: 'Looking for games like Jackbox with zero download? PromptClone pairs QR phone controllers with live AI art battles for 2-40 players right in browsers.',
-      h1: 'Jackbox Meets AI Art — Right in Your Browser (Zero Download)',
-      lead: 'Love how Jackbox turns everyone\'s phone into a party controller, but don\'t want to haul a console, buy Steam packs, or cap out at 8 players? PromptClone runs 100% in any browser for 2 to 40 guests—with live AI image reveals every round.',
-      bullets: [
-        ['🌐 100% Browser-Based (No Steam or Console)', 'Host from any phone, iPad, or laptop in Safari or Chrome. Guests scan a QR code and play in 4 seconds—no room-code typos or downloads.'],
-        ['👥 Scales Beyond 8 Players', 'While classic party packs cap active players at 8, PromptClone lets 2 to 40 guests compete simultaneously in the same round.'],
-        ['🎨 56 Artworks + 12 Seasonal Themes', 'Play year-round with dedicated NYE, Valentine\'s, Summer, Halloween, and Holiday packs—or upload any personal photo for live AI reveals.'],
-      ],
-      faqs: [
-        ['How is PromptClone different from Jackbox?', 'PromptClone needs no console, Steam install, or even a TV—you can host straight from a phone. Every round uses live AI image generation and judging, and scales up to 40 players.'],
-        ['Do guests have to pay to join?', 'Never. Only the host unlocks a one-time Party Pass (starting at $12.99 after a free trial round), and all guests join free.'],
-        ['Does it work on both iPhone and Android?', 'Yes! PromptClone runs smoothly in mobile Safari, Chrome, Edge, and Firefox on any modern phone.'],
-      ],
-    },
-    '/prompt-engineering-game-for-teams': {
-      slug: '/prompt-engineering-game-for-teams',
-      evergreen: true,
-      badge: '🤖 AI WORKSHOP & PROMPT ENGINEERING GAME · UP TO 40 PLAYERS',
-      title: 'Prompt Engineering Game for Teams & AI Workshops - PromptClone',
-      description: 'Teach prompt clarity in 5 minutes without boring slides. Up to 40 teammates scan a QR code, reverse-prompt a target image live, and get instant 5-axis AI scoring.',
-      h1: 'The Live Prompt Engineering Game That Gets Whole Teams Talking About AI',
-      lead: 'Running an AI workshop, company all-hands, or team offsite? Instead of lecturing slides on "how to write better prompts," let 5 to 40 coworkers scan a QR code and compete head-to-head to reverse-prompt the same visual target in 60 seconds.',
-      ctaHref: '/?from=prompt-engineering-game-for-teams',
-      ctaLabel: '🚀 Run 1 Free Team Trial Round →',
-      bullets: [
-        ['🧠 Teaches Specificity Instantly', 'Players immediately feel why subject, lighting, style, props, and composition matter when our 5-axis Vision AI scores every teammate\'s recreation side-by-side.'],
-        ['⚡ Zero IT Friction (In-Room or Zoom)', 'Runs 100% in Safari, Chrome, or Edge. Share the QR on a conference screen or drop the room link in Zoom/Teams/Slack—zero installs, zero employee logins.'],
-        ['🏢 Built for Workshops & Offsites ($149 Pass)', 'Our one-time Corporate Event Pass covers up to 40 live players and 800 AI images with built-in workplace safety filtering and an instant Stripe expense receipt.'],
-      ],
-      faqs: [
-        ['What are some fun AI-based team building activities for an AI workshop?', 'Reverse-prompting games like PromptClone are one of the highest-engagement AI workshop icebreakers because non-technical and technical staff compete on equal footing: everyone sees one picture, writes a 1-sentence prompt in 60 seconds, and immediately sees how precise wording changes AI output.'],
-        ['How many employees can play a round together?', 'PromptClone supports 2 to 20+ players on standard passes and up to 40 simultaneous players on the $149 Corporate Event Pass—ideal for team offsites, department meetings, and client workshops.'],
-        ['Can we upload our own product screenshot, mascot, or company photo?', 'Yes! In addition to 56 built-in studio artworks, hosts can upload any custom image from their laptop or phone as the round target.'],
-        ['Does our IT department need to approve software or accounts?', 'No. PromptClone runs completely in standard web browsers with zero downloads and zero guest account creation, and automatically filters prompts to stay HR- and workplace-safe.'],
-      ],
-    },
-    '/super-bowl-party-game': {
-      slug: '/super-bowl-party-game',
-      evergreen: true,
-      badge: '🏈 BIG GAME WATCH PARTY · PLAY ON PHONES',
-      title: 'Super Bowl Watch Party Game on Phones (No App) - PromptClone',
-      description: 'Need a hilarious Super Bowl party game for commercials and halftime? Guests scan a QR code on their phones (no download) and battle in 60-second AI art rounds!',
-      h1: 'The Halftime & Commercial-Break Party Game Everyone Plays on Their Phones',
-      lead: 'Super Bowl squares only get exciting once a quarter—what about the rest of the watch party? PromptClone keeps 2 to 20+ friends and family laughing through pre-game, commercial breaks, and halftime with 60-second AI reverse-prompt battles right from the couch.',
-      heroImg: '/assets/hero-superbowl.jpg?v=sb1',
-      heroAlt: 'Friends laughing on phones during a Big Game watch party with stadium-themed AI art cards',
-      ctaHref: '/?theme=superbowl&from=super-bowl-party-game',
-      ctaLabel: '🏈 Launch Big Game Theme Free →',
-      bullets: [
-        ['⏱️ Perfect for Halftime & Commercial Breaks', 'Each round takes just 2 minutes from start to reveal—easy to jump in between quarters without missing kickoff or dragging out a 90-minute board game.'],
-        ['📱 Zero App Download for Guests', 'Nobody wants to download an app mid-party. Guests point their camera at the QR code, type their name, and play live in 4 seconds on iPhone or Android.'],
-        ['🏆 Built-In Big Game Theme + Custom Photos', 'Launch with our dedicated Big Game Watch Party theme and 56 studio artworks—or upload a hilarious photo of your watch party host as a bonus round!'],
-      ],
-      faqs: [
-        ['What is a fun Super Bowl party game everyone can play on their phones?', 'PromptClone turns every guest\'s phone into a live AI art controller with zero app install. Everyone sees the same picture for 60 seconds, writes a quick description to recreate it, and laughs at the side-by-side AI reveal during commercials or halftime.'],
-        ['Do we have to take over the main TV during the game?', 'Not at all! You can host and view reveals completely on phones and tablets—so the Big Game never has to leave the living room TV.'],
-        ['How many people can join at a watch party?', 'Up to 20+ guests on a single one-time $12.99 48-Hour Party Pass (after 1 free trial round), and all guests play free.'],
-      ],
-    },
-  };
-
-  const cfg = PAGES[cleanPath];
-  if (!cfg) return null;
-  const pageUrl = `${baseUrl}${cfg.slug}`;
-  if (wantsMarkdown) {
-    const md = [
-      `# ${cfg.h1}`,
-      '',
-      `> ${cfg.lead}`,
-      '',
-      `- Play Free Trial: ${baseUrl}${cfg.ctaHref || '/'}`,
-      `- Party Passes (from $12.99, one-time): ${baseUrl}/?open_pass=1`,
-      `- Canonical URL: ${pageUrl}`,
-      '',
-      '## Highlights',
-      ...cfg.bullets.map(([t, d]) => `- **${t}:** ${d}`),
-      '',
-      '## One-Time Party Passes (No Subscriptions)',
-      '- **Free Trial Round:** 1 free trial round included before buying.',
-      '- **48-Hour Party Pass ($12.99):** 80 live AI images for 1-2 parties (up to 20 guests, active 48 hours).',
-      '- **Season Party Pass ($29.99):** 250 live AI images across all 12 seasonal themes & 56 artworks (active 90 days).',
-      '- **Corporate Event Pass ($149):** 800 live AI images for office parties & client mixers up to 40 guests (active 14 days, Stripe receipt included).',
-      '- All Party Pass sales are final.',
-      '',
-      '## Frequently Asked Questions',
-      ...cfg.faqs.flatMap(([q, a]) => [`### ${q}`, a, '']),
-    ].join('\n');
-    return { contentType: 'text/markdown; charset=utf-8', body: md };
-  }
-  const isEv = !!cfg.evergreen;
-  const ogImg = isEv ? `${baseUrl}/assets/og-card-main.jpg?v=pc3` : `${baseUrl}/assets/og-card.jpg?v=xmas3`;
-  const themeDark = isEv ? '#141A3D' : '#0F3D29';
-  const themeDeep = isEv ? '#0B102B' : '#0A2B1C';
-  const themeMid = isEv ? '#242F6E' : '#155237';
-  const themeAccent = isEv ? '#7C3AED' : '#C8102E';
-  const brandMark = isEv ? '✨ PromptClone' : '🎄 PromptClone';
-  const heroImgSrc = cfg.heroImg || (isEv ? '/assets/hero-party.jpg?v=p1' : '/assets/hero-xmas.jpg?v=xmas3');
-  const heroImgAlt = cfg.heroAlt || (isEv
-    ? 'Friends playing PromptClone party game on their phones under festive string lights'
-    : 'Santa Claus riding his reindeer sleigh over a glowing Christmas tree and wrapped presents');
-  const ctaHref = cfg.ctaHref || `/?from=${cfg.slug.replace(/^\/+/, '')}`;
-  const ctaLabel = cfg.ctaLabel || '🚀 Play 1 Free Trial Round →';
-  const artCards = isEv
-    ? [
-        ['/assets/nye-1.jpg', 'Disco Ball Astronaut DJ artwork', '🪩 Disco Ball Astronaut DJ'],
-        ['/assets/val-1.jpg', 'Cupid Cat Cafe Barista artwork', '🐱 Cupid Cat Barista'],
-        ['/assets/sum-1.jpg', 'Surfing Golden Taco Wave artwork', '🏄 Surfing Taco Retriever'],
-      ]
-    : [
-        ['/assets/holiday-3.jpg', 'Cyberpunk Hover-Santa holiday artwork', '🎅 Cyberpunk Hover-Santa'],
-        ['/assets/holiday-5.jpg', 'Claymation Penguin Tree Chaos holiday artwork', '🐧 Claymation Penguin Chaos'],
-        ['/assets/holiday-1.jpg', 'Gingerbread Ski Resort holiday artwork', '🎿 Gingerbread Ski Resort'],
-      ];
-  const ldJson = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebApplication',
-        name: 'PromptClone',
-        url: `${baseUrl}/`,
-        image: ogImg,
-        applicationCategory: 'GameApplication',
-        operatingSystem: 'Any (Web Browser)',
-        offers: { '@type': 'AggregateOffer', lowPrice: '12.99', highPrice: '149', priceCurrency: 'USD', offerCount: '3' },
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: cfg.faqs.map(([q, a]) => ({
-          '@type': 'Question',
-          name: q,
-          acceptedAnswer: { '@type': 'Answer', text: a },
-        })),
-      },
-    ],
-  });
-
-  const otherLinks = Object.values(PAGES)
-    .filter(p => p.slug !== cfg.slug)
-    .map(p => `<a href="${p.slug}" style="color:${themeDark};font-weight:700;text-decoration:none;">${escapeHtml(p.title.split(' - ')[0])} →</a>`)
-    .join(' &nbsp;·&nbsp; ');
-
-  return { contentType: 'text/html; charset=utf-8', body: `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KGPC59JN"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    (function(){try{var s=(location.pathname||'/').replace(/^\\/+|\\/+$/g,'')||'home';if(!sessionStorage.getItem('pc_entry_slug'))sessionStorage.setItem('pc_entry_slug',s);if(!sessionStorage.getItem('pc_ev_landing')){sessionStorage.setItem('pc_ev_landing','1');var b=JSON.stringify({slug:sessionStorage.getItem('pc_entry_slug')||s,event:'landing'});if(navigator.sendBeacon)navigator.sendBeacon('/api/funnel/event',new Blob([b],{type:'application/json'}));}}catch(_){}})();
-  </script>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(cfg.title)}</title>
-  <meta name="description" content="${escapeHtml(cfg.description)}" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
-  <link rel="canonical" href="${pageUrl}" />
-  <meta property="og:site_name" content="PromptClone" />
-  <meta property="og:url" content="${pageUrl}" />
-  <meta property="og:title" content="${escapeHtml(cfg.title)}" />
-  <meta property="og:description" content="${escapeHtml(cfg.description)}" />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="${ogImg}" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="${escapeHtml(cfg.title)}" />
-  <meta name="twitter:description" content="${escapeHtml(cfg.description)}" />
-  <meta name="twitter:image" content="${ogImg}" />
-  <meta name="theme-color" content="${themeDark}" />
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=pc3" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=pc3" />
-  <script type="application/ld+json">${ldJson}</script>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #F5F7FB; color: #141C2E; line-height: 1.55; }
-    .topbar { background: ${themeDeep}; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #C9A227; }
-    .topbar a { color: #F7DE8A; text-decoration: none; font-weight: 800; font-size: 1.05rem; }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
-    .hero { background: linear-gradient(135deg, ${themeDeep} 0%, ${themeDark} 58%, ${themeMid} 100%); color: #fff; border-radius: 20px; padding: 28px 24px; border: 2px solid #C9A227; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: center; }
-    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
-    .badge { display: inline-block; background: ${themeAccent}; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; letter-spacing: 0.03em; }
-    h1 { margin: 10px 0 10px; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.15; color: #fff; }
-    .lead { color: rgba(255,255,255,0.88); font-size: 1rem; margin: 0 0 18px; }
-    .hero img { width: 100%; border-radius: 14px; border: 2px solid rgba(247,222,138,0.7); display: block; aspect-ratio: 16/9; object-fit: cover; }
-    .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
-    .btn { display: inline-block; padding: 12px 20px; border-radius: 12px; font-weight: 800; text-decoration: none; font-size: 0.96rem; }
-    .btn-red { background: ${themeAccent}; color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.28); }
-    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
-    @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } }
-    .card { background: #fff; border: 1.5px solid #D9E2EC; border-radius: 16px; padding: 18px; }
-    .card h2, .card h3 { margin: 0 0 6px; color: ${themeDark}; }
-    .art-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 8px; }
-    .section { margin-top: 26px; }
-    .price-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-    @media (max-width: 720px) { .price-row { grid-template-columns: 1fr; } }
-    .price-card { background: #fff; border: 1.5px solid #D9E2EC; border-radius: 14px; padding: 16px; }
-    .price-card.pop { border: 2px solid #C9A227; background: #FFFDF5; }
-    .price { font-size: 1.65rem; font-weight: 900; color: ${themeDark}; margin: 4px 0; }
-    .faq details { border-top: 1px solid #E1E8F0; padding: 10px 0; }
-    .faq summary { cursor: pointer; font-weight: 800; color: ${themeDark}; }
-    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #D9E2EC; font-size: 0.88rem; color: #475569; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
-  </style>
-</head>
-<body>
-  <nav class="topbar">
-    <a href="/">${brandMark}</a>
-    <a href="${ctaHref}" style="background:${themeAccent};color:#fff;padding:7px 14px;border-radius:10px;font-size:0.86rem;">🚀 Play Free Trial →</a>
-  </nav>
-  <main class="wrap">
-    <section class="hero">
-      <div>
-        <span class="badge">${escapeHtml(cfg.badge)}</span>
-        <h1>${escapeHtml(cfg.h1)}</h1>
-        <p class="lead">${escapeHtml(cfg.lead)}</p>
-        <div class="ctas">
-          <a class="btn btn-red" href="${ctaHref}">${escapeHtml(ctaLabel)}</a>
-          <a class="btn btn-ghost" href="/?open_pass=1&from=${encodeURIComponent(cfg.slug.replace(/^\/+/, ''))}">🎟️ View Party Passes ($12.99+)</a>
-        </div>
-      </div>
-      <div>
-        <img src="${heroImgSrc}" alt="${escapeHtml(heroImgAlt)}" />
-      </div>
-    </section>
-
-    <section class="grid-3">
-      ${cfg.bullets.map(([t, d]) => `<div class="card"><h3>${escapeHtml(t)}</h3><p style="margin:0;color:#3E5448;font-size:0.93rem;">${escapeHtml(d)}</p></div>`).join('')}
-    </section>
-
-    <section class="section">
-      <h2 style="color:${themeDark};margin:0 0 8px;">${isEv ? '✨ Inside the 56-Artwork Studio Pack' : '🎁 Inside the Holiday Studio Artwork Pack'}</h2>
-      <p style="margin:0 0 12px;color:#475569;">Every round shows one studio target picture. Guests get 60 seconds on their phone to describe it—then AI generates every player's image and scores the closest match!</p>
-      <div class="grid-3">
-        ${artCards.map(([src, alt, label]) => `<div class="card art-card"><img src="${src}" alt="${escapeHtml(alt)}" loading="lazy" /><strong>${escapeHtml(label)}</strong></div>`).join('')}
-      </div>
-    </section>
-
-    <section class="section">
-      <h2 style="color:${themeDark};margin:0 0 6px;">🎟️ Simple One-Time Party Passes (No Subscriptions)</h2>
-      <p style="margin:0;color:#475569;">Start with <strong>1 free trial round</strong> first. Only the host needs a pass—all guests join free. All Party Pass sales are final.</p>
-      <div class="price-row">
-        <div class="price-card">
-          <strong>🎉 48-Hour Party Pass</strong>
-          <div class="price">$12.99</div>
-          <p style="margin:0;font-size:0.9rem;color:#475569;">80 live AI images · Ideal for 1–2 parties (up to 20 guests) · Active 48 hours.</p>
-        </div>
-        <div class="price-card pop">
-          <strong>⭐ Season Party Pass (Best Value)</strong>
-          <div class="price">$29.99</div>
-          <p style="margin:0;font-size:0.9rem;color:#475569;">250 live AI images · All 12 seasonal themes &amp; 56 artworks · Active 90 days.</p>
-        </div>
-        <div class="price-card">
-          <strong>🏢 Corporate Event Pass</strong>
-          <div class="price">$149</div>
-          <p style="margin:0;font-size:0.9rem;color:#475569;">800 live AI images · Office parties &amp; client mixers up to 40 guests · Stripe receipt included.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section card faq">
-      <h2 style="margin:0 0 8px;">❓ Frequently Asked Questions</h2>
-      ${cfg.faqs.map(([q, a]) => `<details open><summary>${escapeHtml(q)}</summary><p style="margin:6px 0 2px;color:#475569;">${escapeHtml(a)}</p></details>`).join('')}
-    </section>
-
-    <footer>
-      <span>${brandMark} · <a href="${ctaHref}" style="color:${themeDark};font-weight:700;text-decoration:none;">Start Playing Free →</a></span>
-      <span>More guides: ${otherLinks}</span>
-    </footer>
-  </main>
-</body>
-</html>` };
-}
 

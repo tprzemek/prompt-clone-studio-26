@@ -325,25 +325,49 @@ async function main() {
 
   const sitemapXml = await (await worker.fetch(req('/sitemap.xml'), env)).text();
   assert(
-    sitemapXml.includes('<loc>https://promptclone.party/prompt-engineering-game-for-teams</loc><lastmod>2026-12-31</lastmod>')
-    && sitemapXml.includes('<loc>https://promptclone.party/super-bowl-party-game</loc><lastmod>2026-12-31</lastmod>')
+    sitemapXml.includes('<loc>https://promptclone.party/guides</loc><lastmod>2027-01-01</lastmod>')
+    && sitemapXml.includes('<loc>https://promptclone.party/reverse-prompt-game</loc><lastmod>2027-01-01</lastmod>')
+    && sitemapXml.includes('<loc>https://promptclone.party/valentines-day-party-game</loc><lastmod>2027-01-01</lastmod>')
+    && sitemapXml.includes('<loc>https://promptclone.party/prompt-engineering-game-for-teams</loc><lastmod>2027-01-01</lastmod>')
+    && sitemapXml.includes('<loc>https://promptclone.party/super-bowl-party-game</loc><lastmod>2027-01-01</lastmod>')
     && sitemapXml.includes('<loc>https://promptclone.party/jackbox-alternative</loc><lastmod>2026-12-30</lastmod>'),
-    '/sitemap.xml lists all SEO landing pages with honest staggered lastmod dates'
+    '/sitemap.xml lists /guides and all Wave 1–2 SEO articles with honest staggered lastmod dates'
   );
 
   const llmsTxt = await (await worker.fetch(req('/llms.txt'), env)).text();
   assert(
-    llmsTxt.includes('PromptClone') && llmsTxt.includes('$12.99') && llmsTxt.includes('/prompt-engineering-game-for-teams') && llmsTxt.includes('/super-bowl-party-game') && !/api key/i.test(llmsTxt),
-    '/llms.txt serves clean AI-discovery brief including Wave 1 pages (zero API key mentions)'
+    llmsTxt.includes('PromptClone') && llmsTxt.includes('$12.99') && llmsTxt.includes('/guides') && llmsTxt.includes('/reverse-prompt-game') && llmsTxt.includes('/valentines-day-party-game') && llmsTxt.includes('/prompt-engineering-game-for-teams') && llmsTxt.includes('/super-bowl-party-game') && !/api key/i.test(llmsTxt),
+    '/llms.txt serves clean AI-discovery brief including /guides & Wave 2 articles (zero API key mentions)'
   );
 
-  for (const slug of ['/christmas-party-game', '/office-holiday-party-game', '/jackbox-alternative', '/prompt-engineering-game-for-teams', '/super-bowl-party-game']) {
+  // Verify /guides hub (HTML + Markdown)
+  const guidesRes = await worker.fetch(req('/guides'), env);
+  const guidesHtml = await guidesRes.text();
+  for (const m of guidesHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
+  assert(
+    guidesRes.status === 200
+    && guidesHtml.includes('CollectionPage')
+    && guidesHtml.includes('/reverse-prompt-game')
+    && guidesHtml.includes('/valentines-day-party-game')
+    && guidesHtml.includes('/super-bowl-party-game')
+    && guidesHtml.includes('/prompt-engineering-game-for-teams')
+    && !/api key/i.test(guidesHtml),
+    '/guides editorial hub renders cleanly with links to all articles and valid inline JS'
+  );
+  const guidesMd = await (await worker.fetch(req('/guides', { headers: { Accept: 'text/markdown' } }), env)).text();
+  assert(guidesMd.includes('# PromptClone Party & AI Workshop Guides') && guidesMd.includes('/reverse-prompt-game'),
+    'GET /guides with Accept: text/markdown returns clean Markdown hub');
+
+  for (const slug of ['/christmas-party-game', '/office-holiday-party-game', '/jackbox-alternative', '/prompt-engineering-game-for-teams', '/super-bowl-party-game', '/reverse-prompt-game', '/valentines-day-party-game']) {
     const r = await worker.fetch(req(slug), env);
     const html = await r.text();
     for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
-    assert(r.status === 200 && html.includes('application/ld+json') && html.includes(`https://promptclone.party${slug}`) && html.includes('pc_entry_slug') && !/api key/i.test(html),
-      `SEO landing page ${slug} returns 200 with canonical + JSON-LD + valid inline JS`);
+    assert(r.status === 200 && html.includes('"@type":"Article"') && html.includes('"@type":"FAQPage"') && html.includes(`https://promptclone.party${slug}`) && html.includes('pc_entry_slug') && !/api key/i.test(html),
+      `SEO article ${slug} returns 200 with Article+FAQPage JSON-LD, canonical & valid inline JS`);
   }
+  const revMd = await (await worker.fetch(req('/reverse-prompt-game', { headers: { Accept: 'text/markdown' } }), env)).text();
+  const revWords = revMd.trim().split(/\s+/).length;
+  assert(revWords > 700, `/reverse-prompt-game Markdown article is rich long-form (${revWords} words)`);
 
   // 9b. IndexNow ownership verification key file
   const idxEnv = { ...env, INDEXNOW_KEY: 'pc7a4d9f1e8b3c602e5a9d4b8c1f7e23' };

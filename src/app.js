@@ -1085,9 +1085,12 @@ const App = (() => {
           <div class="stack-sm" style="gap:3px;">
             <span class="xs muted">${esc(theme.emoji)} PromptClone · ${esc(theme.footerTag)}</span>
             <span class="xs muted" style="display:flex;flex-wrap:wrap;gap:8px;">
-              <a href="/christmas-party-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Holiday Party Game</a> ·
-              <a href="/office-holiday-party-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Office Party Game</a> ·
-              <a href="/jackbox-alternative" style="color:var(--sage);text-decoration:none;font-weight:700;">Browser Jackbox Alternative</a>
+              <a href="/guides" style="color:var(--sage);text-decoration:none;font-weight:700;">Party &amp; Team Guides</a> ·
+              <a href="/reverse-prompt-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Reverse Prompt Game</a> ·
+              <a href="/super-bowl-party-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Super Bowl Party</a> ·
+              <a href="/valentines-day-party-game" style="color:var(--sage);text-decoration:none;font-weight:700;">Valentine’s Party</a> ·
+              <a href="/prompt-engineering-game-for-teams" style="color:var(--sage);text-decoration:none;font-weight:700;">AI Team Workshops</a> ·
+              <a href="/jackbox-alternative" style="color:var(--sage);text-decoration:none;font-weight:700;">Jackbox Alternative</a>
             </span>
           </div>
           <div class="row" style="gap:6px;flex-wrap:wrap;">
