@@ -775,6 +775,86 @@ const LiveAI = (() => {
     const info = typeof RoomSync !== 'undefined' && RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
     return !!(info && info.managedAI);
   }
+  function getTurnstileSiteKey() {
+    const info = typeof RoomSync !== 'undefined' && RoomSync.getWorkerInfo ? RoomSync.getWorkerInfo() : null;
+    return (info && info.turnstileSiteKey) ? String(info.turnstileSiteKey) : '';
+  }
+
+  // Invisible Managed Cloudflare Turnstile helper for free-trial hosts (paid passes & VIP skip completely!)
+  let cachedHumanToken = '';
+  let cachedHumanExp = 0;
+  let humanTokenPromise = null;
+  let turnstileScriptPromise = null;
+
+  function loadTurnstileScript() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return Promise.resolve(false);
+    if (window.turnstile && typeof window.turnstile.render === 'function') return Promise.resolve(true);
+    if (turnstileScriptPromise) return turnstileScriptPromise;
+    turnstileScriptPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve(!!(window.turnstile && typeof window.turnstile.render === 'function'));
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+      setTimeout(() => resolve(!!(window.turnstile && typeof window.turnstile.render === 'function')), 8000);
+    });
+    return turnstileScriptPromise;
+  }
+
+  async function ensureHumanToken(forceRefresh = false) {
+    const siteKey = getTurnstileSiteKey();
+    if (!siteKey) return '';
+    if (cachedPassStatus && (cachedPassStatus.active || cachedPassStatus.tier === 'vip')) return '';
+    if (!forceRefresh && cachedHumanToken && Date.now() < cachedHumanExp - 30000) return cachedHumanToken;
+    if (humanTokenPromise && !forceRefresh) return humanTokenPromise;
+
+    humanTokenPromise = (async () => {
+      const ready = await loadTurnstileScript();
+      if (!ready || !window.turnstile) return '';
+      const hostWrap = document.createElement('div');
+      hostWrap.setAttribute('aria-label', 'Security verification');
+      hostWrap.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99999;pointer-events:auto;';
+      document.body.appendChild(hostWrap);
+      let widgetId = null;
+      try {
+        const cfToken = await new Promise((resolve) => {
+          let settled = false;
+          const finish = (val) => { if (!settled) { settled = true; resolve(val || ''); } };
+          const timer = setTimeout(() => finish(''), 25000);
+          widgetId = window.turnstile.render(hostWrap, {
+            sitekey: siteKey,
+            appearance: 'interaction-only',
+            theme: 'auto',
+            callback: (tok) => { clearTimeout(timer); finish(tok); },
+            'error-callback': () => { clearTimeout(timer); finish(''); },
+            'expired-callback': () => { clearTimeout(timer); finish(''); },
+          });
+        });
+        if (!cfToken) return '';
+        const vRes = await fetch('/api/trial/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ turnstileToken: cfToken }),
+        });
+        const vj = await vRes.json().catch(() => ({}));
+        if (vRes.ok && vj.ok && vj.humanToken) {
+          cachedHumanToken = vj.humanToken;
+          cachedHumanExp = Number(vj.expiresAt || (Date.now() + 18 * 60 * 1000));
+          return cachedHumanToken;
+        }
+      } catch (_) {
+      } finally {
+        try { if (widgetId !== null && window.turnstile?.remove) window.turnstile.remove(widgetId); } catch (_) {}
+        try { hostWrap.remove(); } catch (_) {}
+      }
+      return '';
+    })().finally(() => { humanTokenPromise = null; });
+
+    return humanTokenPromise;
+  }
+
   let cachedPassStatus = null;
   function getCachedPassStatus() { return cachedPassStatus; }
   async function getPassStatus() {
@@ -784,6 +864,10 @@ const LiveAI = (() => {
       const res = await fetch(`/api/pass/status?token=${encodeURIComponent(tok)}`, { cache: 'no-store' });
       if (res.ok) {
         cachedPassStatus = await res.json();
+        // Pre-warm invisible Managed Turnstile silently for free-tier hosts before Round 1 starts
+        if (cachedPassStatus && !cachedPassStatus.active && cachedPassStatus.tier !== 'vip' && !cachedPassStatus.trialUsed && getTurnstileSiteKey()) {
+          ensureHumanToken(false).catch(() => {});
+        }
         return cachedPassStatus;
       }
     } catch (_) {}
@@ -1195,24 +1279,37 @@ Return ONLY valid JSON:
     // 3. Managed PromptClone Cloud AI (Cloudflare Worker proxy — zero API key needed by Host!)
     if (isManagedCloudAI()) {
       try {
-        const res = await fetch('/api/ai/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            prompt: fullPrompt,
-            rawPrompt: prompt,
-            roomCode: RoomSync.getRoomCode(),
-            passToken: getPassToken(),
-            roundId: String(roundId || ''),
-          }),
-        });
-        const j = await res.json().catch(() => ({}));
-        if (res.ok && (j.dataUrl || j.url)) {
-          return { url: j.url || null, dataUrl: j.dataUrl || null, source: 'banana', model: j.model || 'cloud', error: null };
-        }
-        if (res.status === 402 || res.status === 429) {
-          if (j.trialUsed) cachedPassStatus = { ...(cachedPassStatus || {}), active: false, tier: 'free', freeRemaining: 0, trialUsed: true };
-          return { url: null, dataUrl: null, source: 'builtin', trialUsed: !!j.trialUsed, error: j.error || 'Party Pass limit reached' };
+        const passToken = getPassToken();
+        const needsHumanCheck = !passToken && !!getTurnstileSiteKey();
+        let humanToken = needsHumanCheck ? await ensureHumanToken(false) : '';
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const res = await fetch('/api/ai/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt: fullPrompt,
+              rawPrompt: prompt,
+              roomCode: RoomSync.getRoomCode(),
+              passToken,
+              roundId: String(roundId || ''),
+              humanToken,
+            }),
+          });
+          const j = await res.json().catch(() => ({}));
+          if (res.ok && (j.dataUrl || j.url)) {
+            return { url: j.url || null, dataUrl: j.dataUrl || null, source: 'banana', model: j.model || 'cloud', error: null };
+          }
+          if (res.status === 403 && j.turnstileRequired && attempt === 0 && getTurnstileSiteKey()) {
+            cachedHumanToken = '';
+            cachedHumanExp = 0;
+            humanToken = await ensureHumanToken(true);
+            if (humanToken) continue;
+          }
+          if (res.status === 402 || res.status === 429 || (res.status === 403 && j.turnstileRequired)) {
+            if (j.trialUsed) cachedPassStatus = { ...(cachedPassStatus || {}), active: false, tier: 'free', freeRemaining: 0, trialUsed: true };
+            return { url: null, dataUrl: null, source: 'builtin', trialUsed: !!j.trialUsed, error: j.error || 'Party Pass limit reached' };
+          }
+          break;
         }
       } catch (_) {}
     }

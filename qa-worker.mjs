@@ -151,6 +151,13 @@ async function main() {
         }],
       }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
+    if (u.includes('challenges.cloudflare.com/turnstile/v0/siteverify')) {
+      const form = new URLSearchParams(String(init?.body || ''));
+      const ok = form.get('response') === 'valid_cf_turnstile_token';
+      return new Response(JSON.stringify({ success: ok }), {
+        status: 200, headers: { 'Content-Type': 'application/json' },
+      });
+    }
     if (u.includes('api.stripe.com/v1/checkout/sessions')) {
       return new Response(JSON.stringify({
         id: 'cs_test_checkout_001',
@@ -569,7 +576,73 @@ async function main() {
   assert(retainedState && retainedState.sender === 'host_1' && retainedState.round === 1,
     'RoomHub host-ownership guard blocked guest from hijacking or clearing live party state');
 
-  console.log('\n🎉 ALL COMMERCIAL WORKER BACKEND + P0 SECURITY QA TESTS PASSED 100%!\n');
+  // 10i. Cloudflare Turnstile Free-Trial Protection (paid & VIP bypass; bots blocked 403; IP-bound humanToken works across parallel round!)
+  const tsEnv = { ...env, TURNSTILE_SITE_KEY: '0x4AAAAAAHNZlpWENonhSIny', TURNSTILE_SECRET_KEY: '0x4_test_secret_turnstile' };
+  const tsInfo = await (await worker.fetch(req('/api/info'), tsEnv)).json();
+  assert(tsInfo.turnstileSiteKey === '0x4AAAAAAHNZlpWENonhSIny', '/api/info advertises turnstileSiteKey when TURNSTILE_SECRET_KEY is configured');
+
+  const botGen = await worker.fetch(new Request('https://promptclone.party/api/ai/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.201' },
+    body: JSON.stringify({ prompt: 'bot without turnstile' }),
+  }), tsEnv);
+  const botJson = await botGen.json();
+  assert(botGen.status === 403 && botJson.turnstileRequired === true, 'Free-trial /api/ai/generate without Turnstile rejected with HTTP 403');
+
+  const badVerify = await worker.fetch(new Request('https://promptclone.party/api/trial/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.201' },
+    body: JSON.stringify({ turnstileToken: 'forged_token' }),
+  }), tsEnv);
+  assert(badVerify.status === 403, 'Forged Turnstile token rejected on /api/trial/verify (HTTP 403)');
+
+  const okVerifyRes = await worker.fetch(new Request('https://promptclone.party/api/trial/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.201' },
+    body: JSON.stringify({ turnstileToken: 'valid_cf_turnstile_token' }),
+  }), tsEnv);
+  const okVerify = await okVerifyRes.json();
+  assert(okVerifyRes.status === 200 && okVerify.humanToken?.startsWith('ht_'), 'Valid Turnstile token minted 20-min IP-bound humanToken');
+
+  // Same IP can fire 2 parallel free-trial generations using that single humanToken!
+  const parFree = await Promise.all([
+    worker.fetch(new Request('https://promptclone.party/api/ai/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.201' },
+      body: JSON.stringify({ prompt: 'human player 1', roundId: 'ts_r1', humanToken: okVerify.humanToken }),
+    }), tsEnv),
+    worker.fetch(new Request('https://promptclone.party/api/ai/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.201' },
+      body: JSON.stringify({ prompt: 'human player 2', roundId: 'ts_r1', humanToken: okVerify.humanToken }),
+    }), tsEnv),
+  ]);
+  assert(parFree.every(r => r.status === 200), 'IP-bound humanToken unlocked parallel free-trial generations seamlessly');
+
+  // Reusing that humanToken from a DIFFERENT IP is blocked with 403!
+  const stolenTokenRes = await worker.fetch(new Request('https://promptclone.party/api/ai/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.202' },
+    body: JSON.stringify({ prompt: 'stolen humanToken replay', humanToken: okVerify.humanToken }),
+  }), tsEnv);
+  assert(stolenTokenRes.status === 403, 'Stolen humanToken replayed from a different IP rejected with HTTP 403');
+
+  // Paid pass & VIP skip Turnstile completely (zero friction!)
+  const paidNoTs = await worker.fetch(req('/api/ai/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'paid host no turnstile needed', passToken: claimed.passToken }),
+  }), tsEnv);
+  assert(paidNoTs.status === 200, 'Paid Party Pass skips Turnstile completely (zero friction)');
+
+  const vipNoTs = await worker.fetch(req('/api/ai/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'vip host no turnstile needed', passToken: okVip.passToken }),
+  }), tsEnv);
+  assert(vipNoTs.status === 200, 'VIP Host Pass skips Turnstile completely (zero friction)');
+
+  console.log('\n🎉 ALL COMMERCIAL WORKER BACKEND + P0 SECURITY + TURNSTILE QA TESTS PASSED 100%!\n');
 }
 
 main().catch((e) => {

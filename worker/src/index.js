@@ -107,6 +107,48 @@ async function mintVipToken(env) {
   return 'vip_' + (await hmacHex(env.VIP_HOST_CODE, 'promptclone-vip-host-v1')).slice(0, 32);
 }
 
+const HUMAN_TOKEN_TTL_MS = 20 * 60 * 1000; // 20 min IP-bound clearance for a single free trial round
+
+async function mintHumanToken(env, clientIp) {
+  const exp = Date.now() + HUMAN_TOKEN_TTL_MS;
+  const sig = (await hmacHex(env.TURNSTILE_SECRET_KEY, `pc-human-v1:${clientIp}:${exp}`)).slice(0, 32);
+  return { humanToken: `ht_${exp}.${sig}`, expiresAt: exp };
+}
+
+async function isValidHumanToken(env, clientIp, token) {
+  if (!env.TURNSTILE_SECRET_KEY || !token || typeof token !== 'string') return false;
+  const m = token.match(/^ht_(\d{12,15})\.([a-f0-9]{32})$/);
+  if (!m) return false;
+  const exp = Number(m[1]);
+  if (!Number.isFinite(exp) || Date.now() > exp || exp > Date.now() + HUMAN_TOKEN_TTL_MS + 60000) return false;
+  const expected = (await hmacHex(env.TURNSTILE_SECRET_KEY, `pc-human-v1:${clientIp}:${exp}`)).slice(0, 32);
+  return safeEqual(m[2], expected);
+}
+
+async function verifyTurnstileToken(env, request, turnstileToken) {
+  if (!env.TURNSTILE_SECRET_KEY) return { ok: true, skipped: true };
+  const tok = String(turnstileToken || '').trim();
+  if (!tok || tok.length > 2048) return { ok: false, error: 'Missing verification token' };
+  try {
+    const form = new URLSearchParams({
+      secret: env.TURNSTILE_SECRET_KEY,
+      response: tok,
+    });
+    const remoteIp = request.headers.get('CF-Connecting-IP');
+    if (remoteIp) form.set('remoteip', remoteIp);
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form.toString(),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (data && data.success === true) return { ok: true };
+    return { ok: false, error: 'Human verification failed', codes: data?.['error-codes'] || [] };
+  } catch (_) {
+    return { ok: false, error: 'Verification service unreachable' };
+  }
+}
+
 async function verifyStripeSignature(rawBody, sigHeader, secret) {
   if (!sigHeader || !secret) return false;
   const parts = Object.fromEntries(
@@ -349,7 +391,7 @@ async function getFreeUsage(env, request) {
   return { used: rec.used, limit, remaining, trialUsed, globalUsed, globalLimit, globalExhausted, key, globalKey, record: rec, ip, day };
 }
 
-async function checkAndConsumeCredit(env, request, passToken, roundId = '') {
+async function checkAndConsumeCredit(env, request, passToken, roundId = '', humanToken = '', turnstileToken = '') {
   // 0. Host VIP Token (unlimited managed AI for the site owner's own parties!)
   if (await isValidVipToken(env, passToken)) {
     return { ok: true, tier: 'vip', remaining: 999 };
@@ -393,9 +435,27 @@ async function checkAndConsumeCredit(env, request, passToken, roundId = '') {
     }
   }
 
-  // 2. Free Trial: strictly atomic 1 trial round per normalized IP (/56 for IPv6) + atomic global daily ceiling
+  // 2. Free Trial: strictly atomic 1 trial round per normalized IP (/56 for IPv6) + Turnstile anti-bot + global ceiling
   const free = await getFreeUsage(env, request);
   if (!env.STORE) return { ok: true, tier: 'dev', remaining: 99 };
+
+  // Enforce Cloudflare Turnstile on free trials whenever TURNSTILE_SECRET_KEY is configured (VIP & paid passes skip!)
+  if (env.TURNSTILE_SECRET_KEY) {
+    let humanOk = await isValidHumanToken(env, free.ip, humanToken);
+    if (!humanOk && turnstileToken) {
+      const tv = await verifyTurnstileToken(env, request, turnstileToken);
+      humanOk = !!tv.ok;
+    }
+    if (!humanOk) {
+      return {
+        ok: false,
+        status: 403,
+        turnstileRequired: true,
+        error: 'Quick human verification required for free trials. Please retry in a moment.',
+      };
+    }
+  }
+
   const cleanRound = String(roundId || '').trim().slice(0, 48);
 
   // Check atomic global daily ceiling first
@@ -1212,10 +1272,26 @@ export default {
         managedAI: !!env.GEMINI_API_KEY,
         stripeEnabled: !!env.STRIPE_SECRET_KEY,
         vipEnabled: !!env.VIP_HOST_CODE,
+        turnstileSiteKey: env.TURNSTILE_SECRET_KEY ? String(env.TURNSTILE_SITE_KEY || '') : '',
         freeLimit: Number(env.FREE_DAILY_LIMIT || 4),
         publicUrl: env.PUBLIC_URL || url.origin,
         tiers: publicTiers(),
       });
+    }
+
+    // 1b. Cloudflare Turnstile Free-Trial Human Verification -> mints 20-min IP-bound signed humanToken
+    if (pathname === '/api/trial/verify' && request.method === 'POST') {
+      if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
+      if (!env.TURNSTILE_SECRET_KEY) return json({ ok: true, skipped: true, humanToken: '' });
+      const rl = await bumpQuotaCounter(env, `__QIP__:${clientIp}`, 'turnstile_verify', 20, 3600 * 1000);
+      if (!rl.allowed) return json({ error: 'Too many verification attempts. Please wait a bit.' }, 429);
+      const body = await request.json().catch(() => ({}));
+      const verified = await verifyTurnstileToken(env, request, body.turnstileToken || body.token);
+      if (!verified.ok) {
+        return json({ ok: false, error: verified.error || 'Human verification failed' }, 403);
+      }
+      const minted = await mintHumanToken(env, clientIp);
+      return json({ ok: true, humanToken: minted.humanToken, expiresAt: minted.expiresAt });
     }
 
     // 2. Durable Object WebSocket Room Bridge (same-origin + rejects reserved internal __ prefix)
@@ -1231,7 +1307,7 @@ export default {
       return env.ROOM_HUB.get(id).fetch(new Request(request.url, { method: request.method, headers: cleanHeaders }));
     }
 
-    // 3. Managed AI Image Generation (Atomically Credit-Gated Nano Banana Proxy)
+    // 3. Managed AI Image Generation (Atomically Credit-Gated + Turnstile-Protected Nano Banana Proxy)
     if (pathname === '/api/ai/generate' && request.method === 'POST') {
       if (!env.GEMINI_API_KEY) return json({ error: 'Managed AI not configured on this server.' }, 503);
       if (!isAllowedOrigin(request, env, url)) return json({ error: 'Invalid origin' }, 403);
@@ -1242,8 +1318,20 @@ export default {
         return json({ error: 'Please keep prompts party-friendly and safe for all ages!' }, 400);
       }
 
-      const gate = await checkAndConsumeCredit(env, request, body.passToken, body.roundId);
-      if (!gate.ok) return json({ error: gate.error, trialUsed: !!gate.trialUsed }, gate.status);
+      const gate = await checkAndConsumeCredit(
+        env,
+        request,
+        body.passToken,
+        body.roundId,
+        body.humanToken,
+        body.turnstileToken
+      );
+      if (!gate.ok) {
+        return json(
+          { error: gate.error, trialUsed: !!gate.trialUsed, turnstileRequired: !!gate.turnstileRequired },
+          gate.status
+        );
+      }
 
       const gen = await callGeminiImage(env.GEMINI_API_KEY, prompt);
       if (!gen.ok) return json({ error: gen.error }, 502);
